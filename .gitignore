@@ -17,3 +17,6 @@ frontend/dist/
 # OS and editors
 .DS_Store
 Thumbs.db
+
+# Imported repositories
+workspace/

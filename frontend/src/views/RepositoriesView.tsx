@@ -1,29 +1,174 @@
-import { Button } from '../components/Button.tsx'
-import { EmptyState } from '../components/EmptyState.tsx'
-import { Field } from '../components/Field.tsx'
+﻿import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
+import { GitBranch, Files, LoaderCircle } from 'lucide-react'
 import { PageHeader } from '../components/PageHeader.tsx'
+import { EmptyState } from '../components/EmptyState.tsx'
+import {
+  importRepository,
+  listRepositories,
+} from '../services/repositoryApi.ts'
+import type {
+  RepositoryMetadata,
+} from '../services/repositoryApi.ts'
 
 export function RepositoriesView() {
+  const [url, setUrl] = useState('')
+  const [repositories, setRepositories] =
+    useState<RepositoryMetadata[]>([])
+  const [loading, setLoading] = useState(true)
+  const [importing, setImporting] = useState(false)
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
+
+  useEffect(() => {
+    let active = true
+
+    listRepositories()
+      .then(data => {
+        if (active) setRepositories(data)
+      })
+      .catch(err => {
+        if (active) setError(err.message)
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+
+    return () => { active = false }
+  }, [])
+
+  async function handleImport(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+
+    if (!url.trim() || importing || loading) return
+
+    setImporting(true)
+    setError('')
+    setSuccess('')
+
+    try {
+      const repository = await importRepository(url.trim())
+
+      setRepositories(previous => [
+        repository,
+        ...previous.filter(item => item.id !== repository.id),
+      ])
+
+      setSuccess(`${repository.name} imported successfully.`)
+      setUrl('')
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Import failed.'
+      )
+    } finally {
+      setImporting(false)
+    }
+  }
+
   return (
     <div className="stack">
       <PageHeader
         title="Repositories"
-        description="Repository import is not implemented. This screen does not clone, index, or execute repository code."
+        description="Import and inspect public GitHub repositories without executing their code."
       />
-      <div className="toolbar">
-        <Field
-          id="repository-path"
-          label="Repository URL or path"
-          placeholder="Not available in this build"
-        />
-        <Button disabled>Import</Button>
-      </div>
-      <div className="surface">
-        <EmptyState
-          title="No repositories"
-          description="Nothing is imported. Adding a repository will be a later step, and it will not run repository code."
-        />
-      </div>
+
+      <form className="toolbar" onSubmit={handleImport}>
+        <label className="field" htmlFor="repository-url">
+          <span>GitHub repository URL</span>
+          <input
+            id="repository-url"
+            className="input"
+            type="url"
+            value={url}
+            onChange={event => setUrl(event.target.value)}
+            placeholder="https://github.com/owner/repository"
+            disabled={importing}
+            required
+          />
+        </label>
+
+        <button
+          className="button repo-import-button"
+          type="submit"
+          disabled={importing || loading || !url.trim()}
+        >
+          {importing && (
+            <LoaderCircle size={15} className="repo-spinner" />
+          )}
+          {importing ? 'Importing...' : 'Import repository'}
+        </button>
+      </form>
+
+      {error && (
+        <div className="repo-error" role="alert">{error}</div>
+      )}
+
+      {success && (
+        <div className="repo-success" role="status">{success}</div>
+      )}
+
+      {loading ? (
+        <div className="surface">
+          <EmptyState
+            title="Loading repositories"
+            description="Retrieving repository metadata."
+          />
+        </div>
+      ) : repositories.length === 0 ? (
+        <div className="surface">
+          <EmptyState
+            title="No repositories imported"
+            description="Enter a public GitHub repository URL to get started."
+          />
+        </div>
+      ) : (
+        <div className="repo-grid">
+          {repositories.map(repository => (
+            <article className="surface repo-card" key={repository.id}>
+              <div className="repo-heading">
+                <GitBranch size={22} />
+                <div className="repo-identity">
+                  <h2>{repository.name}</h2>
+                  <p>{repository.owner}</p>
+                </div>
+                <span className="repo-status">
+                  {repository.status}
+                </span>
+              </div>
+
+              <div className="repo-stats">
+                <div>
+                  <span><Files size={13} /> Files</span>
+                  <strong>{repository.total_files}</strong>
+                </div>
+                <div>
+                  <span>Languages</span>
+                  <strong>
+                    {Object.keys(repository.languages).length}
+                  </strong>
+                </div>
+                <div>
+                  <span><GitBranch size={13} /> Branch</span>
+                  <strong>{repository.branch}</strong>
+                </div>
+              </div>
+
+              <div className="repo-languages">
+                {Object.entries(repository.languages)
+                  .sort((a, b) => b[1] - a[1])
+                  .map(([language, count]) => (
+                    <span className="repo-language" key={language}>
+                      {language} <b>{count}</b>
+                    </span>
+                  ))}
+              </div>
+
+              <div className="repo-url mono">{repository.url}</div>
+            </article>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
+
