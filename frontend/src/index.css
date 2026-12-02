@@ -459,3 +459,132 @@ h1, h2, p { margin: 0; }
   * { transition: none !important; }
 }
 
+
+/* Repository intelligence */
+
+.repo-import-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #2563eb;
+  border-color: #3b82f6;
+  color: white;
+  white-space: nowrap;
+}
+
+.repo-import-button:not(:disabled):hover {
+  background: #1d4ed8;
+}
+
+.repo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+  gap: 16px;
+}
+
+.repo-card {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.repo-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.repo-identity {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.repo-identity h2 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.repo-identity p {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.repo-status {
+  font-size: 11px;
+  color: #4ade80;
+  text-transform: capitalize;
+}
+
+.repo-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.repo-stats span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.repo-stats strong {
+  display: block;
+  margin-top: 5px;
+  font-size: 18px;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+
+.repo-languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.repo-language {
+  border: 1px solid var(--border);
+  background: var(--hover);
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+.repo-language b {
+  margin-left: 5px;
+  color: var(--muted);
+}
+
+.repo-url {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.repo-error, .repo-success {
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font-size: 13px;
+}
+
+.repo-error { color: #fca5a5; }
+.repo-success { color: #86efac; }
+
+.repo-spinner {
+  animation: repo-spin 1s linear infinite;
+}
+
+@keyframes repo-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .repo-spinner { animation: none; }
+}
