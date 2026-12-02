@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets
+.env
+
+# Node
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# OS and editors
+.DS_Store
+Thumbs.db
