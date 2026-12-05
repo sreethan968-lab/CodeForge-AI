@@ -4,6 +4,7 @@ import subprocess
 from collections import Counter
 from pathlib import Path
 
+from app.services.git_tree import iter_eligible_git_files
 from app.services.language_detector import detect_language
 
 
@@ -16,6 +17,7 @@ def scan_repository(repository_path: Path) -> dict:
             "--git-dir", str(repository_path.resolve()),
             "ls-tree",
             "-r",
+            "-l",
             "-z",
             "HEAD",
         ],
@@ -27,20 +29,10 @@ def scan_repository(repository_path: Path) -> dict:
     files = []
     languages = Counter()
 
-    for entry in result.stdout.split(b"\x00"):
-        if not entry:
-            continue
+    for git_file in iter_eligible_git_files(result.stdout):
+        files.append(git_file.path)
 
-        metadata, raw_path = entry.split(b"\t", 1)
-        mode, object_type, object_id = metadata.split()
-
-        if mode not in {b"100644", b"100755"}:
-            continue
-
-        file_path = raw_path.decode("utf-8", errors="replace")
-        files.append(file_path)
-
-        language = detect_language(file_path)
+        language = detect_language(git_file.path)
 
         if language != "Unknown":
             languages[language] += 1
