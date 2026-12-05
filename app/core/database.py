@@ -139,6 +139,34 @@ def initialize_database():
         """)
 
         connection.execute("""
+            CREATE TABLE IF NOT EXISTS repository_workflow_runs (
+                run_id TEXT PRIMARY KEY,
+                repository_id TEXT NOT NULL,
+                kind TEXT NOT NULL
+                    CHECK(kind IN ('debug', 'refactor', 'test')),
+                status TEXT NOT NULL
+                    CHECK(status IN (
+                        'pending_approval',
+                        'approved',
+                        'rejected',
+                        'cancelled'
+                    )),
+                summary TEXT NOT NULL,
+                created_at TEXT NOT NULL
+                    DEFAULT CURRENT_TIMESTAMP,
+
+                FOREIGN KEY (repository_id)
+                    REFERENCES repositories(id)
+                    ON DELETE CASCADE
+            )
+        """)
+
+        connection.execute("""
+            CREATE INDEX IF NOT EXISTS idx_workflow_runs_repository
+            ON repository_workflow_runs(repository_id, created_at)
+        """)
+
+        connection.execute("""
             CREATE UNIQUE INDEX IF NOT EXISTS
             idx_repositories_unique_url
             ON repositories(url COLLATE NOCASE)

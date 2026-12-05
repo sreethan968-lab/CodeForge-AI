@@ -57,6 +57,14 @@
 - Verified 93 backend tests passing and a successful production frontend build on 2026-12-06.
 - LangGraph, model-backed workflow generation, and code/test execution remain future work.
 
+### Day 8 — approval-gated workflow runs
+
+- Added persistent workflow runs with pending, approved, rejected, and cancelled states.
+- Added explicit approve/reject decisions and an Activity dashboard showing the audit trail.
+- Workflow approval changes only persisted state; it does not execute commands, edit files, or run imported code.
+- Verified 94 backend tests passing and a successful production frontend build on 2026-12-06.
+- Full orchestration, LangGraph, execution, and modification workflows remain future work.
+
 ## Not started
 
-Days 8–14 remain future work: orchestration, approval-gated execution, sandboxing, evaluation, final integration, and production readiness. LangGraph, model-provider workflows, embeddings, and external model assistance remain future work.
+Days 9–14 remain future work: sandboxed execution, evaluation, final integration, and production readiness. LangGraph, model-provider workflows, embeddings, and external model assistance remain future work.

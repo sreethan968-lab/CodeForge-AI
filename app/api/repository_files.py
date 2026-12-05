@@ -17,6 +17,11 @@ from app.models.repository import RepositoryMetadata
 from app.models.search import SearchResult, SearchSummary
 from app.models.assistant import AssistantRequest, AssistantResponse
 from app.models.workflow import WorkflowPlan, WorkflowRequest
+from app.models.workflow_run import (
+    WorkflowDecision,
+    WorkflowRun,
+    WorkflowRunRequest,
+)
 from app.services.repository_service import WORKSPACE
 from app.services.repository_storage import get_repository
 from app.services.file_storage import list_files, get_file
@@ -27,6 +32,11 @@ from app.services.search_indexer import (
 )
 from app.services.assistant_service import answer_repository_question
 from app.services.workflow_service import create_workflow_plan
+from app.services.workflow_storage import (
+    create_workflow_run,
+    decide_workflow_run,
+    list_workflow_runs,
+)
 from app.services.code_parsing.registry import parser_registry
 from app.services.symbol_indexer import (
     index_file_structure,
@@ -358,3 +368,41 @@ def create_repository_workflow_plan(
             504,
             "Repository workflow timed out.",
         ) from exc
+
+
+@router.post(
+    "/{repository_id}/workflow/runs",
+    response_model=WorkflowRun,
+)
+def create_repository_workflow_run(
+    repository_id: str,
+    request: WorkflowRunRequest,
+):
+    require_repository(repository_id)
+    return create_workflow_run(repository_id, request)
+
+
+@router.get(
+    "/{repository_id}/workflow/runs",
+    response_model=list[WorkflowRun],
+)
+def get_repository_workflow_runs(repository_id: str):
+    require_repository(repository_id)
+    return list_workflow_runs(repository_id)
+
+
+@router.post(
+    "/{repository_id}/workflow/runs/{run_id}/decision",
+    response_model=WorkflowRun,
+)
+def decide_repository_workflow_run(
+    repository_id: str,
+    run_id: str,
+    decision: WorkflowDecision,
+):
+    require_repository(repository_id)
+
+    run = decide_workflow_run(run_id, decision.decision)
+    if run is None or run.repository_id != repository_id:
+        raise HTTPException(404, "Workflow run not found.")
+    return run

@@ -189,3 +189,29 @@ def test_workflow_plan_endpoint_returns_evidence(
     assert body["kind"] == kind
     assert len(body["steps"]) == 3
     assert body["evidence"]
+
+
+def test_workflow_run_requires_explicit_decision(
+    search_repository_fixture,
+) -> None:
+    created = client.post(
+        f"/repositories/{REPOSITORY_ID}/workflow/runs",
+        json={"kind": "test", "summary": "Add focused search tests."},
+    )
+    assert created.status_code == 200
+    run = created.json()
+    assert run["status"] == "pending_approval"
+
+    approved = client.post(
+        f"/repositories/{REPOSITORY_ID}/workflow/runs/{run['run_id']}/decision",
+        json={"decision": "approve"},
+    )
+    assert approved.status_code == 200
+    assert approved.json()["status"] == "approved"
+
+    second_decision = client.post(
+        f"/repositories/{REPOSITORY_ID}/workflow/runs/{run['run_id']}/decision",
+        json={"decision": "reject"},
+    )
+    assert second_decision.status_code == 200
+    assert second_decision.json()["status"] == "approved"

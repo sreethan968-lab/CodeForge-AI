@@ -321,3 +321,62 @@ export async function createRepositoryWorkflowPlan(
 
   return response.json()
 }
+
+export type WorkflowRunStatus =
+  | 'pending_approval'
+  | 'approved'
+  | 'rejected'
+  | 'cancelled'
+
+export interface WorkflowRun {
+  run_id: string
+  repository_id: string
+  kind: WorkflowKind
+  status: WorkflowRunStatus
+  summary: string
+  created_at: string
+}
+
+export async function createRepositoryWorkflowRun(
+  repositoryId: string,
+  kind: WorkflowKind,
+  summary: string
+): Promise<WorkflowRun> {
+  const response = await fetch(
+    `/api/repositories/${encodeURIComponent(repositoryId)}/workflow/runs`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind, summary }),
+    }
+  )
+  if (!response.ok) throw new Error('Unable to create workflow run.')
+  return response.json()
+}
+
+export async function listRepositoryWorkflowRuns(
+  repositoryId: string
+): Promise<WorkflowRun[]> {
+  const response = await fetch(
+    `/api/repositories/${encodeURIComponent(repositoryId)}/workflow/runs`
+  )
+  if (!response.ok) throw new Error('Unable to load workflow runs.')
+  return response.json()
+}
+
+export async function decideRepositoryWorkflowRun(
+  repositoryId: string,
+  runId: string,
+  decision: 'approve' | 'reject'
+): Promise<WorkflowRun> {
+  const response = await fetch(
+    `/api/repositories/${encodeURIComponent(repositoryId)}/workflow/runs/${encodeURIComponent(runId)}/decision`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ decision }),
+    }
+  )
+  if (!response.ok) throw new Error('Unable to update workflow run.')
+  return response.json()
+}

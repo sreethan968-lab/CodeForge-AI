@@ -32,7 +32,7 @@ export const primaryNav: NavItem[] = [
 ]
 
 export const secondaryNav: NavItem[] = [
-  { id: 'activity', label: 'Activity', icon: History, availability: 'Not implemented' },
+  { id: 'activity', label: 'Activity', icon: History, availability: 'Approval log' },
   { id: 'settings', label: 'Settings', icon: Settings, availability: 'Connection only' },
 ]
 
