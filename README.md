@@ -15,7 +15,8 @@ CODEFORGE AI is a local, repository-aware software engineering platform. It impo
 - Index one selected file or request structure indexing for all eligible indexed repository files.
 - Build a persistent local code-search index and rank repository files by source, path, language, and symbol text using BM25-style lexical matching.
 - Search from the dashboard and inspect ranked snippets with source-line locations and indexed Git object revisions.
-- Keep the dashboard's AI, analysis, test-running, and activity views as clearly labeled placeholders.
+- Ask the evidence-grounded Assistant for repository matches without sending prompts to an external model or modifying code.
+- Keep test-running and activity workflows as clearly labeled future capabilities.
 
 Only files tracked at the imported repository's `HEAD` are indexed. The import operation requires Git and network access to public GitHub repositories.
 
@@ -96,6 +97,7 @@ Open `http://127.0.0.1:5173`. Vite proxies `/api` requests to `http://127.0.0.1:
 | `POST` | `/repositories/{repository_id}/structure/index?path=...` | Parse and persist one file; omit `path` to index the repository's eligible files |
 | `POST` | `/repositories/{repository_id}/search/index` | Build the local source and symbol search index |
 | `GET` | `/repositories/{repository_id}/search?q=...&limit=20` | Rank matching files with source snippets and line locations |
+| `POST` | `/repositories/{repository_id}/assistant/query` | Return repository-grounded evidence for a local question |
 
 Interactive API documentation is available at `http://127.0.0.1:8000/docs` while the backend is running.
 

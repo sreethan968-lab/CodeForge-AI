@@ -26,7 +26,7 @@ export const primaryNav: NavItem[] = [
     icon: FolderGit2,
     availability: 'Not implemented',
   },
-  { id: 'assistant', label: 'Assistant', icon: Terminal, availability: 'Not implemented' },
+  { id: 'assistant', label: 'Assistant', icon: Terminal, availability: 'Local evidence only' },
   { id: 'analysis', label: 'Search', icon: Braces, availability: 'Available' },
   { id: 'tests', label: 'Tests', icon: ListChecks, availability: 'Not implemented' },
 ]

@@ -250,3 +250,36 @@ export async function searchRepositoryCode(
 
   return response.json()
 }
+
+export interface AssistantResponse {
+  repository_id: string
+  answer: string
+  evidence: SearchResult[]
+}
+
+export async function queryRepositoryAssistant(
+  repositoryId: string,
+  message: string,
+  signal?: AbortSignal
+): Promise<AssistantResponse> {
+  const response = await fetch(
+    `/api/repositories/${encodeURIComponent(repositoryId)}/assistant/query`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message }),
+      signal,
+    }
+  )
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => null)
+    throw new Error(
+      typeof error?.detail === 'string'
+        ? error.detail
+        : 'Unable to query the repository assistant.'
+    )
+  }
+
+  return response.json()
+}

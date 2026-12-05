@@ -141,3 +141,33 @@ def test_search_filters_documents_from_an_old_revision(
     )
 
     assert all(result.path != "engine.py" for result in results)
+
+
+def test_assistant_returns_grounded_search_evidence(
+    search_repository_fixture,
+) -> None:
+    repository_path, files = search_repository_fixture
+    index_response = client.post(
+        f"/repositories/{REPOSITORY_ID}/search/index"
+    )
+    assert index_response.status_code == 200
+
+    response = client.post(
+        f"/repositories/{REPOSITORY_ID}/assistant/query",
+        json={"message": "findRelevantDocument"},
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert "evidence" in body["answer"] or body["evidence"]
+    assert body["evidence"][0]["path"] == "engine.py"
+
+
+def test_assistant_rejects_short_messages(
+    search_repository_fixture,
+) -> None:
+    response = client.post(
+        f"/repositories/{REPOSITORY_ID}/assistant/query",
+        json={"message": "x"},
+    )
+    assert response.status_code == 422

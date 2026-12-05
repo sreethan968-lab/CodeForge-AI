@@ -15,6 +15,7 @@ from app.models.repository_file import (
 )
 from app.models.repository import RepositoryMetadata
 from app.models.search import SearchResult, SearchSummary
+from app.models.assistant import AssistantRequest, AssistantResponse
 from app.services.repository_service import WORKSPACE
 from app.services.repository_storage import get_repository
 from app.services.file_storage import list_files, get_file
@@ -23,6 +24,7 @@ from app.services.search_indexer import (
     index_repository_search,
     search_repository,
 )
+from app.services.assistant_service import answer_repository_question
 from app.services.code_parsing.registry import parser_registry
 from app.services.symbol_indexer import (
     index_file_structure,
@@ -291,4 +293,35 @@ def search_repository_code(
         raise HTTPException(
             504,
             "Code search timed out.",
+        ) from exc
+
+
+@router.post(
+    "/{repository_id}/assistant/query",
+    response_model=AssistantResponse,
+)
+def query_repository_assistant(
+    repository_id: str,
+    request: AssistantRequest,
+):
+    require_repository(repository_id)
+
+    repository_path = WORKSPACE / repository_id
+    if not repository_path.is_dir():
+        raise HTTPException(
+            404,
+            "Local repository is unavailable.",
+        )
+
+    try:
+        return answer_repository_question(
+            repository_id,
+            repository_path,
+            list_files(repository_id),
+            request.message,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise HTTPException(
+            504,
+            "Repository assistant timed out.",
         ) from exc

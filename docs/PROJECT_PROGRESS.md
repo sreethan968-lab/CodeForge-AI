@@ -41,6 +41,14 @@
 - Frontend lint completes with no errors; the existing three Code Explorer effect-state warnings remain.
 - This milestone is lexical code search, not embedding-based semantic retrieval. Qdrant and model embeddings remain future work.
 
+### Day 6 — evidence-grounded repository assistant
+
+- Added a read-only assistant endpoint that searches indexed repository context and returns source evidence with file and line locations.
+- Added an Assistant dashboard view for repository selection and evidence-backed questions.
+- No model provider, prompt sending, code generation, or repository modification is connected.
+- Verified 90 backend tests passing and a successful production frontend build on 2026-12-06.
+- External LLM credentials and embedding services remain optional future integrations.
+
 ## Not started
 
-Days 6–14 remain future work: grounded AI assistance, debugging/refactoring/test workflows, orchestration, safe execution, evaluation, final integration, and production readiness. Embedding-based semantic search and vector storage also remain future work.
+Days 7–14 remain future work: debugging/refactoring/test workflows, orchestration, safe execution, evaluation, final integration, and production readiness. Embedding-based semantic search and external model-provider assistance remain future work.
