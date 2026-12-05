@@ -16,6 +16,7 @@ from app.models.repository_file import (
 from app.models.repository import RepositoryMetadata
 from app.models.search import SearchResult, SearchSummary
 from app.models.assistant import AssistantRequest, AssistantResponse
+from app.models.workflow import WorkflowPlan, WorkflowRequest
 from app.services.repository_service import WORKSPACE
 from app.services.repository_storage import get_repository
 from app.services.file_storage import list_files, get_file
@@ -25,6 +26,7 @@ from app.services.search_indexer import (
     search_repository,
 )
 from app.services.assistant_service import answer_repository_question
+from app.services.workflow_service import create_workflow_plan
 from app.services.code_parsing.registry import parser_registry
 from app.services.symbol_indexer import (
     index_file_structure,
@@ -324,4 +326,35 @@ def query_repository_assistant(
         raise HTTPException(
             504,
             "Repository assistant timed out.",
+        ) from exc
+
+
+@router.post(
+    "/{repository_id}/workflow/plan",
+    response_model=WorkflowPlan,
+)
+def create_repository_workflow_plan(
+    repository_id: str,
+    request: WorkflowRequest,
+):
+    require_repository(repository_id)
+
+    repository_path = WORKSPACE / repository_id
+    if not repository_path.is_dir():
+        raise HTTPException(
+            404,
+            "Local repository is unavailable.",
+        )
+
+    try:
+        return create_workflow_plan(
+            repository_id,
+            repository_path,
+            list_files(repository_id),
+            request,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise HTTPException(
+            504,
+            "Repository workflow timed out.",
         ) from exc

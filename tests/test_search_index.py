@@ -171,3 +171,21 @@ def test_assistant_rejects_short_messages(
         json={"message": "x"},
     )
     assert response.status_code == 422
+
+
+@pytest.mark.parametrize("kind", ["debug", "refactor", "test"])
+def test_workflow_plan_endpoint_returns_evidence(
+    search_repository_fixture,
+    kind: str,
+) -> None:
+    client.post(f"/repositories/{REPOSITORY_ID}/search/index")
+    response = client.post(
+        f"/repositories/{REPOSITORY_ID}/workflow/plan",
+        json={"kind": kind, "query": "SearchEngine"},
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["kind"] == kind
+    assert len(body["steps"]) == 3
+    assert body["evidence"]

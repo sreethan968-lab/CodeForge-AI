@@ -49,6 +49,14 @@
 - Verified 90 backend tests passing and a successful production frontend build on 2026-12-06.
 - External LLM credentials and embedding services remain optional future integrations.
 
+### Day 7 — repository workflow plans
+
+- Added deterministic read-only plans for debugging, refactoring, and test workflows.
+- Workflow plans reuse indexed search matches and do not execute or modify repository code.
+- Added a Workflows dashboard view for repository, workflow kind, and behavior/symbol selection.
+- Verified 93 backend tests passing and a successful production frontend build on 2026-12-06.
+- LangGraph, model-backed workflow generation, and code/test execution remain future work.
+
 ## Not started
 
-Days 7–14 remain future work: debugging/refactoring/test workflows, orchestration, safe execution, evaluation, final integration, and production readiness. Embedding-based semantic search and external model-provider assistance remain future work.
+Days 8–14 remain future work: orchestration, approval-gated execution, sandboxing, evaluation, final integration, and production readiness. LangGraph, model-provider workflows, embeddings, and external model assistance remain future work.

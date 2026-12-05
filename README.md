@@ -98,6 +98,7 @@ Open `http://127.0.0.1:5173`. Vite proxies `/api` requests to `http://127.0.0.1:
 | `POST` | `/repositories/{repository_id}/search/index` | Build the local source and symbol search index |
 | `GET` | `/repositories/{repository_id}/search?q=...&limit=20` | Rank matching files with source snippets and line locations |
 | `POST` | `/repositories/{repository_id}/assistant/query` | Return repository-grounded evidence for a local question |
+| `POST` | `/repositories/{repository_id}/workflow/plan` | Create a read-only debug, refactor, or test workflow plan |
 
 Interactive API documentation is available at `http://127.0.0.1:8000/docs` while the backend is running.
 

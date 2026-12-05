@@ -627,6 +627,27 @@ h1, h2, p { margin: 0; }
   white-space: pre-wrap;
 }
 
+.workflow-steps {
+  margin: 0;
+  padding: 16px 16px 16px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.workflow-steps li strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.workflow-steps li p {
+  color: var(--muted);
+}
+
+.workflow-steps + .search-results {
+  padding: 0 16px 16px;
+}
+
 .repo-spinner {
   animation: repo-spin 1s linear infinite;
 }

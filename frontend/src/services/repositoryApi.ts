@@ -283,3 +283,41 @@ export async function queryRepositoryAssistant(
 
   return response.json()
 }
+
+export type WorkflowKind = 'debug' | 'refactor' | 'test'
+
+export interface WorkflowStep {
+  title: string
+  description: string
+}
+
+export interface WorkflowPlan {
+  repository_id: string
+  kind: WorkflowKind
+  summary: string
+  steps: WorkflowStep[]
+  evidence: SearchResult[]
+}
+
+export async function createRepositoryWorkflowPlan(
+  repositoryId: string,
+  kind: WorkflowKind,
+  query: string,
+  signal?: AbortSignal
+): Promise<WorkflowPlan> {
+  const response = await fetch(
+    `/api/repositories/${encodeURIComponent(repositoryId)}/workflow/plan`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind, query }),
+      signal,
+    }
+  )
+
+  if (!response.ok) {
+    throw new Error('Unable to create the repository workflow plan.')
+  }
+
+  return response.json()
+}

@@ -28,7 +28,7 @@ export const primaryNav: NavItem[] = [
   },
   { id: 'assistant', label: 'Assistant', icon: Terminal, availability: 'Local evidence only' },
   { id: 'analysis', label: 'Search', icon: Braces, availability: 'Available' },
-  { id: 'tests', label: 'Tests', icon: ListChecks, availability: 'Not implemented' },
+  { id: 'tests', label: 'Workflows', icon: ListChecks, availability: 'Read-only plans' },
 ]
 
 export const secondaryNav: NavItem[] = [
