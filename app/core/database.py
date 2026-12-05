@@ -123,6 +123,22 @@ def initialize_database():
         """)
 
         connection.execute("""
+            CREATE TABLE IF NOT EXISTS repository_search_documents (
+                repository_id TEXT NOT NULL,
+                path TEXT NOT NULL,
+                object_id TEXT NOT NULL,
+                language TEXT NOT NULL,
+                search_text TEXT NOT NULL,
+
+                PRIMARY KEY (repository_id, path),
+
+                FOREIGN KEY (repository_id, path)
+                    REFERENCES repository_files(repository_id, path)
+                    ON DELETE CASCADE
+            )
+        """)
+
+        connection.execute("""
             CREATE UNIQUE INDEX IF NOT EXISTS
             idx_repositories_unique_url
             ON repositories(url COLLATE NOCASE)

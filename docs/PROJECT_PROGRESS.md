@@ -31,6 +31,16 @@
 - Frontend lint completes with no errors; it reports three React effect-state warnings in the Code Explorer.
 - Latest main and lazy Code Explorer JavaScript assets: 244.24 kB and 133.71 kB.
 
+### Day 5 — local repository code search
+
+- Added persistent per-repository search documents keyed to indexed file revisions.
+- Added explicit search-index and ranked search APIs backed by SQLite and local BM25-style text ranking.
+- Search normalizes camelCase, snake_case, paths, source text, and stored symbol metadata.
+- Added a Search view with repository selection, index building, ranked snippets, source lines, and revision filtering.
+- Verified 88 backend tests passing and a successful production frontend build on 2026-12-06.
+- Frontend lint completes with no errors; the existing three Code Explorer effect-state warnings remain.
+- This milestone is lexical code search, not embedding-based semantic retrieval. Qdrant and model embeddings remain future work.
+
 ## Not started
 
-Days 5–14 remain future work: semantic search, grounded AI assistance, debugging/refactoring/test workflows, orchestration, safe execution, evaluation, final integration, and production readiness. Do not describe those capabilities as implemented until verified.
+Days 6–14 remain future work: grounded AI assistance, debugging/refactoring/test workflows, orchestration, safe execution, evaluation, final integration, and production readiness. Embedding-based semantic search and vector storage also remain future work.

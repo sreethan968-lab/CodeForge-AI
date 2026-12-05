@@ -1,0 +1,246 @@
+"""Local BM25-style repository code search."""
+
+import math
+import re
+import subprocess
+from collections import Counter
+from pathlib import Path
+
+from app.core.database import get_connection
+from app.models.repository_file import RepositoryFile
+from app.models.search import SearchResult, SearchSummary
+from app.services.file_reader import read_file_content
+from app.services.symbol_storage import get_file_structure
+
+
+TOKEN_PATTERN = re.compile(r"[A-Za-z0-9]+")
+
+
+def tokenize(text: str) -> list[str]:
+    terms: list[str] = []
+    for raw in text.split():
+        expanded = re.sub(
+            r"([a-z0-9])([A-Z])",
+            r"\1 \2",
+            raw,
+        ).replace("_", " ").replace("-", " ")
+        terms.extend(
+            token.lower()
+            for token in TOKEN_PATTERN.findall(expanded)
+            if len(token) > 1
+        )
+    return terms
+
+
+def build_search_text(
+    repository_id: str,
+    file: RepositoryFile,
+    content: str,
+) -> str:
+    parts = [
+        file.path,
+        file.path,
+        file.language,
+        content,
+    ]
+    structure = get_file_structure(repository_id, file.path)
+    if structure is not None:
+        for symbol in structure.symbols:
+            parts.extend([
+                symbol.name,
+                symbol.name,
+                symbol.signature,
+                symbol.kind,
+            ])
+    return "\n".join(parts)
+
+
+def save_search_documents(
+    repository_id: str,
+    documents: list[tuple[str, str, str, str]],
+) -> None:
+    with get_connection() as connection:
+        connection.execute(
+            """
+            DELETE FROM repository_search_documents
+            WHERE repository_id = ?
+            """,
+            (repository_id,),
+        )
+        connection.executemany(
+            """
+            INSERT INTO repository_search_documents (
+                repository_id, path, object_id, language, search_text
+            )
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            [
+                (repository_id, path, object_id, language, text)
+                for path, object_id, language, text in documents
+            ],
+        )
+
+
+def index_repository_search(
+    repository_id: str,
+    repository_path: Path,
+    files: list[RepositoryFile],
+) -> SearchSummary:
+    documents: list[tuple[str, str, str, str]] = []
+    skipped = 0
+
+    for file in files:
+        if not file.is_readable:
+            skipped += 1
+            continue
+
+        try:
+            content = read_file_content(repository_path, file)
+        except (ValueError, subprocess.TimeoutExpired, subprocess.CalledProcessError):
+            skipped += 1
+            continue
+
+        documents.append((
+            file.path,
+            file.object_id,
+            file.language,
+            build_search_text(repository_id, file, content.content),
+        ))
+
+    save_search_documents(repository_id, documents)
+    return SearchSummary(
+        repository_id=repository_id,
+        indexed_files=len(documents),
+        skipped_files=skipped,
+    )
+
+
+def get_search_documents(
+    repository_id: str,
+    indexed_files: list[RepositoryFile],
+) -> list[dict[str, str]]:
+    revisions = {file.path: file.object_id for file in indexed_files}
+    with get_connection() as connection:
+        rows = connection.execute(
+            """
+            SELECT path, object_id, language, search_text
+            FROM repository_search_documents
+            WHERE repository_id = ?
+            """,
+            (repository_id,),
+        ).fetchall()
+
+    return [
+        dict(row)
+        for row in rows
+        if revisions.get(row["path"]) == row["object_id"]
+    ]
+
+
+def find_snippet(
+    content: str,
+    query_terms: set[str],
+) -> tuple[int, str]:
+    lines = content.splitlines()
+    best_index = 0
+    best_score = -1
+
+    for index, line in enumerate(lines):
+        line_terms = set(tokenize(line))
+        score = len(query_terms.intersection(line_terms))
+        if score > best_score:
+            best_index = index
+            best_score = score
+
+    if not lines:
+        return 1, ""
+
+    start = max(0, best_index - 1)
+    end = min(len(lines), best_index + 2)
+    return best_index + 1, "\n".join(lines[start:end])
+
+
+def search_repository(
+    repository_id: str,
+    repository_path: Path,
+    indexed_files: list[RepositoryFile],
+    query: str,
+    limit: int = 20,
+) -> list[SearchResult]:
+    query_terms = set(tokenize(query))
+    if not query_terms:
+        return []
+
+    documents = get_search_documents(repository_id, indexed_files)
+    if not documents:
+        return []
+
+    tokenized_documents = [
+        tokenize(document["search_text"])
+        for document in documents
+    ]
+    document_lengths = [len(tokens) for tokens in tokenized_documents]
+    average_length = sum(document_lengths) / len(document_lengths)
+
+    document_frequency: Counter[str] = Counter()
+    for tokens in tokenized_documents:
+        document_frequency.update(set(tokens))
+
+    k1 = 1.5
+    b = 0.75
+    ranked: list[tuple[float, dict[str, str]]] = []
+
+    for document, tokens, length in zip(
+        documents,
+        tokenized_documents,
+        document_lengths,
+    ):
+        frequencies = Counter(tokens)
+        score = 0.0
+        for term in query_terms:
+            frequency = frequencies.get(term, 0)
+            if frequency == 0:
+                continue
+            idf = math.log(
+                1.0
+                + (len(documents) - document_frequency[term] + 0.5)
+                / (document_frequency[term] + 0.5)
+            )
+            denominator = frequency + k1 * (
+                1.0 - b + b * length / max(average_length, 1.0)
+            )
+            score += idf * (frequency * (k1 + 1.0)) / denominator
+
+        if score > 0:
+            ranked.append((score, document))
+
+    ranked.sort(
+        key=lambda item: (-item[0], item[1]["path"].lower()),
+    )
+
+    results: list[SearchResult] = []
+    file_lookup = {file.path: file for file in indexed_files}
+    for score, document in ranked[:limit]:
+        file = file_lookup[document["path"]]
+        start_line = 1
+        snippet = ""
+        try:
+            content = read_file_content(repository_path, file)
+            start_line, snippet = find_snippet(
+                content.content,
+                query_terms,
+            )
+        except (ValueError, subprocess.TimeoutExpired, subprocess.CalledProcessError):
+            snippet = document["search_text"][:300]
+
+        results.append(SearchResult(
+            repository_id=repository_id,
+            path=document["path"],
+            object_id=document["object_id"],
+            language=document["language"],
+            score=round(score, 6),
+            start_line=start_line,
+            snippet=snippet,
+        ))
+
+    return results

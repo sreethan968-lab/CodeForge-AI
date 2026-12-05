@@ -1,0 +1,143 @@
+"""Tests for local repository code search."""
+
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.api import repository_files
+from app.core import database
+from app.main import app
+from app.models.repository import RepositoryMetadata
+from app.services.file_indexer import index_repository
+from app.services.file_storage import save_files
+from app.services.repository_storage import save_repository
+from app.services.search_indexer import (
+    index_repository_search,
+    search_repository,
+    tokenize,
+)
+
+
+client = TestClient(app)
+REPOSITORY_ID = "e" * 32
+
+
+@pytest.fixture
+def search_repository_fixture(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(database, "DATABASE_PATH", tmp_path / "test.db")
+    database.initialize_database()
+
+    working_copy = tmp_path / "worktree"
+    working_copy.mkdir()
+
+    def git(*args: str) -> None:
+        subprocess.run(
+            ["git", *args],
+            cwd=working_copy,
+            check=True,
+            capture_output=True,
+        )
+
+    git("init")
+    git("config", "user.name", "CodeForge Test")
+    git("config", "user.email", "test@example.com")
+
+    (working_copy / "engine.py").write_text(
+        "class SearchEngine:\n"
+        "    def findRelevantDocument(self, query: str):\n"
+        "        normalized_query = query.strip()\n"
+        "        return normalized_query\n",
+        encoding="utf-8",
+    )
+    (working_copy / "README.md").write_text(
+        "# Search documentation\n",
+        encoding="utf-8",
+    )
+    git("add", ".")
+    git("commit", "-m", "Add search fixtures")
+
+    workspace = tmp_path / "repositories"
+    workspace.mkdir()
+    repository_path = workspace / REPOSITORY_ID
+    shutil.copytree(working_copy / ".git", repository_path)
+    monkeypatch.setattr(repository_files, "WORKSPACE", workspace)
+
+    save_repository(
+        RepositoryMetadata(
+            id=REPOSITORY_ID,
+            name="search-fixture",
+            owner="developer",
+            url="https://github.com/developer/search-fixture",
+            branch="main",
+            total_files=2,
+            languages={"Python": 1, "Markdown": 1},
+        )
+    )
+    files = index_repository(REPOSITORY_ID, repository_path)
+    save_files(REPOSITORY_ID, files)
+
+    return repository_path, files
+
+
+def test_tokenizer_expands_camel_case_and_snake_case() -> None:
+    assert "find" in tokenize("findRelevant_document")
+    assert "relevant" in tokenize("findRelevant_document")
+    assert "document" in tokenize("findRelevant_document")
+
+
+def test_search_index_endpoint_indexes_readable_files(
+    search_repository_fixture,
+) -> None:
+    response = client.post(
+        f"/repositories/{REPOSITORY_ID}/search/index"
+    )
+
+    assert response.status_code == 200
+    assert response.json()["repository_id"] == REPOSITORY_ID
+    assert response.json()["indexed_files"] == 2
+
+
+def test_search_returns_ranked_matching_snippet(
+    search_repository_fixture,
+) -> None:
+    repository_path, files = search_repository_fixture
+    index_repository_search(REPOSITORY_ID, repository_path, files)
+
+    results = search_repository(
+        REPOSITORY_ID,
+        repository_path,
+        files,
+        "find relevant",
+        20,
+    )
+
+    assert results
+    assert results[0].path == "engine.py"
+    assert "findRelevantDocument" in results[0].snippet
+    assert results[0].start_line >= 1
+
+
+def test_search_filters_documents_from_an_old_revision(
+    search_repository_fixture,
+) -> None:
+    repository_path, files = search_repository_fixture
+    index_repository_search(REPOSITORY_ID, repository_path, files)
+
+    stale_files = [
+        file.model_copy(update={"object_id": "f" * 40})
+        if file.path == "engine.py"
+        else file
+        for file in files
+    ]
+    results = search_repository(
+        REPOSITORY_ID,
+        repository_path,
+        stale_files,
+        "SearchEngine",
+        20,
+    )
+
+    assert all(result.path != "engine.py" for result in results)

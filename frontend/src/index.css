@@ -577,6 +577,43 @@ h1, h2, p { margin: 0; }
 .repo-error { color: #fca5a5; }
 .repo-success { color: #86efac; }
 
+.search-results {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.search-result {
+  padding: 16px;
+}
+
+.search-result-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.search-result-heading strong {
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.search-result pre {
+  max-height: 180px;
+  overflow: auto;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: #09090b;
+  color: #d4d4d8;
+  white-space: pre-wrap;
+}
+
 .repo-spinner {
   animation: repo-spin 1s linear infinite;
 }

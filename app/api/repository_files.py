@@ -14,10 +14,15 @@ from app.models.repository_file import (
     FileContent,
 )
 from app.models.repository import RepositoryMetadata
+from app.models.search import SearchResult, SearchSummary
 from app.services.repository_service import WORKSPACE
 from app.services.repository_storage import get_repository
 from app.services.file_storage import list_files, get_file
 from app.services.file_reader import read_file_content
+from app.services.search_indexer import (
+    index_repository_search,
+    search_repository,
+)
 from app.services.code_parsing.registry import parser_registry
 from app.services.symbol_indexer import (
     index_file_structure,
@@ -221,4 +226,69 @@ def index_repository_file_structure(
         raise HTTPException(
             502,
             "Unable to index repository structure.",
+        ) from exc
+
+
+@router.post(
+    "/{repository_id}/search/index",
+    response_model=SearchSummary,
+)
+def index_repository_code_search(repository_id: str):
+    require_repository(repository_id)
+
+    repository_path = WORKSPACE / repository_id
+    if not repository_path.is_dir():
+        raise HTTPException(
+            404,
+            "Local repository is unavailable.",
+        )
+
+    try:
+        return index_repository_search(
+            repository_id,
+            repository_path,
+            list_files(repository_id),
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise HTTPException(
+            504,
+            "Code search indexing timed out.",
+        ) from exc
+    except subprocess.CalledProcessError as exc:
+        raise HTTPException(
+            502,
+            "Unable to index code search.",
+        ) from exc
+
+
+@router.get(
+    "/{repository_id}/search",
+    response_model=list[SearchResult],
+)
+def search_repository_code(
+    repository_id: str,
+    q: str = Query(min_length=2, max_length=200),
+    limit: int = Query(default=20, ge=1, le=100),
+):
+    require_repository(repository_id)
+
+    repository_path = WORKSPACE / repository_id
+    if not repository_path.is_dir():
+        raise HTTPException(
+            404,
+            "Local repository is unavailable.",
+        )
+
+    try:
+        return search_repository(
+            repository_id,
+            repository_path,
+            list_files(repository_id),
+            q,
+            limit,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise HTTPException(
+            504,
+            "Code search timed out.",
         ) from exc

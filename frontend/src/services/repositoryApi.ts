@@ -191,3 +191,62 @@ export async function getRepositoryFileContent(
 
   return response.json()
 }
+
+export interface SearchResult {
+  repository_id: string
+  path: string
+  object_id: string
+  language: string
+  score: number
+  start_line: number
+  snippet: string
+}
+
+export interface SearchSummary {
+  repository_id: string
+  indexed_files: number
+  skipped_files: number
+}
+
+export async function indexRepositorySearch(
+  repositoryId: string,
+  signal?: AbortSignal
+): Promise<SearchSummary> {
+  const response = await fetch(
+    `/api/repositories/${encodeURIComponent(repositoryId)}/search/index`,
+    { method: 'POST', signal }
+  )
+
+  if (!response.ok) {
+    throw new Error('Unable to index repository search.')
+  }
+
+  return response.json()
+}
+
+export async function searchRepositoryCode(
+  repositoryId: string,
+  query: string,
+  limit = 20,
+  signal?: AbortSignal
+): Promise<SearchResult[]> {
+  const params = new URLSearchParams({
+    q: query,
+    limit: String(limit),
+  })
+  const response = await fetch(
+    `/api/repositories/${encodeURIComponent(repositoryId)}/search?${params}`,
+    { signal }
+  )
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => null)
+    throw new Error(
+      typeof error?.detail === 'string'
+        ? error.detail
+        : 'Unable to search repository code.'
+    )
+  }
+
+  return response.json()
+}

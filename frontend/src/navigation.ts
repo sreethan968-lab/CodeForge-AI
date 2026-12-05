@@ -27,7 +27,7 @@ export const primaryNav: NavItem[] = [
     availability: 'Not implemented',
   },
   { id: 'assistant', label: 'Assistant', icon: Terminal, availability: 'Not implemented' },
-  { id: 'analysis', label: 'Analysis', icon: Braces, availability: 'Not implemented' },
+  { id: 'analysis', label: 'Search', icon: Braces, availability: 'Available' },
   { id: 'tests', label: 'Tests', icon: ListChecks, availability: 'Not implemented' },
 ]
 

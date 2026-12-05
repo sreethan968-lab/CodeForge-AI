@@ -13,6 +13,8 @@ CODEFORGE AI is a local, repository-aware software engineering platform. It impo
 - Display source with syntax highlighting, line numbers, and a copy action. The Code Explorer is lazy-loaded.
 - On request, parse supported files with Tree-sitter and persist functions, classes, methods, imports, signatures, source lines, and parse status. Select a symbol to navigate to its source line.
 - Index one selected file or request structure indexing for all eligible indexed repository files.
+- Build a persistent local code-search index and rank repository files by source, path, language, and symbol text using BM25-style lexical matching.
+- Search from the dashboard and inspect ranked snippets with source-line locations and indexed Git object revisions.
 - Keep the dashboard's AI, analysis, test-running, and activity views as clearly labeled placeholders.
 
 Only files tracked at the imported repository's `HEAD` are indexed. The import operation requires Git and network access to public GitHub repositories.
@@ -92,6 +94,8 @@ Open `http://127.0.0.1:5173`. Vite proxies `/api` requests to `http://127.0.0.1:
 | `GET` | `/repositories/{repository_id}/content?path=...` | Retrieve eligible source content from a Git blob |
 | `GET` | `/repositories/{repository_id}/structure?path=...` | Get parse status and stored symbols for an indexed file |
 | `POST` | `/repositories/{repository_id}/structure/index?path=...` | Parse and persist one file; omit `path` to index the repository's eligible files |
+| `POST` | `/repositories/{repository_id}/search/index` | Build the local source and symbol search index |
+| `GET` | `/repositories/{repository_id}/search?q=...&limit=20` | Rank matching files with source snippets and line locations |
 
 Interactive API documentation is available at `http://127.0.0.1:8000/docs` while the backend is running.
 
