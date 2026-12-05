@@ -3,6 +3,8 @@
 from fastapi import APIRouter
 
 from app.core.config import settings
+from app.models.evaluation import EvaluationSummary
+from app.services.evaluation_service import get_evaluation_summary
 
 router = APIRouter()
 
@@ -19,3 +21,8 @@ def root() -> dict[str, str]:
 @router.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@router.get("/evaluation/summary", response_model=EvaluationSummary)
+def evaluation_summary() -> EvaluationSummary:
+    return get_evaluation_summary()

@@ -31,6 +31,7 @@ The backend permits local Vite development origins for direct API access. Creden
 | `app/services/symbol_indexer.py` | Parse eligible source files on request and persist analysis results |
 | `app/services/search_indexer.py` | Build and rank a local source/symbol search index using BM25-style matching |
 | `app/services/assistant_service.py` | Return deterministic repository-grounded evidence without an external model |
+| `app/services/evaluation_service.py` | Summarize local repository, indexing, symbol, search, and workflow coverage |
 | `app/agents`, `app/rag` | Reserved; no agent runtime or retrieval pipeline |
 
 Repository metadata, indexed paths, per-file analysis, and extracted symbols are stored in SQLite tables with a case-insensitive unique repository URL and cascading foreign keys. Structure indexing adds tables without replacing repository or file data. The database is local at `workspace/codeforge.db`. Bare clones are stored separately under `workspace/repositories/`; neither location is tracked by Git.

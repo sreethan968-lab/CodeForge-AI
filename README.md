@@ -102,6 +102,7 @@ Open `http://127.0.0.1:5173`. Vite proxies `/api` requests to `http://127.0.0.1:
 | `POST` | `/repositories/{repository_id}/workflow/runs` | Create an approval-gated workflow run |
 | `GET` | `/repositories/{repository_id}/workflow/runs` | List persisted workflow-run activity |
 | `POST` | `/repositories/{repository_id}/workflow/runs/{run_id}/decision` | Approve or reject a pending workflow run |
+| `GET` | `/evaluation/summary` | Report local repository, index, symbol, search, and workflow coverage |
 
 Interactive API documentation is available at `http://127.0.0.1:8000/docs` while the backend is running.
 

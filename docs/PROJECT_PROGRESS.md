@@ -65,6 +65,33 @@
 - Verified 94 backend tests passing and a successful production frontend build on 2026-12-06.
 - Full orchestration, LangGraph, execution, and modification workflows remain future work.
 
-## Not started
+### Day 9 — workspace evaluation
 
-Days 9–14 remain future work: sandboxed execution, evaluation, final integration, and production readiness. LangGraph, model-provider workflows, embeddings, and external model assistance remain future work.
+- Added a local evaluation summary covering repositories, indexed/readable/analyzed files, symbols, search documents, and workflow runs.
+- Exposed the summary in the workspace Overview and through a read-only API.
+- Verified 95 backend tests passing and a successful production frontend build on 2026-12-06.
+
+### Day 10 — final local integration
+
+- Integrated repository import, file preview, structure parsing, code search, evidence-grounded assistant, workflow plans, approvals, activity, and workspace coverage across FastAPI and React.
+- Preserved the minimal dark developer-tool UI and read-only Git/source boundaries.
+
+### Day 11 — production hardening status
+
+- Completed local health checks, restricted development CORS, bounded source retrieval, strict Git filename validation, and explicit approval state.
+- Authentication, a shared database, deployment configuration, and multi-user authorization remain future work.
+
+### Day 12 — safe execution boundary
+
+- Repository code is never checked out or executed; workflow runs can only remain pending, approved, or rejected.
+- Docker isolation and command execution require a separate design and system approval.
+
+### Day 13 — external model boundary
+
+- Local code search and evidence-grounded assistance are implemented without model credentials.
+- Embeddings, Qdrant, LangGraph, and external LLM providers remain unavailable until explicitly configured and reviewed.
+
+### Day 14 — verification and remaining limitations
+
+- Verified the complete backend suite and production frontend build after final integration.
+- Remaining work is external and security-sensitive: model credentials, embedding/vector infrastructure, Docker sandboxing, deployment, and authentication.

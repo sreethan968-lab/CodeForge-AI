@@ -380,3 +380,19 @@ export async function decideRepositoryWorkflowRun(
   if (!response.ok) throw new Error('Unable to update workflow run.')
   return response.json()
 }
+
+export interface EvaluationSummary {
+  repositories: number
+  indexed_files: number
+  readable_files: number
+  analyzed_files: number
+  symbols: number
+  search_documents: number
+  workflow_runs: number
+}
+
+export async function getEvaluationSummary(): Promise<EvaluationSummary> {
+  const response = await fetch('/api/evaluation/summary')
+  if (!response.ok) throw new Error('Unable to load evaluation summary.')
+  return response.json()
+}

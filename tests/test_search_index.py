@@ -215,3 +215,17 @@ def test_workflow_run_requires_explicit_decision(
     )
     assert second_decision.status_code == 200
     assert second_decision.json()["status"] == "approved"
+
+
+def test_evaluation_summary_reports_local_index_coverage(
+    search_repository_fixture,
+) -> None:
+    client.post(f"/repositories/{REPOSITORY_ID}/search/index")
+    response = client.get("/evaluation/summary")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["repositories"] >= 1
+    assert body["indexed_files"] >= 2
+    assert body["readable_files"] >= 2
+    assert body["search_documents"] >= 2

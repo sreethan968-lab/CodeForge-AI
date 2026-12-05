@@ -34,6 +34,9 @@ Parsing and indexing do not execute repository code.
 ## Later — design review required
 
 1. Embedding-based semantic retrieval and Qdrant. A local BM25-style code-search milestone is implemented, but vector embeddings are not.
+2. LangGraph and external model-provider workflows.
+3. Docker sandboxed execution and human-approved code/command modifications.
+4. Authentication, PostgreSQL, deployment, and evaluation against production workloads.
 2. Repository-aware debugging, refactoring, and test-generation workflows using LangGraph and an explicitly configured model provider.
 3. Human approval before applying modifications or executing commands.
 4. Isolated execution, potentially using a Docker sandbox.
