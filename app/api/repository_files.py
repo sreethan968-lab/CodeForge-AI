@@ -1,0 +1,224 @@
+﻿"""Read-only repository file explorer endpoints."""
+
+import re
+import subprocess
+
+from fastapi import APIRouter, HTTPException, Query
+
+from app.models.code_structure import (
+    FileStructure,
+    StructureIndexSummary,
+)
+from app.models.repository_file import (
+    RepositoryFile,
+    FileContent,
+)
+from app.models.repository import RepositoryMetadata
+from app.services.repository_service import WORKSPACE
+from app.services.repository_storage import get_repository
+from app.services.file_storage import list_files, get_file
+from app.services.file_reader import read_file_content
+from app.services.code_parsing.registry import parser_registry
+from app.services.symbol_indexer import (
+    index_file_structure,
+    index_repository_structure,
+)
+from app.services.symbol_storage import get_file_structure
+
+router = APIRouter(
+    prefix="/repositories",
+    tags=["Repository Files"],
+)
+
+
+def require_repository(repository_id: str) -> RepositoryMetadata:
+    if not re.fullmatch(r"[0-9a-f]{32}", repository_id):
+        raise HTTPException(404, "Repository not found.")
+
+    repository = get_repository(repository_id)
+
+    if repository is None:
+        raise HTTPException(404, "Repository not found.")
+
+    return repository
+
+
+@router.get(
+    "/{repository_id}/files",
+    response_model=list[RepositoryFile],
+)
+def get_repository_files(repository_id: str):
+    require_repository(repository_id)
+    return list_files(repository_id)
+
+
+@router.get(
+    "/{repository_id}/content",
+    response_model=FileContent,
+)
+def get_repository_file_content(
+    repository_id: str,
+    path: str = Query(min_length=1, max_length=4096),
+):
+    require_repository(repository_id)
+
+    file = get_file(repository_id, path)
+
+    if file is None:
+        raise HTTPException(404, "File not found.")
+
+    repository_path = WORKSPACE / repository_id
+
+    if not repository_path.is_dir():
+        raise HTTPException(
+            404,
+            "Local repository is unavailable.",
+        )
+
+    try:
+        return read_file_content(
+            repository_path,
+            file,
+        )
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    except subprocess.TimeoutExpired as exc:
+        raise HTTPException(
+            504,
+            "File retrieval timed out.",
+        ) from exc
+    except subprocess.CalledProcessError as exc:
+        raise HTTPException(
+            502,
+            "Unable to retrieve file content.",
+        ) from exc
+
+
+def build_file_structure(
+    repository_id: str,
+    file: RepositoryFile,
+) -> FileStructure:
+    can_index = file.is_readable and parser_registry.supports(
+        file.language
+    )
+    stored = get_file_structure(repository_id, file.path)
+
+    if stored is not None and stored.object_id == file.object_id:
+        stored.can_index = can_index
+        return stored
+
+    if stored is not None:
+        return FileStructure(
+            repository_id=repository_id,
+            path=file.path,
+            object_id=file.object_id,
+            language=file.language,
+            status="stale",
+            error="Stored symbols do not match the indexed file revision.",
+            can_index=can_index,
+        )
+
+    if not file.is_readable:
+        return FileStructure(
+            repository_id=repository_id,
+            path=file.path,
+            object_id=file.object_id,
+            language=file.language,
+            status="skipped",
+            error="This file is binary or exceeds the preview limit.",
+            can_index=False,
+        )
+
+    if not parser_registry.supports(file.language):
+        return FileStructure(
+            repository_id=repository_id,
+            path=file.path,
+            object_id=file.object_id,
+            language=file.language,
+            status="unsupported",
+            error=f"No parser is registered for {file.language}.",
+            can_index=False,
+        )
+
+    return FileStructure(
+        repository_id=repository_id,
+        path=file.path,
+        object_id=file.object_id,
+        language=file.language,
+        status="not_indexed",
+        can_index=True,
+    )
+
+
+@router.get(
+    "/{repository_id}/structure",
+    response_model=FileStructure,
+)
+def get_repository_file_structure(
+    repository_id: str,
+    path: str = Query(min_length=1, max_length=4096),
+):
+    require_repository(repository_id)
+    file = get_file(repository_id, path)
+
+    if file is None:
+        raise HTTPException(404, "File not found.")
+
+    return build_file_structure(repository_id, file)
+
+
+@router.post(
+    "/{repository_id}/structure/index",
+    response_model=FileStructure | StructureIndexSummary,
+)
+def index_repository_file_structure(
+    repository_id: str,
+    path: str | None = Query(default=None, min_length=1, max_length=4096),
+):
+    require_repository(repository_id)
+
+    repository_path = WORKSPACE / repository_id
+    if not repository_path.is_dir():
+        raise HTTPException(
+            404,
+            "Local repository is unavailable.",
+        )
+
+    if path is not None:
+        file = get_file(repository_id, path)
+        if file is None:
+            raise HTTPException(404, "File not found.")
+
+        try:
+            return index_file_structure(
+                repository_id,
+                repository_path,
+                file,
+            )
+        except subprocess.TimeoutExpired as exc:
+            raise HTTPException(
+                504,
+                "Structure indexing timed out.",
+            ) from exc
+        except subprocess.CalledProcessError as exc:
+            raise HTTPException(
+                502,
+                "Unable to index repository structure.",
+            ) from exc
+
+    try:
+        return index_repository_structure(
+            repository_id,
+            repository_path,
+            list_files(repository_id),
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise HTTPException(
+            504,
+            "Structure indexing timed out.",
+        ) from exc
+    except subprocess.CalledProcessError as exc:
+        raise HTTPException(
+            502,
+            "Unable to index repository structure.",
+        ) from exc

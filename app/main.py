@@ -1,17 +1,28 @@
 ﻿"""FastAPI application entrypoint."""
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import router
 from app.api.repositories import router as repository_router
+from app.api.repository_files import router as file_router
 from app.core.config import settings
+from app.core.database import initialize_database
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    initialize_database()
+    yield
 
 
 def create_app() -> FastAPI:
     app = FastAPI(
         title=settings.app_name,
         version=settings.app_version,
+        lifespan=lifespan,
     )
 
     app.add_middleware(
@@ -24,6 +35,7 @@ def create_app() -> FastAPI:
 
     app.include_router(router)
     app.include_router(repository_router)
+    app.include_router(file_router)
 
     return app
 

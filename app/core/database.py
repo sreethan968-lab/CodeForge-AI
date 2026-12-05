@@ -80,6 +80,49 @@ def initialize_database():
         """)
 
         connection.execute("""
+            CREATE TABLE IF NOT EXISTS repository_file_analysis (
+                repository_id TEXT NOT NULL,
+                path TEXT NOT NULL,
+                object_id TEXT NOT NULL,
+                language TEXT NOT NULL,
+                status TEXT NOT NULL
+                    CHECK(status IN ('parsed', 'error', 'unsupported', 'skipped')),
+                error TEXT,
+
+                PRIMARY KEY (repository_id, path),
+
+                FOREIGN KEY (repository_id, path)
+                    REFERENCES repository_files(repository_id, path)
+                    ON DELETE CASCADE
+            )
+        """)
+
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS repository_symbols (
+                symbol_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                repository_id TEXT NOT NULL,
+                path TEXT NOT NULL,
+                object_id TEXT NOT NULL,
+                name TEXT NOT NULL,
+                kind TEXT NOT NULL
+                    CHECK(kind IN ('function', 'class', 'method', 'import')),
+                signature TEXT NOT NULL,
+                start_line INTEGER NOT NULL,
+                end_line INTEGER NOT NULL,
+                parent_name TEXT,
+
+                FOREIGN KEY (repository_id, path)
+                    REFERENCES repository_file_analysis(repository_id, path)
+                    ON DELETE CASCADE
+            )
+        """)
+
+        connection.execute("""
+            CREATE INDEX IF NOT EXISTS idx_symbols_file_location
+            ON repository_symbols(repository_id, path, start_line, symbol_id)
+        """)
+
+        connection.execute("""
             CREATE UNIQUE INDEX IF NOT EXISTS
             idx_repositories_unique_url
             ON repositories(url COLLATE NOCASE)

@@ -1,46 +1,69 @@
 # Architecture
 
-Day 1 is a local two-process application. The browser talks only to the Vite development server. That server forwards `/api` to the FastAPI process and strips the prefix.
+CODEFORGE AI currently runs as a local React frontend and FastAPI backend. Vite proxies browser `/api` requests to FastAPI during development.
 
 ```text
 Browser
   -> Vite (127.0.0.1:5173)
        /api/health -> FastAPI (127.0.0.1:8000/health)
-       /api/       -> FastAPI (127.0.0.1:8000/)
+       /api/repositories -> FastAPI repository and structure APIs
+            -> SQLite (workspace/codeforge.db)
+            -> bare Git clones (workspace/repositories/<repository-id>)
 ```
 
-CORS allows `http://localhost:5173` and `http://127.0.0.1:5173` for direct API calls during development. Credentials and non-GET methods are not enabled.
+The backend permits local Vite development origins for direct API access. Credentials are not enabled. The API does not expose a route to run imported code.
 
 ## Backend modules
 
-| Module | Day 1 responsibility |
+| Module | Responsibility |
 | --- | --- |
-| `app/main.py` | Create the FastAPI app and attach CORS |
-| `app/api` | HTTP routes |
-| `app/core` | Settings loaded from the environment |
-| `app/agents` | Reserved. No agent runtime |
-| `app/services` | Reserved. No repository or editing services |
-| `app/rag` | Reserved. No indexing or retrieval |
+| `app/main.py` | Create the FastAPI app, initialize SQLite on startup, configure CORS, and attach route groups |
+| `app/api` | Health, repository import/metadata, indexed-file, source-content, and code-structure routes |
+| `app/core/config.py` | Environment-backed non-secret settings and local CORS origins |
+| `app/core/database.py` | SQLite connection handling and schema initialization |
+| `app/models` | Pydantic request and response models |
+| `app/services/repository_service.py` | Validate public GitHub URLs and create shallow bare Git clones |
+| `app/services/file_scanner.py` | Scan tracked files and count detected languages |
+| `app/services/file_indexer.py` | Index Git tree metadata, object IDs, file sizes, and preview eligibility |
+| `app/services/file_reader.py` | Read bounded UTF-8 source content from Git objects without checking out files |
+| `app/services/*_storage.py` | Persist and query repository and indexed-file metadata |
+| `app/services/code_parsing` | Tree-sitter parser registry and Python, JavaScript, and TypeScript adapters |
+| `app/services/symbol_indexer.py` | Parse eligible source files on request and persist analysis results |
+| `app/agents`, `app/rag` | Reserved; no agent runtime or retrieval pipeline |
 
-The frontend is a static React application. Disabled controls mark workflows that do not exist yet. The only live behavior is the backend connection status.
+Repository metadata, indexed paths, per-file analysis, and extracted symbols are stored in SQLite tables with a case-insensitive unique repository URL and cascading foreign keys. Structure indexing adds tables without replacing repository or file data. The database is local at `workspace/codeforge.db`. Bare clones are stored separately under `workspace/repositories/`; neither location is tracked by Git.
 
-## Boundaries
+Imports fetch a single branch at shallow depth into a bare Git repository. The indexer reads the committed `HEAD` tree. It only records regular tracked files; it does not inspect untracked working files, checkout repository content, or execute code.
 
-- The API does not clone repositories and does not execute repository code.
-- No model provider, database, or vector store is configured.
-- Secrets are not stored in the repository. `.env.example` lists non-secret defaults.
+File previews are retrieved by Git object ID. The service rejects known binary extensions, content containing NUL bytes, invalid UTF-8, and content larger than 1 MiB. File metadata can still be listed when content is not previewable.
+
+Structure analysis is opt-in through the per-file or repository indexing endpoint. Only readable indexed files with a registered parser are parsed. The adapters extract basic functions, classes, methods, imports, signatures, and line locations; malformed source retains partial symbols with an explicit error status. Parsed results are associated with the Git object ID, so a changed indexed file is reported as stale rather than showing outdated symbols. Parsing never executes repository code.
+
+The scanner and indexer share Git-tree entry validation. Only regular blob files with safe repository-relative paths and strict UTF-8 filenames are eligible; symlinks, submodules, invalid UTF-8 names, and unsafe paths are excluded from both counts and indexed records. Valid Unicode filenames are preserved as-is, with no replacement decoding that could merge distinct paths.
+
+## Frontend
+
+The frontend is a React + TypeScript Vite application. The repository view calls the repository and file APIs, builds a hierarchical tree, and offers path search and language filtering. The lazy-loaded Code Explorer provides PrismLight source highlighting, line numbers, clipboard support, and a symbols panel that can index structure and navigate to extracted source lines. On smaller screens the explorer stacks the file tree above the code viewer.
+
+Assistant, analysis, test execution, and activity views remain placeholders. No model provider, semantic index, editor, or code-writing action is connected.
+
+## Security boundaries
+
+- Imported content is untrusted and is never executed by the application.
+- Cloning is performed with Git's bare mode and protocol restricted to HTTPS; interactive credential prompts and redirects are disabled.
+- Source is read from a stored Git object ID after looking up indexed metadata, rather than from an arbitrary filesystem path.
+- Preview size and text encoding are checked before content is returned.
+- Local database files, bare clones, virtual environments, and generated frontend output are ignored by Git.
 
 ## Planned components
 
-These are targets for later phases. They are not dependencies and have no code paths in this foundation.
+These are future work, not dependencies or current code paths:
 
 | Component | Intended role |
 | --- | --- |
-| LangGraph | Multi-step agent workflows |
-| Tree-sitter | Structural parsing of repository source |
-| Qdrant | Vector storage for retrieval |
-| PostgreSQL | Durable application data |
-| LLM APIs | Model calls behind an explicit service boundary |
-| Docker sandbox | Isolated execution of generated or repository code |
-| Human approval | Gate before applying edits or running commands |
-| AI evaluation | Offline scoring of agent outputs, under `evaluation/` |
+| Code embeddings and Qdrant | Semantic code retrieval |
+| LangGraph | Multi-step software engineering workflows |
+| LLM APIs | Model-backed assistance with explicit configuration |
+| PostgreSQL | Optional shared metadata storage |
+| Docker sandbox and human approval | Isolate and gate execution or modifications |
+| Evaluation harness | Measure future agent behavior |

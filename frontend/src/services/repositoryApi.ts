@@ -42,3 +42,152 @@ export async function importRepository(
 
   return response.json()
 }
+
+export interface RepositoryFile {
+  repository_id: string
+  path: string
+  name: string
+  extension: string
+  language: string
+  size_bytes: number
+  object_id: string
+  is_binary: boolean | null
+  is_readable: boolean
+}
+
+export interface FileContent {
+  path: string
+  language: string
+  size_bytes: number
+  content: string
+  line_count: number
+  encoding: string
+}
+
+export type CodeSymbolKind =
+  | 'function'
+  | 'class'
+  | 'method'
+  | 'import'
+
+export interface CodeSymbol {
+  symbol_id: number | null
+  repository_id: string
+  path: string
+  object_id: string
+  language: string
+  name: string
+  kind: CodeSymbolKind
+  signature: string
+  start_line: number
+  end_line: number
+  parent_name: string | null
+}
+
+export type StructureStatus =
+  | 'not_indexed'
+  | 'parsed'
+  | 'error'
+  | 'unsupported'
+  | 'skipped'
+  | 'stale'
+
+export interface FileStructure {
+  repository_id: string
+  path: string
+  object_id: string
+  language: string
+  status: StructureStatus
+  error: string | null
+  can_index: boolean
+  symbols: CodeSymbol[]
+}
+
+export async function listRepositoryFiles(
+  repositoryId: string,
+  signal?: AbortSignal
+): Promise<RepositoryFile[]> {
+  const response = await fetch(
+    `/api/repositories/${encodeURIComponent(repositoryId)}/files`,
+    { signal }
+  )
+
+  if (!response.ok) {
+    throw new Error('Unable to load repository files.')
+  }
+
+  return response.json()
+}
+
+export async function getRepositoryFileStructure(
+  repositoryId: string,
+  path: string,
+  signal?: AbortSignal
+): Promise<FileStructure> {
+  const params = new URLSearchParams({ path })
+  const response = await fetch(
+    `/api/repositories/${encodeURIComponent(repositoryId)}/structure?${params}`,
+    { signal }
+  )
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => null)
+
+    throw new Error(
+      typeof error?.detail === 'string'
+        ? error.detail
+        : 'Unable to load code structure.'
+    )
+  }
+
+  return response.json()
+}
+
+export async function indexRepositoryFileStructure(
+  repositoryId: string,
+  path: string,
+  signal?: AbortSignal
+): Promise<FileStructure> {
+  const params = new URLSearchParams({ path })
+  const response = await fetch(
+    `/api/repositories/${encodeURIComponent(repositoryId)}/structure/index?${params}`,
+    { method: 'POST', signal }
+  )
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => null)
+
+    throw new Error(
+      typeof error?.detail === 'string'
+        ? error.detail
+        : 'Unable to index code structure.'
+    )
+  }
+
+  return response.json()
+}
+
+export async function getRepositoryFileContent(
+  repositoryId: string,
+  path: string,
+  signal?: AbortSignal
+): Promise<FileContent> {
+  const params = new URLSearchParams({ path })
+
+  const response = await fetch(
+    `/api/repositories/${encodeURIComponent(repositoryId)}/content?${params}`,
+    { signal }
+  )
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => null)
+
+    throw new Error(
+      typeof error?.detail === 'string'
+        ? error.detail
+        : 'Unable to retrieve file content.'
+    )
+  }
+
+  return response.json()
+}

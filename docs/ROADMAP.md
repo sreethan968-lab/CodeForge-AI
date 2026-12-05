@@ -1,23 +1,42 @@
 # Roadmap
 
-## Day 1 — foundation (this repository state)
+## Day 1 — foundation
 
-- FastAPI service with `GET /` and `GET /health`
-- Python virtual environment and pinned direct dependencies
-- React + TypeScript dashboard
-- Development proxy and restricted CORS
-- Backend endpoint tests and a frontend production build
-- Documentation for local Windows startup
+- FastAPI service, React + TypeScript dashboard, Vite development proxy, and restricted development CORS
+- Health and service identity endpoints
+- Windows local startup guidance and backend tests
 
-## Later — not started
+## Day 2 — repository import
 
-1. Repository import that records a path or URL and does not execute repository code.
-2. Tree-sitter parsing and a code index.
-3. Qdrant retrieval and a PostgreSQL metadata store.
-4. LangGraph workflows for debugging, refactoring, and test generation.
-5. LLM API integration with keys supplied only through the environment.
-6. Human approval before any patch is written or any command is run.
-7. Docker sandbox for command execution. Docker is unavailable in the current environment and is not required for Day 1.
-8. Evaluation harness in `evaluation/` with recorded inputs, outputs, and scores.
+- Public GitHub URL validation and shallow bare Git import
+- Repository metadata and language statistics
+- Read-only import boundary; imported repository code is not executed
 
-Each item needs its own design review before implementation. Do not treat this list as installed capability.
+## Day 3 — persistent indexing and Code Explorer
+
+- SQLite persistence for repository and indexed-file metadata
+- Case-insensitive duplicate URL prevention
+- Tracked-file indexing, language detection, and bounded source retrieval
+- Hierarchical explorer with path search, language filtering, and syntax-highlighted previews
+- Binary and oversized source rejection
+
+## Day 4 — Tree-sitter code structure (implemented)
+
+- Pinned Tree-sitter core and Python, JavaScript, and TypeScript grammars.
+- Added parser registry and language adapters, including TSX parsing.
+- Extract functions, classes, methods, imports, signatures, and source locations; retain partial symbols and explicit status on parse errors.
+- Persist file analysis and symbols additively in SQLite, keyed by file revision.
+- Added per-file and repository structure indexing APIs plus a Code Explorer symbols panel with source-line navigation.
+- Verified with the backend test suite and production frontend build.
+
+Parsing and indexing do not execute repository code.
+
+## Later — design review required
+
+1. Semantic retrieval, code embeddings, and Qdrant.
+2. Repository-aware debugging, refactoring, and test-generation workflows using LangGraph and an explicitly configured model provider.
+3. Human approval before applying modifications or executing commands.
+4. Isolated execution, potentially using a Docker sandbox.
+5. Evaluation harness for future agent behavior.
+
+These are plans, not installed technologies or current capabilities. Each requires a separate design and safety review before implementation.

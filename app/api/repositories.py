@@ -1,52 +1,133 @@
 ﻿"""Repository intelligence API endpoints."""
 
 import subprocess
+from threading import Lock
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Response
 
 from app.models.repository import (
     RepositoryImportRequest,
     RepositoryMetadata,
 )
-from app.services.repository_service import import_repository
+from app.services.repository_service import (
+    import_repository,
+    validate_repository_url,
+    WORKSPACE,
+)
+from app.services import repository_storage
+from app.services.file_indexer import (
+    index_repository,
+    summarize_indexed_files,
+)
+from app.services.file_storage import save_files, list_files
 
 router = APIRouter(
     prefix="/repositories",
     tags=["Repositories"],
 )
 
-repositories: dict[str, RepositoryMetadata] = {}
-
+import_lock = Lock()
 
 @router.get("", response_model=list[RepositoryMetadata])
 def list_repositories():
-    return list(repositories.values())
-
+    return repository_storage.list_repositories()
 
 @router.post(
     "/import",
     response_model=RepositoryMetadata,
     status_code=201,
 )
-def import_repository_endpoint(request: RepositoryImportRequest):
+def import_repository_endpoint(
+    request: RepositoryImportRequest,
+    response: Response,
+):
     try:
-        repository = import_repository(request.url)
+        owner, name = validate_repository_url(request.url)
+
+        canonical_url = f"https://github.com/{owner}/{name}"
+
+        with import_lock:
+            existing = repository_storage.get_repository_by_url(
+                canonical_url
+            )
+
+            if existing is not None:
+                repository_path = WORKSPACE / existing.id
+
+                if repository_path.is_dir():
+                    files = list_files(existing.id)
+                    indexed_total, indexed_languages = (
+                        summarize_indexed_files(files)
+                    )
+
+                    if (
+                        indexed_total != existing.total_files
+                        or indexed_languages != existing.languages
+                    ):
+                        files = index_repository(
+                            existing.id,
+                            repository_path,
+                        )
+                        save_files(existing.id, files)
+
+                        indexed_total, indexed_languages = (
+                            summarize_indexed_files(files)
+                        )
+
+                    if (
+                        existing.total_files != indexed_total
+                        or existing.languages != indexed_languages
+                    ):
+                        existing.total_files = indexed_total
+                        existing.languages = indexed_languages
+                        repository_storage.save_repository(existing)
+
+                    response.status_code = 200
+                    return existing
+
+                raise HTTPException(
+                    409,
+                    "Existing repository data is unavailable.",
+                )
+
+            repository = import_repository(canonical_url)
+
+            repository_path = WORKSPACE / repository.id
+
+            files = index_repository(
+                repository.id,
+                repository_path,
+            )
+            repository.total_files, repository.languages = (
+                summarize_indexed_files(files)
+            )
+
+            repository_storage.save_repository(repository)
+
+            save_files(repository.id, files)
+
+            return repository
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
+
     except subprocess.TimeoutExpired as exc:
-        raise HTTPException(504, "Import timed out.") from exc
+        raise HTTPException(
+            504,
+            "Import or indexing timed out.",
+        ) from exc
+
     except subprocess.CalledProcessError as exc:
-        raise HTTPException(502, "Unable to import repository.") from exc
-
-    repositories[repository.id] = repository
-    return repository
-
+        raise HTTPException(
+            502,
+            "Unable to import or index repository.",
+        ) from exc
 
 @router.get("/{repository_id}", response_model=RepositoryMetadata)
 def get_repository(repository_id: str):
-    repository = repositories.get(repository_id)
+    repository = repository_storage.get_repository(repository_id)
 
     if repository is None:
         raise HTTPException(404, "Repository not found.")
 
     return repository
+

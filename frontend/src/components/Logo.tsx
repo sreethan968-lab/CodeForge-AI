@@ -1,19 +1,24 @@
-type LogoProps = {
+﻿type LogoProps = {
   size?: number
 }
 
-export function Logo({ size = 16 }: LogoProps) {
+export function Logo({ size = 28 }: LogoProps) {
   return (
     <svg
       className="logo"
       width={size}
       height={size}
-      viewBox="0 0 16 16"
+      viewBox="0 0 32 32"
       fill="none"
       aria-hidden="true"
     >
-      <rect x="1.75" y="1.75" width="12.5" height="12.5" stroke="currentColor" strokeWidth="1.25" />
-      <path d="M8 1.75V8H14.25" stroke="currentColor" strokeWidth="1.25" />
+      <path
+        d="M10 8L2 16L10 24M22 8L30 16L22 24M19 4L13 28"
+        stroke="currentColor"
+        strokeWidth="2.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   )
 }

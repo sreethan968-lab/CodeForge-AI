@@ -1,20 +1,40 @@
-﻿import { useEffect, useState } from 'react'
+﻿import { lazy, Suspense, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { GitBranch, Files, LoaderCircle } from 'lucide-react'
+import {
+  GitBranch,
+  Files,
+  LoaderCircle,
+  FolderTree,
+  ArrowRight,
+} from 'lucide-react'
+
 import { PageHeader } from '../components/PageHeader.tsx'
 import { EmptyState } from '../components/EmptyState.tsx'
+
+
 import {
   importRepository,
   listRepositories,
 } from '../services/repositoryApi.ts'
+
 import type {
   RepositoryMetadata,
 } from '../services/repositoryApi.ts'
 
+const CodeExplorer = lazy(() =>
+  import('../components/CodeExplorer.tsx').then(module => ({
+    default: module.CodeExplorer,
+  }))
+)
+
 export function RepositoriesView() {
+  const [activeRepository, setActiveRepository] =
+    useState<RepositoryMetadata | null>(null)
+
   const [url, setUrl] = useState('')
   const [repositories, setRepositories] =
     useState<RepositoryMetadata[]>([])
+
   const [loading, setLoading] = useState(true)
   const [importing, setImporting] = useState(false)
   const [error, setError] = useState('')
@@ -65,6 +85,25 @@ export function RepositoriesView() {
     }
   }
 
+  if (activeRepository) {
+    return (
+      <Suspense
+        fallback={
+          <div className="surface explorer-loading">
+            <LoaderCircle size={24} className="repo-spinner" />
+            <p>Loading Code Explorer...</p>
+          </div>
+        }
+      >
+        <CodeExplorer
+          key={activeRepository.id}
+          repository={activeRepository}
+          onBack={() => setActiveRepository(null)}
+        />
+      </Suspense>
+    )
+  }
+
   return (
     <div className="stack">
       <PageHeader
@@ -75,6 +114,7 @@ export function RepositoriesView() {
       <form className="toolbar" onSubmit={handleImport}>
         <label className="field" htmlFor="repository-url">
           <span>GitHub repository URL</span>
+
           <input
             id="repository-url"
             className="input"
@@ -95,16 +135,21 @@ export function RepositoriesView() {
           {importing && (
             <LoaderCircle size={15} className="repo-spinner" />
           )}
+
           {importing ? 'Importing...' : 'Import repository'}
         </button>
       </form>
 
       {error && (
-        <div className="repo-error" role="alert">{error}</div>
+        <div className="repo-error" role="alert">
+          {error}
+        </div>
       )}
 
       {success && (
-        <div className="repo-success" role="status">{success}</div>
+        <div className="repo-success" role="status">
+          {success}
+        </div>
       )}
 
       {loading ? (
@@ -124,13 +169,18 @@ export function RepositoriesView() {
       ) : (
         <div className="repo-grid">
           {repositories.map(repository => (
-            <article className="surface repo-card" key={repository.id}>
+            <article
+              className="surface repo-card"
+              key={repository.id}
+            >
               <div className="repo-heading">
                 <GitBranch size={22} />
+
                 <div className="repo-identity">
                   <h2>{repository.name}</h2>
                   <p>{repository.owner}</p>
                 </div>
+
                 <span className="repo-status">
                   {repository.status}
                 </span>
@@ -139,14 +189,18 @@ export function RepositoriesView() {
               <div className="repo-stats">
                 <div>
                   <span><Files size={13} /> Files</span>
-                  <strong>{repository.total_files}</strong>
+                  <strong>
+                    {repository.total_files.toLocaleString()}
+                  </strong>
                 </div>
+
                 <div>
                   <span>Languages</span>
                   <strong>
                     {Object.keys(repository.languages).length}
                   </strong>
                 </div>
+
                 <div>
                   <span><GitBranch size={13} /> Branch</span>
                   <strong>{repository.branch}</strong>
@@ -163,7 +217,22 @@ export function RepositoriesView() {
                   ))}
               </div>
 
-              <div className="repo-url mono">{repository.url}</div>
+              <div className="repo-url mono">
+                {repository.url}
+              </div>
+
+              <button
+                type="button"
+                className="button repo-explorer-button"
+                onClick={() => {
+                  setError('')
+                  setActiveRepository(repository)
+                }}
+              >
+                <FolderTree size={16} />
+                Open Explorer
+                <ArrowRight size={15} />
+              </button>
             </article>
           ))}
         </div>

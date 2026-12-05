@@ -21,7 +21,7 @@ export function OverviewView({ status, onOpen }: OverviewViewProps) {
     <div className="stack">
       <PageHeader
         title="Workspace"
-        description="Local Day 1 workspace. The backend connection is live. Repository import, analysis, and generation are not implemented."
+        description="Local development workspace. Public repository import and read-only indexed source browsing are available; AI analysis and generation remain planned."
       />
       <section className="block" aria-labelledby="connection-heading">
         <h2 id="connection-heading">Connection</h2>
