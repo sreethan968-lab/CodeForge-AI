@@ -654,6 +654,26 @@ h1, h2, p { margin: 0; }
   padding: 0 16px 16px;
 }
 
+.agent-draft {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--muted);
+}
+
+.agent-draft pre {
+  margin: 0;
+  max-height: 420px;
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: #09090b;
+  color: #d4d4d8;
+  white-space: pre-wrap;
+}
+
 .repo-spinner {
   animation: repo-spin 1s linear infinite;
 }

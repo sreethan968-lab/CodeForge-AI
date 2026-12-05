@@ -22,6 +22,7 @@ from app.models.workflow_run import (
     WorkflowRun,
     WorkflowRunRequest,
 )
+from app.models.agent_draft import AgentDraft, AgentDraftRequest
 from app.models.ai import EmbeddingSummary, RAGResponse, ProviderStatus
 from app.services.repository_service import WORKSPACE
 from app.services.repository_storage import get_repository
@@ -42,6 +43,8 @@ from app.services.embedding_indexer import (
     answer_with_rag,
     index_embeddings,
 )
+from app.agents.rag_graph import run_rag_graph
+from app.agents.workflow_graph import run_workflow_draft_graph
 from app.services.code_parsing.registry import parser_registry
 from app.services.symbol_indexer import (
     index_file_structure,
@@ -376,6 +379,29 @@ def create_repository_workflow_plan(
 
 
 @router.post(
+    "/{repository_id}/workflow/draft",
+    response_model=AgentDraft,
+)
+def create_repository_agent_draft(
+    repository_id: str,
+    request: AgentDraftRequest,
+):
+    require_repository(repository_id)
+
+    repository_path = WORKSPACE / repository_id
+    if not repository_path.is_dir():
+        raise HTTPException(404, "Local repository is unavailable.")
+
+    return run_workflow_draft_graph(
+        repository_id,
+        repository_path,
+        list_files(repository_id),
+        request.kind,
+        request.query,
+    )
+
+
+@router.post(
     "/{repository_id}/workflow/runs",
     response_model=WorkflowRun,
 )
@@ -451,7 +477,7 @@ def query_repository_rag(
         raise HTTPException(404, "Local repository is unavailable.")
 
     try:
-        return answer_with_rag(
+        return run_rag_graph(
             repository_id,
             repository_path,
             list_files(repository_id),

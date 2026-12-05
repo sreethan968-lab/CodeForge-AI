@@ -34,6 +34,8 @@ The backend permits local Vite development origins for direct API access. Creden
 | `app/services/evaluation_service.py` | Summarize local repository, indexing, symbol, search, and workflow coverage |
 | `app/services/ai_provider.py` | Call Ollama/OpenAI-compatible chat and embedding APIs and optional Qdrant |
 | `app/services/embedding_indexer.py` | Persist real provider embeddings, cosine retrieval, hybrid ranking, and RAG citations |
+| `app/agents/rag_graph.py` | LangGraph retrieve/synthesize orchestration without code or command execution |
+| `app/agents/workflow_graph.py` | LangGraph review-only debug, refactor, and test draft orchestration |
 | `app/agents`, `app/rag` | Reserved; no agent runtime or retrieval pipeline |
 
 Repository metadata, indexed paths, per-file analysis, and extracted symbols are stored in SQLite tables with a case-insensitive unique repository URL and cascading foreign keys. Structure indexing adds tables without replacing repository or file data. The database is local at `workspace/codeforge.db`. Bare clones are stored separately under `workspace/repositories/`; neither location is tracked by Git.

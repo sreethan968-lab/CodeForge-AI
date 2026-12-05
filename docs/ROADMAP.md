@@ -33,8 +33,8 @@ Parsing and indexing do not execute repository code.
 
 ## Later — design review required
 
-1. Live embedding and Qdrant validation. Provider clients and SQLite embeddings are implemented; Ollama/Qdrant are not currently running.
-2. LangGraph and model-driven repository workflow orchestration.
+1. Qdrant validation and Docker elevation. Ollama, SQLite embeddings, live hybrid RAG, and LangGraph are implemented.
+2. Model-driven repository workflow orchestration is implemented for review-only retrieve/draft flows; patch application and command execution remain blocked.
 3. Docker sandboxed execution and human-approved code/command modifications.
 4. Authentication, PostgreSQL, deployment, and evaluation against production workloads.
 2. Repository-aware debugging, refactoring, and test-generation workflows using LangGraph and an explicitly configured model provider.

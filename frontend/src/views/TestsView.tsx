@@ -5,10 +5,12 @@ import { LoaderCircle } from 'lucide-react'
 import { EmptyState } from '../components/EmptyState.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import {
+  createRepositoryAgentDraft,
   createRepositoryWorkflowPlan,
   listRepositories,
 } from '../services/repositoryApi.ts'
 import type {
+  AgentDraft,
   RepositoryMetadata,
   WorkflowKind,
   WorkflowPlan,
@@ -20,6 +22,7 @@ export function TestsView() {
   const [kind, setKind] = useState<WorkflowKind>('test')
   const [query, setQuery] = useState('')
   const [plan, setPlan] = useState<WorkflowPlan | null>(null)
+  const [draft, setDraft] = useState<AgentDraft | null>(null)
   const [loading, setLoading] = useState(true)
   const [creating, setCreating] = useState(false)
   const [error, setError] = useState('')
@@ -48,6 +51,11 @@ export function TestsView() {
     setError('')
     try {
       setPlan(await createRepositoryWorkflowPlan(
+        repositoryId,
+        kind,
+        query.trim(),
+      ))
+      setDraft(await createRepositoryAgentDraft(
         repositoryId,
         kind,
         query.trim(),
@@ -138,30 +146,43 @@ export function TestsView() {
               />
             </div>
           ) : (
-            <section className="block">
-              <h2>{plan.summary}</h2>
-              <ol className="workflow-steps">
-                {plan.steps.map(step => (
-                  <li key={step.title}>
-                    <strong>{step.title}</strong>
-                    <p>{step.description}</p>
-                  </li>
-                ))}
-              </ol>
-              {plan.evidence.length > 0 && (
-                <div className="search-results">
-                  {plan.evidence.map(item => (
-                    <article className="surface search-result" key={`${item.path}:${item.object_id}`}>
-                      <div className="search-result-heading">
-                        <strong className="mono">{item.path}</strong>
-                        <span>{item.language} · line {item.start_line}</span>
-                      </div>
-                      <pre><code>{item.snippet}</code></pre>
-                    </article>
+            <>
+              <section className="block">
+                <h2>{plan.summary}</h2>
+                <ol className="workflow-steps">
+                  {plan.steps.map(step => (
+                    <li key={step.title}>
+                      <strong>{step.title}</strong>
+                      <p>{step.description}</p>
+                    </li>
                   ))}
-                </div>
+                </ol>
+                {plan.evidence.length > 0 && (
+                  <div className="search-results">
+                    {plan.evidence.map(item => (
+                      <article className="surface search-result" key={`${item.path}:${item.object_id}`}>
+                        <div className="search-result-heading">
+                          <strong className="mono">{item.path}</strong>
+                          <span>{item.language} · line {item.start_line}</span>
+                        </div>
+                        <pre><code>{item.snippet}</code></pre>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </section>
+              {draft && (
+                <section className="block">
+                  <h2>{draft.summary}</h2>
+                  <div className="agent-draft">
+                    <span className="mono">
+                      {draft.provider}/{draft.model} · review only
+                    </span>
+                    <pre><code>{draft.draft}</code></pre>
+                  </div>
+                </section>
               )}
-            </section>
+            </>
           )}
         </>
       )}

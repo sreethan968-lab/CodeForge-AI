@@ -108,3 +108,24 @@
 - Verified 98 backend tests passing and a successful production frontend build on 2026-12-06.
 - Ollama, Docker, and Qdrant services are not installed or running in the current environment.
 - Live model synthesis, real embeddings, and Qdrant retrieval remain externally blocked until a provider/service is started.
+
+### Day 16 — live Ollama and LangGraph integration
+
+- Installed Ollama `0.40.21` in the local environment and verified live model and embedding APIs.
+- Verified `qwen2.5-coder:7b` chat synthesis and `nomic-embed-text` 768-dimensional embeddings.
+- Indexed 159 real embedding chunks for the imported CodeForge-AI repository.
+- Verified live hybrid RAG through FastAPI with citations and `retrieval_mode="hybrid"` under Ollama synthesis.
+- Added pinned LangGraph `1.2.25` and a live retrieve/synthesize graph at `/rag/query`.
+- Verified 99 backend tests passing and the production frontend build succeeding.
+- Docker Desktop installation was attempted but blocked by an elevated installer exit code; Qdrant container startup was not performed.
+- Qdrant and Docker sandbox execution remain external blockers. No host execution of imported repository code is enabled.
+
+### Day 17 — LangGraph review-only agent drafts
+
+- Added LangGraph orchestration for debugging, refactoring, and test-generation drafts.
+- Added `/workflow/draft` to retrieve repository evidence, synthesize a model-backed draft, and return citations.
+- The dashboard Workflows view now requests a review-only AI draft alongside deterministic steps.
+- Drafts are never applied to files and are never executed.
+- Verified 102 backend tests passing and a successful production frontend build.
+- Live Ollama generated a grounded debugging draft from eight imported-repository evidence matches.
+- Generated drafts for newly unimported/current-worktree terms correctly report no evidence instead of inventing matches.

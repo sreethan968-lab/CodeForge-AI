@@ -99,13 +99,14 @@ Open `http://127.0.0.1:5173`. Vite proxies `/api` requests to `http://127.0.0.1:
 | `GET` | `/repositories/{repository_id}/search?q=...&limit=20` | Rank matching files with source snippets and line locations |
 | `POST` | `/repositories/{repository_id}/assistant/query` | Return repository-grounded evidence for a local question |
 | `POST` | `/repositories/{repository_id}/workflow/plan` | Create a read-only debug, refactor, or test workflow plan |
+| `POST` | `/repositories/{repository_id}/workflow/draft` | Generate a review-only LangGraph AI draft from repository evidence |
 | `POST` | `/repositories/{repository_id}/workflow/runs` | Create an approval-gated workflow run |
 | `GET` | `/repositories/{repository_id}/workflow/runs` | List persisted workflow-run activity |
 | `POST` | `/repositories/{repository_id}/workflow/runs/{run_id}/decision` | Approve or reject a pending workflow run |
 | `GET` | `/evaluation/summary` | Report local repository, index, symbol, search, and workflow coverage |
 | `GET` | `/providers/status` | Report configured and live Ollama/OpenAI-compatible/Qdrant availability |
 | `POST` | `/repositories/{repository_id}/embeddings/index` | Generate real provider embeddings for indexed source chunks |
-| `POST` | `/repositories/{repository_id}/rag/query` | Retrieve grounded evidence and optionally synthesize with an configured LLM |
+| `POST` | `/repositories/{repository_id}/rag/query` | Retrieve grounded evidence and optionally synthesize with a configured LLM |
 
 Interactive API documentation is available at `http://127.0.0.1:8000/docs` while the backend is running.
 

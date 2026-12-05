@@ -482,3 +482,37 @@ export async function queryRepositoryRAG(
   }
   return response.json()
 }
+
+export interface AgentDraft {
+  repository_id: string
+  kind: WorkflowKind
+  summary: string
+  draft: string
+  provider: string
+  model: string
+  evidence: SearchResult[]
+}
+
+export async function createRepositoryAgentDraft(
+  repositoryId: string,
+  kind: WorkflowKind,
+  query: string
+): Promise<AgentDraft> {
+  const response = await fetch(
+    `/api/repositories/${encodeURIComponent(repositoryId)}/workflow/draft`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind, query }),
+    }
+  )
+  if (!response.ok) {
+    const error = await response.json().catch(() => null)
+    throw new Error(
+      typeof error?.detail === 'string'
+        ? error.detail
+        : 'Unable to generate a repository draft.'
+    )
+  }
+  return response.json()
+}

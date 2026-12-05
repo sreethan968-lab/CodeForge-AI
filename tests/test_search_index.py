@@ -231,6 +231,50 @@ def test_evaluation_summary_reports_local_index_coverage(
     assert body["search_documents"] >= 2
 
 
+def test_langgraph_rag_query_returns_grounded_state(
+    search_repository_fixture,
+) -> None:
+    from app.agents.rag_graph import run_rag_graph
+
+    repository_path, files = search_repository_fixture
+    client.post(f"/repositories/{REPOSITORY_ID}/search/index")
+
+    response = run_rag_graph(
+        REPOSITORY_ID,
+        repository_path,
+        files,
+        "SearchEngine",
+    )
+
+    assert response.repository_id == REPOSITORY_ID
+    assert response.retrieval_mode in {"hybrid", "lexical", "none"}
+
+
+@pytest.mark.parametrize("kind", ["debug", "refactor", "test"])
+def test_langgraph_workflow_drafts_are_review_only(
+    search_repository_fixture,
+    kind: str,
+) -> None:
+    import app.agents.workflow_graph as workflow_graph
+
+    client.post(f"/repositories/{REPOSITORY_ID}/search/index")
+
+    original = workflow_graph.llm_available
+    workflow_graph.llm_available = lambda: False
+    try:
+        response = client.post(
+            f"/repositories/{REPOSITORY_ID}/workflow/draft",
+            json={"kind": kind, "query": "SearchEngine"},
+        )
+    finally:
+        workflow_graph.llm_available = original
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["kind"] == kind
+    assert "No LLM is available" in body["draft"]
+
+
 def test_provider_status_does_not_claim_fake_availability(
 ) -> None:
     response = client.get("/providers/status")
@@ -245,9 +289,17 @@ def test_provider_status_does_not_claim_fake_availability(
 def test_embedding_index_requires_a_configured_provider(
     search_repository_fixture,
 ) -> None:
-    response = client.post(
-        f"/repositories/{REPOSITORY_ID}/embeddings/index"
-    )
+    import app.services.embedding_indexer as embedding_indexer
+
+    original = embedding_indexer.embedding_available
+    embedding_indexer.embedding_available = lambda: False
+    try:
+        response = client.post(
+            f"/repositories/{REPOSITORY_ID}/embeddings/index"
+        )
+    finally:
+        embedding_indexer.embedding_available = original
+
     assert response.status_code in {409, 502}
 
 
