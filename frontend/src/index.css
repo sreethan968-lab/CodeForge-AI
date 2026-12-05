@@ -398,6 +398,12 @@ h1, h2, p { margin: 0; }
   line-height: 1.7;
 }
 
+.provider-status {
+  align-self: center;
+  color: var(--muted);
+  margin-left: auto;
+}
+
 .composer {
   border-top: 1px solid var(--border);
   padding: 16px;

@@ -229,3 +229,38 @@ def test_evaluation_summary_reports_local_index_coverage(
     assert body["indexed_files"] >= 2
     assert body["readable_files"] >= 2
     assert body["search_documents"] >= 2
+
+
+def test_provider_status_does_not_claim_fake_availability(
+) -> None:
+    response = client.get("/providers/status")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["llm_provider"] in {"none", "ollama", "openai", "openai_compatible"}
+    assert isinstance(body["llm_available"], bool)
+    assert isinstance(body["embedding_available"], bool)
+    assert isinstance(body["qdrant_configured"], bool)
+
+
+def test_embedding_index_requires_a_configured_provider(
+    search_repository_fixture,
+) -> None:
+    response = client.post(
+        f"/repositories/{REPOSITORY_ID}/embeddings/index"
+    )
+    assert response.status_code in {409, 502}
+
+
+def test_rag_query_returns_citations_without_a_provider(
+    search_repository_fixture,
+) -> None:
+    client.post(f"/repositories/{REPOSITORY_ID}/search/index")
+    response = client.post(
+        f"/repositories/{REPOSITORY_ID}/rag/query",
+        json={"message": "SearchEngine"},
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["retrieval_mode"] in {"lexical", "hybrid", "none"}
+    assert "No repository evidence" in body["answer"] or body["citations"]

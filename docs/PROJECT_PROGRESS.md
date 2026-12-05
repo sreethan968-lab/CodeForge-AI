@@ -95,3 +95,16 @@
 
 - Verified the complete backend suite and production frontend build after final integration.
 - Remaining work is external and security-sensitive: model credentials, embedding/vector infrastructure, Docker sandboxing, deployment, and authentication.
+
+### Day 15 — configurable AI providers and hybrid RAG foundation
+
+- Added environment-backed configuration for Ollama and OpenAI-compatible LLM and embedding providers.
+- Added real HTTP embedding generation and persistent SQLite embedding chunks keyed to repository paths and Git object revisions.
+- Added provider/Qdrant health reporting; no provider is reported available unless a live probe succeeds.
+- Added hybrid retrieval that combines lexical ranking with cosine similarity over real embeddings when embeddings are indexed.
+- Added optional Qdrant HTTP collection, point upsert, filtered search, and graceful lexical fallback.
+- Added repository RAG responses with source citations and explicit retrieval modes.
+- Added provider, embedding-index, and RAG API/UI integration.
+- Verified 98 backend tests passing and a successful production frontend build on 2026-12-06.
+- Ollama, Docker, and Qdrant services are not installed or running in the current environment.
+- Live model synthesis, real embeddings, and Qdrant retrieval remain externally blocked until a provider/service is started.

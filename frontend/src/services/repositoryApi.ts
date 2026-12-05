@@ -396,3 +396,89 @@ export async function getEvaluationSummary(): Promise<EvaluationSummary> {
   if (!response.ok) throw new Error('Unable to load evaluation summary.')
   return response.json()
 }
+
+export interface ProviderStatus {
+  llm_provider: string
+  llm_model: string
+  llm_available: boolean
+  embedding_provider: string
+  embedding_model: string
+  embedding_available: boolean
+  qdrant_url: string
+  qdrant_configured: boolean
+}
+
+export async function getProviderStatus(): Promise<ProviderStatus> {
+  const response = await fetch('/api/providers/status')
+  if (!response.ok) throw new Error('Unable to load AI provider status.')
+  return response.json()
+}
+
+export interface EmbeddingSummary {
+  repository_id: string
+  indexed_chunks: number
+  skipped_chunks: number
+  provider: string
+  model: string
+  dimensions: number | null
+}
+
+export async function indexRepositoryEmbeddings(
+  repositoryId: string
+): Promise<EmbeddingSummary> {
+  const response = await fetch(
+    `/api/repositories/${encodeURIComponent(repositoryId)}/embeddings/index`,
+    { method: 'POST' }
+  )
+  if (!response.ok) {
+    const error = await response.json().catch(() => null)
+    throw new Error(
+      typeof error?.detail === 'string'
+        ? error.detail
+        : 'Unable to index repository embeddings.'
+    )
+  }
+  return response.json()
+}
+
+export interface RAGCitation {
+  repository_id: string
+  path: string
+  object_id: string
+  language: string
+  start_line: number
+  end_line: number
+  snippet: string
+}
+
+export interface RAGResponse {
+  repository_id: string
+  answer: string
+  citations: RAGCitation[]
+  provider: string
+  model: string
+  retrieval_mode: 'hybrid' | 'lexical' | 'none'
+}
+
+export async function queryRepositoryRAG(
+  repositoryId: string,
+  message: string
+): Promise<RAGResponse> {
+  const response = await fetch(
+    `/api/repositories/${encodeURIComponent(repositoryId)}/rag/query`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message }),
+    }
+  )
+  if (!response.ok) {
+    const error = await response.json().catch(() => null)
+    throw new Error(
+      typeof error?.detail === 'string'
+        ? error.detail
+        : 'Unable to query repository RAG.'
+    )
+  }
+  return response.json()
+}

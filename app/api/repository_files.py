@@ -22,6 +22,7 @@ from app.models.workflow_run import (
     WorkflowRun,
     WorkflowRunRequest,
 )
+from app.models.ai import EmbeddingSummary, RAGResponse, ProviderStatus
 from app.services.repository_service import WORKSPACE
 from app.services.repository_storage import get_repository
 from app.services.file_storage import list_files, get_file
@@ -36,6 +37,10 @@ from app.services.workflow_storage import (
     create_workflow_run,
     decide_workflow_run,
     list_workflow_runs,
+)
+from app.services.embedding_indexer import (
+    answer_with_rag,
+    index_embeddings,
 )
 from app.services.code_parsing.registry import parser_registry
 from app.services.symbol_indexer import (
@@ -406,3 +411,51 @@ def decide_repository_workflow_run(
     if run is None or run.repository_id != repository_id:
         raise HTTPException(404, "Workflow run not found.")
     return run
+
+
+@router.post(
+    "/{repository_id}/embeddings/index",
+    response_model=EmbeddingSummary,
+)
+def index_repository_embeddings(repository_id: str):
+    require_repository(repository_id)
+
+    repository_path = WORKSPACE / repository_id
+    if not repository_path.is_dir():
+        raise HTTPException(404, "Local repository is unavailable.")
+
+    try:
+        return index_embeddings(
+            repository_id,
+            repository_path,
+            list_files(repository_id),
+        )
+    except RuntimeError as exc:
+        raise HTTPException(409, str(exc)) from exc
+    except subprocess.TimeoutExpired as exc:
+        raise HTTPException(504, "Embedding indexing timed out.") from exc
+
+
+@router.post(
+    "/{repository_id}/rag/query",
+    response_model=RAGResponse,
+)
+def query_repository_rag(
+    repository_id: str,
+    request: AssistantRequest,
+):
+    require_repository(repository_id)
+
+    repository_path = WORKSPACE / repository_id
+    if not repository_path.is_dir():
+        raise HTTPException(404, "Local repository is unavailable.")
+
+    try:
+        return answer_with_rag(
+            repository_id,
+            repository_path,
+            list_files(repository_id),
+            request.message,
+        )
+    except RuntimeError as exc:
+        raise HTTPException(409, str(exc)) from exc

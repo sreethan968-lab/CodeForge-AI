@@ -103,6 +103,9 @@ Open `http://127.0.0.1:5173`. Vite proxies `/api` requests to `http://127.0.0.1:
 | `GET` | `/repositories/{repository_id}/workflow/runs` | List persisted workflow-run activity |
 | `POST` | `/repositories/{repository_id}/workflow/runs/{run_id}/decision` | Approve or reject a pending workflow run |
 | `GET` | `/evaluation/summary` | Report local repository, index, symbol, search, and workflow coverage |
+| `GET` | `/providers/status` | Report configured and live Ollama/OpenAI-compatible/Qdrant availability |
+| `POST` | `/repositories/{repository_id}/embeddings/index` | Generate real provider embeddings for indexed source chunks |
+| `POST` | `/repositories/{repository_id}/rag/query` | Retrieve grounded evidence and optionally synthesize with an configured LLM |
 
 Interactive API documentation is available at `http://127.0.0.1:8000/docs` while the backend is running.
 

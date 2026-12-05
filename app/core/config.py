@@ -26,6 +26,20 @@ class Settings:
     host: str = os.getenv("HOST", "127.0.0.1")
     port: int = int(os.getenv("PORT", "8000"))
     cors_origins: tuple[str, ...] = tuple(_cors_origins())
+    llm_provider: str = os.getenv("LLM_PROVIDER", "none").strip().lower()
+    llm_base_url: str = os.getenv("LLM_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
+    llm_model: str = os.getenv("LLM_MODEL", "qwen2.5-coder:7b")
+    llm_api_key: str = os.getenv("LLM_API_KEY", "")
+    embedding_provider: str = os.getenv("EMBEDDING_PROVIDER", "none").strip().lower()
+    embedding_base_url: str = os.getenv(
+        "EMBEDDING_BASE_URL",
+        "http://127.0.0.1:11434",
+    ).rstrip("/")
+    embedding_model: str = os.getenv("EMBEDDING_MODEL", "nomic-embed-text")
+    embedding_api_key: str = os.getenv("EMBEDDING_API_KEY", "")
+    qdrant_url: str = os.getenv("QDRANT_URL", "http://127.0.0.1:6333").rstrip("/")
+    qdrant_api_key: str = os.getenv("QDRANT_API_KEY", "")
+    qdrant_collection: str = os.getenv("QDRANT_COLLECTION", "codeforge")
 
 
 settings = Settings()

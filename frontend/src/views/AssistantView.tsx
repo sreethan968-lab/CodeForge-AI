@@ -6,10 +6,13 @@ import { EmptyState } from '../components/EmptyState.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import {
   listRepositories,
-  queryRepositoryAssistant,
+  queryRepositoryRAG,
+  indexRepositoryEmbeddings,
+  getProviderStatus,
 } from '../services/repositoryApi.ts'
 import type {
-  AssistantResponse,
+  RAGResponse,
+  ProviderStatus,
   RepositoryMetadata,
 } from '../services/repositoryApi.ts'
 
@@ -17,10 +20,12 @@ export function AssistantView() {
   const [repositories, setRepositories] = useState<RepositoryMetadata[]>([])
   const [repositoryId, setRepositoryId] = useState('')
   const [message, setMessage] = useState('')
-  const [response, setResponse] = useState<AssistantResponse | null>(null)
+  const [response, setResponse] = useState<RAGResponse | null>(null)
+  const [providerStatus, setProviderStatus] = useState<ProviderStatus | null>(null)
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
+  const [indexing, setIndexing] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -39,17 +44,50 @@ export function AssistantView() {
     return () => { active = false }
   }, [])
 
+  useEffect(() => {
+    let active = true
+    getProviderStatus()
+      .then(value => {
+        if (active) setProviderStatus(value)
+      })
+      .catch(() => {
+        if (active) setProviderStatus(null)
+      })
+    return () => { active = false }
+  }, [])
+
   async function handleSend(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!repositoryId || message.trim().length < 2 || sending) return
     setSending(true)
     setError('')
     try {
-      setResponse(await queryRepositoryAssistant(repositoryId, message.trim()))
+      setResponse(await queryRepositoryRAG(repositoryId, message.trim()))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to query the assistant.')
     } finally {
       setSending(false)
+    }
+  }
+
+  async function handleEmbeddingIndex() {
+    if (!repositoryId || indexing) return
+    setIndexing(true)
+    setError('')
+    try {
+      const summary = await indexRepositoryEmbeddings(repositoryId)
+      setResponse({
+        repository_id: repositoryId,
+        answer: `Indexed ${summary.indexed_chunks} real embedding chunks; ${summary.skipped_chunks} skipped.`,
+        citations: [],
+        provider: summary.provider,
+        model: summary.model,
+        retrieval_mode: 'none',
+      })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to index embeddings.')
+    } finally {
+      setIndexing(false)
     }
   }
 
@@ -90,6 +128,26 @@ export function AssistantView() {
                 ))}
               </select>
             </label>
+            {providerStatus && (
+              <div className="provider-status mono">
+                LLM: {providerStatus.llm_available
+                  ? `${providerStatus.llm_provider}/${providerStatus.llm_model}`
+                  : 'unavailable'}
+                {' · '}Embeddings: {providerStatus.embedding_available
+                  ? `${providerStatus.embedding_provider}/${providerStatus.embedding_model}`
+                  : 'unavailable'}
+                {' · '}Qdrant: {providerStatus.qdrant_configured ? 'available' : 'unavailable'}
+              </div>
+            )}
+            <button
+              className="button"
+              type="button"
+              onClick={handleEmbeddingIndex}
+              disabled={!repositoryId || indexing}
+            >
+              {indexing && <LoaderCircle size={15} className="repo-spinner" />}
+              Index embeddings
+            </button>
           </div>
 
           <div className="assistant-thread">
@@ -102,7 +160,7 @@ export function AssistantView() {
             ) : (
               <div className="assistant-answer">
                 <p>{response.answer}</p>
-                {response.evidence.map(item => (
+                {response.citations.map(item => (
                   <article className="surface search-result" key={`${item.path}:${item.object_id}`}>
                     <div className="search-result-heading">
                       <strong className="mono">{item.path}</strong>

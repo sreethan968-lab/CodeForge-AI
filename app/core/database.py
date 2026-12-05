@@ -167,6 +167,39 @@ def initialize_database():
         """)
 
         connection.execute("""
+            CREATE TABLE IF NOT EXISTS repository_embeddings (
+                repository_id TEXT NOT NULL,
+                path TEXT NOT NULL,
+                object_id TEXT NOT NULL,
+                start_line INTEGER NOT NULL,
+                end_line INTEGER NOT NULL,
+                provider TEXT NOT NULL,
+                model TEXT NOT NULL,
+                dimensions INTEGER NOT NULL,
+                embedding TEXT NOT NULL,
+
+                PRIMARY KEY (
+                    repository_id,
+                    path,
+                    object_id,
+                    start_line,
+                    end_line,
+                    provider,
+                    model
+                ),
+
+                FOREIGN KEY (repository_id, path)
+                    REFERENCES repository_files(repository_id, path)
+                    ON DELETE CASCADE
+            )
+        """)
+
+        connection.execute("""
+            CREATE INDEX IF NOT EXISTS idx_repository_embeddings_revision
+            ON repository_embeddings(repository_id, path, object_id)
+        """)
+
+        connection.execute("""
             CREATE UNIQUE INDEX IF NOT EXISTS
             idx_repositories_unique_url
             ON repositories(url COLLATE NOCASE)
