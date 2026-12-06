@@ -16,3 +16,4 @@ class RepositoryMetadata(BaseModel):
     total_files: int = 0
     languages: dict[str, int] = Field(default_factory=dict)
     status: str = "imported"
+    head_commit: str | None = None

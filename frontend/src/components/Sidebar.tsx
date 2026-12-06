@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+﻿import { useEffect, useRef } from 'react'
 
 import { primaryNav, secondaryNav } from '../navigation.ts'
 import type { BackendStatus, ViewId } from '../types.ts'
@@ -11,7 +11,6 @@ type SidebarProps = {
   onSelect: (view: ViewId) => void
   onClose: () => void
 }
-
 export function Sidebar({ current, status, open, onSelect, onClose }: SidebarProps) {
   const closeRef = useRef<HTMLButtonElement>(null)
 
@@ -31,7 +30,7 @@ export function Sidebar({ current, status, open, onSelect, onClose }: SidebarPro
       <div className="sidebar-brand">
         <button type="button" className="brand" onClick={() => select('overview')}>
           <Logo />
-          <span className="brand-name">Codeforge</span>
+          <span className="brand-name">CodeForge AI</span>
         </button>
         <button
           ref={closeRef}
@@ -92,3 +91,4 @@ function NavButton({ itemId, current, onSelect }: NavButtonProps) {
     </button>
   )
 }
+

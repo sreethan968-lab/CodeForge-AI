@@ -1,23 +1,40 @@
-# Roadmap
+# Roadmap and capability status
 
-## Day 1 — foundation (this repository state)
+This roadmap distinguishes working local integrations from future or externally blocked capabilities. Test/build status and measured results are recorded in [PROJECT_PROGRESS.md](./PROJECT_PROGRESS.md).
 
-- FastAPI service with `GET /` and `GET /health`
-- Python virtual environment and pinned direct dependencies
-- React + TypeScript dashboard
-- Development proxy and restricted CORS
-- Backend endpoint tests and a frontend production build
-- Documentation for local Windows startup
+## Implemented and locally verifiable
 
-## Later — not started
+- **Repository ingestion:** public HTTPS GitHub bare clones, safe tracked-file metadata, persistent SQLite records, read-only source preview.
+- **Refresh:** remote commit check, visible indexed commit, explicit user confirmation, staged snapshot replacement, transactional file/commit deltas, changed-file reindexing, delete/rename invalidation, rollback on metadata failure.
+- **Structure:** Tree-sitter parsing and persistent symbols for Python, JavaScript, and TypeScript.
+- **Search:** SQLite keyword search, real provider-generated embeddings, hybrid semantic/keyword retrieval, and local SQLite vector fallback.
+- **AI:** configurable Ollama/OpenAI-compatible provider clients, LangGraph RAG, verifiable path/line citation filtering, and measured retrieval/generation/context metadata.
+- **Draft workflows:** model-backed debugging, refactoring, and test-generation drafts with persistent review details and approval decisions. Generated content is never automatically applied or executed.
+- **Release hygiene:** additive SQLite migrations, focused regression coverage, local CI workflows, `.env`/database/repository/model exclusions, and setup/architecture/portfolio documentation.
 
-1. Repository import that records a path or URL and does not execute repository code.
-2. Tree-sitter parsing and a code index.
-3. Qdrant retrieval and a PostgreSQL metadata store.
-4. LangGraph workflows for debugging, refactoring, and test generation.
-5. LLM API integration with keys supplied only through the environment.
-6. Human approval before any patch is written or any command is run.
-7. Docker sandbox for command execution. Docker is unavailable in the current environment and is not required for Day 1.
-8. Evaluation harness in `evaluation/` with recorded inputs, outputs, and scores.
+## External validation still required
 
-Each item needs its own design review before implementation. Do not treat this list as installed capability.
+### Deployment and authentication
+
+The repository includes a Render Blueprint for a native Python API and static React site, persistent SQLite/repository storage, fail-closed production bearer authentication with HttpOnly cookie sessions, exact CORS/host allowlists, and request/resource limits. The Blueprint has not been applied or live-verified. The shared token is owner-only and is not multi-user authorization. Backup/restore operations, identity accounts, per-repository authorization, and deployment monitoring remain to be designed and verified.
+
+### Qdrant
+
+Integration code supports local Qdrant collection validation, 768-dimensional cosine vectors for the verified Nomic configuration, point insertion, filtered retrieval, stale path cleanup, and SQLite fallback. The host currently has no installed Docker Desktop and no live Qdrant. Do not describe Qdrant as operational until Docker is authorized/installed and live insertion plus repository-scoped retrieval pass.
+
+Manual Windows steps are in the [README](../README.md#optional-qdrant-on-windows). Docker Desktop installation requires administrator approval; do not bypass elevation or Windows security controls.
+
+### Model evaluation and performance
+
+The local retrieval evaluator reports recall@k, reciprocal rank, and latency for expected file paths. It is a small reproducible smoke test, not a representative benchmark. Local Ollama live inference has been verified, but quality, concurrency, throughput across large repositories, and memory under sustained load are not comprehensively benchmarked. See [evaluation results](../evaluation/README.md).
+
+### Sandbox and release deployment
+
+No imported source, generated code, or tests execute on the host. A Docker execution sandbox is not implemented or verified. Multi-user isolation, PostgreSQL, hosted production verification, and remote-provider paid operations are not enabled.
+
+## Next milestones
+
+1. Install Docker Desktop only with explicit administrator approval; validate persistent Qdrant storage, collection dimensions, real point insertion, filtered search, and refresh cleanup.
+2. Expand retrieval cases and record repeated cold/warm latency and memory measurements on a stated dataset and hardware configuration.
+3. Design an isolated sandbox and a separate authorization model before adding any code/test execution or patch application.
+4. Add identity accounts and multi-user persistence only if the product moves beyond a private single-owner demonstration.

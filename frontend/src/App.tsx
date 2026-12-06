@@ -1,8 +1,6 @@
 ﻿import { useEffect, useState } from 'react'
 import { Sidebar } from './components/Sidebar.tsx'
 import { TopBar } from './components/TopBar.tsx'
-import { PageHeader } from './components/PageHeader.tsx'
-import { KeyValueTable } from './components/KeyValueTable.tsx'
 import { useBackendStatus } from './hooks/useBackendStatus.ts'
 import { OverviewView } from './views/OverviewView.tsx'
 import { RepositoriesView } from './views/RepositoriesView.tsx'
@@ -10,6 +8,7 @@ import { AnalysisView } from './views/AnalysisView.tsx'
 import { AssistantView } from './views/AssistantView.tsx'
 import { TestsView } from './views/TestsView.tsx'
 import { ActivityView } from './views/ActivityView.tsx'
+import { SettingsView } from './views/SettingsView.tsx'
 import type { ViewId } from './types.ts'
 
 function App() {
@@ -45,27 +44,7 @@ function App() {
       case 'activity':
         return <ActivityView />
       case 'settings':
-        return (
-          <div className="stack">
-            <PageHeader
-              title="Settings"
-              description="Local workspace configuration and service connection."
-            />
-            <section className="block">
-              <h2>Environment</h2>
-              <KeyValueTable
-                label="Environment settings"
-                rows={[
-                  { label: 'Environment', value: 'Local development' },
-                  { label: 'Service', value: status.serviceName },
-                  { label: 'Version', value: status.serviceVersion, mono: true },
-                  { label: 'Connection', value: status.connection },
-                  { label: 'API proxy', value: '/api', mono: true },
-                ]}
-              />
-            </section>
-          </div>
-        )
+        return <SettingsView />
     }
   }
 
