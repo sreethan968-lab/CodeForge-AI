@@ -15,9 +15,9 @@ services:
       - key: CODEFORGE_API_TOKEN
         generateValue: true
       - key: TRUSTED_HOSTS
-        value: codeforge-ai-api.onrender.com
+        value: codeforge-ai-api-jqs7.onrender.com
       - key: CORS_ORIGINS
-        value: https://codeforge-ai-demo.onrender.com
+        value: https://codeforge-ai-demo-jqs7.onrender.com
       - key: MAX_REQUEST_BYTES
         value: "65536"
       - key: MAX_REPOSITORIES
@@ -59,7 +59,7 @@ services:
     staticPublishPath: dist
     envVars:
       - key: VITE_API_BASE_URL
-        value: https://codeforge-ai-api.onrender.com
+        value: https://codeforge-ai-api-jqs7.onrender.com
     headers:
       - path: /*
         name: X-Content-Type-Options
@@ -75,4 +75,4 @@ services:
         value: max-age=31536000
       - path: /*
         name: Content-Security-Policy
-        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self' https://codeforge-ai-api.onrender.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self' https://codeforge-ai-api-jqs7.onrender.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
