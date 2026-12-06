@@ -10,6 +10,11 @@ from app.main import app
 from app.core.config import settings
 
 
+@pytest.fixture(autouse=True)
+def initialize_api_test_database() -> None:
+    main.initialize_database()
+
+
 def _request(
     method: str,
     path: str,
