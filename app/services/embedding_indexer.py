@@ -10,6 +10,7 @@ from app.core.database import get_connection
 from app.core.config import settings
 from app.models.ai import EmbeddingSummary, RAGResponse, Citation
 from app.models.repository_file import RepositoryFile
+from app.models.search import SearchResult
 from app.services.ai_provider import (
     cosine_similarity,
     ensure_qdrant_collection,
@@ -22,11 +23,207 @@ from app.services.ai_provider import (
     upsert_qdrant_point,
 )
 from app.services.file_reader import read_file_content
-from app.services.search_indexer import search_repository
+from app.services.search_indexer import find_snippet, search_repository, tokenize
 
 
 CHUNK_LINES = 40
 CHUNK_OVERLAP = 8
+RRF_CONSTANT = 60
+IMPLEMENTATION_TERMS = {
+    "api",
+    "class",
+    "code",
+    "embedding",
+    "embeddings",
+    "function",
+    "functions",
+    "generate",
+    "generated",
+    "generation",
+    "implement",
+    "implementation",
+    "index",
+    "indexing",
+    "method",
+    "provider",
+    "providers",
+    "retrieval",
+    "retrieve",
+    "search",
+    "source",
+    "storage",
+    "store",
+    "stored",
+}
+DOCUMENTATION_TERMS = {
+    "architecture",
+    "design",
+    "document",
+    "documentation",
+    "documented",
+    "docs",
+    "guide",
+    "guides",
+    "progress",
+    "readme",
+    "roadmap",
+}
+SOURCE_EXTENSIONS = {
+    ".c",
+    ".cpp",
+    ".cs",
+    ".go",
+    ".java",
+    ".js",
+    ".jsx",
+    ".py",
+    ".rs",
+    ".ts",
+    ".tsx",
+}
+
+
+def _query_intent(query: str) -> str:
+    terms = set(tokenize(query))
+    if terms & DOCUMENTATION_TERMS:
+        return "documentation"
+    if terms & IMPLEMENTATION_TERMS:
+        return "implementation"
+    return "general"
+
+
+def _path_weight(
+    path: str,
+    intent: str,
+    query_terms: set[str],
+) -> float:
+    normalized = path.casefold()
+    filename = Path(normalized).name
+    is_documentation = (
+        normalized.startswith("docs/")
+        or filename.startswith(("readme", "claude"))
+        or Path(normalized).suffix in {".md", ".mdx", ".rst"}
+    )
+    parts = set(Path(normalized).parts)
+    is_test = (
+        "tests" in parts
+        or "evaluation" in parts
+        or filename.startswith("test_")
+    )
+    is_source = Path(normalized).suffix in SOURCE_EXTENSIONS
+    is_package_initializer = filename == "__init__.py"
+    is_backend_source = normalized.startswith("app/")
+    is_frontend_source = normalized.startswith("frontend/src/")
+
+    if intent == "implementation":
+        if is_test:
+            weight = 0.55
+        elif is_package_initializer:
+            weight = 0.2
+        elif is_backend_source and is_source:
+            weight = 2.2
+        elif is_frontend_source and is_source:
+            weight = 1.1
+        elif is_source:
+            weight = 1.6
+        elif is_documentation:
+            weight = 0.4
+        else:
+            weight = 1.0
+    elif intent == "documentation":
+        if is_documentation:
+            weight = 1.8
+        elif is_package_initializer:
+            weight = 0.15
+        elif is_test:
+            weight = 0.4
+        elif is_backend_source and is_source:
+            weight = 0.35
+        elif is_frontend_source and is_source:
+            weight = 0.45
+        elif is_source:
+            weight = 0.4
+        else:
+            weight = 1.0
+    else:
+        weight = 1.0
+
+    matching_terms = set(tokenize(Path(normalized).stem)) & query_terms
+    return weight * (1.0 + 0.5 * len(matching_terms))
+
+
+def _fuse_rankings(
+    lexical: list[SearchResult],
+    semantic: list[tuple[float, dict[str, object]]],
+    current_revisions: dict[str, str],
+    query: str,
+    limit: int,
+) -> list[dict[str, object]]:
+    intent = _query_intent(query)
+    query_terms = set(tokenize(query))
+    candidates: dict[str, dict[str, object]] = {}
+
+    for rank, item in enumerate(lexical, start=1):
+        path = str(item.path)
+        if current_revisions.get(path) != item.object_id:
+            continue
+        candidate = candidates.setdefault(path, {
+            "path": path,
+            "object_id": str(item.object_id),
+            "language": str(item.language),
+            "start_line": int(item.start_line),
+            "end_line": int(item.start_line),
+            "snippet": str(item.snippet),
+            "score": 0.0,
+            "source": "lexical",
+        })
+        candidate["score"] = float(candidate["score"]) + (
+            1.0 / (RRF_CONSTANT + rank)
+        )
+
+    semantic_paths: set[str] = set()
+    for score, row in semantic:
+        path = str(row.get("path", ""))
+        object_id = str(row.get("object_id", ""))
+        if (
+            score <= 0
+            or not path
+            or path in semantic_paths
+            or current_revisions.get(path) != object_id
+        ):
+            continue
+        semantic_paths.add(path)
+        rank = len(semantic_paths)
+        candidate = candidates.setdefault(path, {
+            "path": path,
+            "object_id": object_id,
+            "language": "",
+            "start_line": int(row.get("start_line", 1)),
+            "end_line": int(row.get("end_line", 1)),
+            "snippet": str(row.get("snippet", "")),
+            "score": 0.0,
+            "source": "semantic",
+        })
+        candidate["object_id"] = object_id
+        candidate["start_line"] = int(row.get("start_line", 1))
+        candidate["end_line"] = int(row.get("end_line", 1))
+        candidate["snippet"] = str(row.get("snippet", ""))
+        candidate["source"] = "semantic"
+        candidate["score"] = float(candidate["score"]) + (
+            1.0 / (RRF_CONSTANT + rank)
+        )
+
+    for candidate in candidates.values():
+        candidate["score"] = float(candidate["score"]) * _path_weight(
+            str(candidate["path"]),
+            intent,
+            query_terms,
+        )
+
+    return sorted(
+        candidates.values(),
+        key=lambda item: (-float(item["score"]), str(item["path"]).casefold()),
+    )[:limit]
 
 
 def chunk_content(content: str) -> list[tuple[int, int, str]]:
@@ -247,7 +444,8 @@ def retrieve_hybrid(
         repository_path,
         files,
         query,
-        limit,
+        max(limit * 3, 24),
+        include_snippets=False,
     )
 
     embeddings = list_embeddings(
@@ -255,105 +453,100 @@ def retrieve_hybrid(
         settings.embedding_provider,
         settings.embedding_model,
     )
-    if not embedding_available() or not embeddings:
-        return "lexical", [
-            Citation(
-                repository_id=item.repository_id,
-                path=item.path,
-                object_id=item.object_id,
-                language=item.language,
-                start_line=item.start_line,
-                end_line=item.start_line,
-                snippet=item.snippet,
-            )
-            for item in lexical
-        ]
-
-    query_vector = generate_embedding(query)
     current_revisions = {file.path: file.object_id for file in files}
-    qdrant_results = search_qdrant(
-        query_vector,
-        limit * 2,
-        repository_id,
-        settings.embedding_provider,
-        settings.embedding_model,
-    ) if qdrant_available() else []
-    ranked: list[tuple[float, dict[str, object]]] = []
-    if qdrant_results:
+    mode = "lexical"
+    semantic: list[tuple[float, dict[str, object]]] = []
+    if embeddings and embedding_available():
+        mode = "hybrid"
+        query_vector = generate_embedding(query)
+        qdrant_results = search_qdrant(
+            query_vector,
+            limit * 2,
+            repository_id,
+            settings.embedding_provider,
+            settings.embedding_model,
+        )
         for result in qdrant_results:
             payload = result.get("payload")
-            if not isinstance(payload, dict):
-                continue
-            if current_revisions.get(str(payload.get("path"))) != payload.get("object_id"):
-                continue
-            ranked.append((float(result.get("score", 0.0)), payload))
-    if not any(score > 0 for score, _ in ranked):
-        for row in embeddings:
-            if current_revisions.get(str(row["path"])) != row["object_id"]:
-                continue
-            vector = json.loads(str(row["embedding"]))
-            score = cosine_similarity(query_vector, vector)
-            ranked.append((score, row))
-    ranked.sort(key=lambda item: (-item[0], str(item[1]["path"])))
+            if (
+                isinstance(payload, dict)
+                and current_revisions.get(str(payload.get("path")))
+                == payload.get("object_id")
+            ):
+                semantic.append((float(result.get("score", 0.0)), payload))
 
+        if not any(score > 0 for score, _ in semantic):
+            semantic = []
+            for row in embeddings:
+                path = str(row["path"])
+                if current_revisions.get(path) != row["object_id"]:
+                    continue
+                vector = json.loads(str(row["embedding"]))
+                semantic.append((
+                    cosine_similarity(query_vector, vector),
+                    row,
+                ))
+        semantic.sort(
+            key=lambda item: (
+                -item[0],
+                str(item[1].get("path", "")).casefold(),
+                int(item[1].get("start_line", 1)),
+            )
+        )
+
+    ranked = _fuse_rankings(
+        lexical,
+        semantic,
+        current_revisions,
+        query,
+        limit,
+    )
+    file_lookup = {file.path: file for file in files}
+    query_terms = set(tokenize(query))
     citations: list[Citation] = []
-    seen: set[tuple[str, int]] = set()
-    for item in lexical[:limit // 2]:
-        key = (item.path, item.start_line)
-        if key in seen:
-            continue
-        seen.add(key)
-        citations.append(Citation(
-            repository_id=item.repository_id,
-            path=item.path,
-            object_id=item.object_id,
-            language=item.language,
-            start_line=item.start_line,
-            end_line=item.start_line,
-            snippet=item.snippet,
-        ))
 
-    for score, row in ranked[:limit]:
-        if score <= 0:
+    for candidate in ranked:
+        path = str(candidate["path"])
+        file = file_lookup.get(path)
+        if file is None:
             continue
-        key = (str(row["path"]), int(row["start_line"]))
-        if key in seen:
-            continue
-        seen.add(key)
+        start_line = max(1, int(candidate["start_line"]))
+        end_line = max(start_line, int(candidate["end_line"]))
+        snippet = str(candidate["snippet"])
+        if not snippet:
+            try:
+                content = read_file_content(repository_path, file)
+                lines = content.content.splitlines()
+                if candidate["source"] == "lexical":
+                    start_line, snippet = find_snippet(
+                        content.content,
+                        query_terms,
+                    )
+                    end_line = min(
+                        len(lines),
+                        start_line + len(snippet.splitlines()) - 1,
+                    )
+                else:
+                    start = min(len(lines), start_line - 1)
+                    end = min(len(lines), end_line)
+                    snippet = "\n".join(lines[start:end])
+            except (
+                ValueError,
+                subprocess.TimeoutExpired,
+                subprocess.CalledProcessError,
+            ):
+                pass
         citations.append(Citation(
             repository_id=repository_id,
-            path=str(row["path"]),
-            object_id=str(row["object_id"]),
-            language=next(
-                (file.language for file in files if file.path == row["path"]),
-                "Unknown",
-            ),
-            start_line=int(row["start_line"]),
-            end_line=int(row["end_line"]),
-            snippet=str(row.get("snippet", "")),
+            path=path,
+            object_id=str(candidate["object_id"]),
+            language=file.language,
+            start_line=start_line,
+            end_line=end_line,
+            snippet=snippet,
         ))
 
-    if citations:
-        for index, citation in enumerate(citations):
-            file = next(
-                (file for file in files if file.path == citation.path),
-                None,
-            )
-            if file is not None:
-                try:
-                    content = read_file_content(repository_path, file)
-                    lines = content.content.splitlines()
-                    start = max(0, citation.start_line - 1)
-                    end = min(len(lines), citation.end_line)
-                    citations[index].snippet = "\n".join(lines[start:end])
-                except (
-                    ValueError,
-                    subprocess.TimeoutExpired,
-                    subprocess.CalledProcessError,
-                ):
-                    pass
-
-    return "hybrid", citations[:limit]
+    return mode, citations
 
 
 def answer_with_rag(

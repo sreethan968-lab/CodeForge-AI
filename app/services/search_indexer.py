@@ -14,6 +14,21 @@ from app.services.symbol_storage import get_file_structure
 
 
 TOKEN_PATTERN = re.compile(r"[A-Za-z0-9]+")
+TOKEN_ALIASES = {
+    "generated": "generate",
+    "generating": "generate",
+    "implemented": "implement",
+    "implementing": "implement",
+    "indexed": "index",
+    "indexing": "index",
+    "ranked": "rank",
+    "ranking": "rank",
+    "retrieval": "search",
+    "retrieve": "search",
+    "retrieving": "search",
+    "stored": "store",
+    "storing": "store",
+}
 
 
 def tokenize(text: str) -> list[str]:
@@ -24,11 +39,21 @@ def tokenize(text: str) -> list[str]:
             r"\1 \2",
             raw,
         ).replace("_", " ").replace("-", " ")
-        terms.extend(
-            token.lower()
-            for token in TOKEN_PATTERN.findall(expanded)
-            if len(token) > 1
-        )
+        for token in TOKEN_PATTERN.findall(expanded):
+            normalized = token.lower()
+            if len(normalized) <= 1:
+                continue
+            if normalized.endswith("ies") and len(normalized) > 5:
+                normalized = normalized[:-3] + "y"
+            elif normalized.endswith(("ches", "shes", "xes", "zes", "sses")):
+                normalized = normalized[:-2]
+            elif (
+                normalized.endswith("s")
+                and len(normalized) > 4
+                and not normalized.endswith(("ss", "us", "is"))
+            ):
+                normalized = normalized[:-1]
+            terms.append(TOKEN_ALIASES.get(normalized, normalized))
     return terms
 
 
@@ -207,6 +232,7 @@ def search_repository(
     indexed_files: list[RepositoryFile],
     query: str,
     limit: int = 20,
+    include_snippets: bool = True,
 ) -> list[SearchResult]:
     query_terms = set(tokenize(query))
     if not query_terms:
@@ -265,14 +291,19 @@ def search_repository(
         file = file_lookup[document["path"]]
         start_line = 1
         snippet = ""
-        try:
-            content = read_file_content(repository_path, file)
-            start_line, snippet = find_snippet(
-                content.content,
-                query_terms,
-            )
-        except (ValueError, subprocess.TimeoutExpired, subprocess.CalledProcessError):
-            snippet = document["search_text"][:300]
+        if include_snippets:
+            try:
+                content = read_file_content(repository_path, file)
+                start_line, snippet = find_snippet(
+                    content.content,
+                    query_terms,
+                )
+            except (
+                ValueError,
+                subprocess.TimeoutExpired,
+                subprocess.CalledProcessError,
+            ):
+                snippet = document["search_text"][:300]
 
         results.append(SearchResult(
             repository_id=repository_id,

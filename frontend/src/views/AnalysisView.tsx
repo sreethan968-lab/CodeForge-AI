@@ -57,8 +57,11 @@ export function AnalysisView() {
     try {
       if (mode === 'semantic') {
         const summary = await indexRepositoryEmbeddings(repositoryId)
+        const continuation = summary.more_chunks_available
+          ? ' More chunks remain; index again to continue.'
+          : ' All available chunks are indexed.'
         setStatus(
-          `Indexed ${summary.indexed_chunks} ${summary.provider}/${summary.model} chunks (${summary.dimensions ?? 'unknown'} dimensions) in ${summary.duration_ms.toFixed(1)} ms; ${summary.skipped_chunks} skipped.`
+          `Indexed ${summary.indexed_chunks} ${summary.provider}/${summary.model} chunks (${summary.dimensions ?? 'unknown'} dimensions) in ${summary.duration_ms.toFixed(1)} ms; ${summary.skipped_chunks} skipped.${continuation}`
         )
       } else {
         const summary = await indexRepositorySearch(repositoryId)
