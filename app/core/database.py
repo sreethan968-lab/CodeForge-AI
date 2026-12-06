@@ -1,15 +1,11 @@
 ﻿"""SQLite database configuration and initialization."""
 
 import sqlite3
-from pathlib import Path
 from contextlib import contextmanager
 
+from app.core.config import settings
 
-DATABASE_PATH = (
-    Path(__file__).resolve().parents[2]
-    / "workspace"
-    / "codeforge.db"
-)
+DATABASE_PATH = settings.data_dir / "codeforge.db"
 
 
 @contextmanager

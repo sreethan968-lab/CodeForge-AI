@@ -2,7 +2,10 @@
 
 import pytest
 
-from app.services.repository_service import validate_repository_url
+from app.services.repository_service import (
+    validate_repository_file_count,
+    validate_repository_url,
+)
 from app.services.language_detector import detect_language
 
 
@@ -50,3 +53,8 @@ def test_invalid_repository_url(url):
 )
 def test_language_detection(filename, expected):
     assert detect_language(filename) == expected
+
+
+def test_repository_file_count_limit_rejects_oversized_snapshot() -> None:
+    with pytest.raises(ValueError, match="file import limit"):
+        validate_repository_file_count(10_001)

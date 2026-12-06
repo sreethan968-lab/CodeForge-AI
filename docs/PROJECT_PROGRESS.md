@@ -146,3 +146,17 @@
 - Live local measurements and their limitations are recorded in [evaluation/README.md](../evaluation/README.md). One synthetic real embedding chunk (768 dimensions) indexed in 3,503.809 ms; one hybrid retrieval smoke case had recall@8 1.0 and reciprocal rank 0.5 in 13,724.175 ms. RAG and workflow latencies vary with model/cache state.
 - Ollama `qwen2.5-coder:7b` and `nomic-embed-text` were reachable. Qdrant remained unavailable. Docker Desktop is not installed; installation requires administrator elevation. No attempt was made to bypass it, and no Qdrant live insertion/retrieval is claimed.
 - Added a GitHub Actions workflow, but it has not run on GitHub because no push was made. No deployment, push, or merge occurred.
+
+### Day 19 — deployment and authentication foundation
+
+- Added opt-in local bearer-token authentication and loopback-bound local Compose services.
+- This milestone was extended by the Render implementation below; local Compose and Qdrant remain optional.
+
+### Day 20 — Render deployment hardening (configured, not deployed)
+
+- Added the Render Blueprint for a free static frontend and a native Python API service with a 10 GB persistent disk for SQLite and bare repository storage.
+- Added `/api` production routing, an exact HTTPS CORS origin and trusted-host allowlist, secure HttpOnly session cookies, production startup validation, and public root/health routes only.
+- Added bounded request bodies, in-memory request/AI/login/import rate limits, repository size/count/file caps, embedding chunk caps, and provider/import timeouts.
+- Kept provider credentials out of the frontend; hosted OpenAI-compatible providers remain disabled until manually configured. Docker sandbox execution and Qdrant remain optional.
+- Added exact setup/cost/free-tier documentation in [DEPLOYMENT.md](./DEPLOYMENT.md). No Render service, paid provider, local-machine exposure, or deployment was created.
+- GitHub Actions configuration and the full local backend/frontend checks are to be verified before the local checkpoint is created.

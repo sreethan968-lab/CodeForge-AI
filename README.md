@@ -1,22 +1,22 @@
 # CODEFORGE AI
 
-CODEFORGE AI is a local, repository-aware developer workspace. It imports public GitHub repositories as read-only bare snapshots, indexes source and symbols, and provides keyword/embedding retrieval, local-model RAG, and review-only debugging, refactoring, and test drafts.
+CODEFORGE AI is a repository-aware developer workspace. It imports public GitHub repositories as read-only bare snapshots, indexes source and symbols, and provides keyword/embedding retrieval, configurable AI assistance, and review-only debugging, refactoring, and test drafts.
 
 ## What works
 
 - **Repository snapshots:** HTTPS public GitHub import, persistent SQLite metadata, indexed commit display, remote revision checks, and explicit staged refreshes. Refresh updates changed files and derived indexes, removes deleted-file metadata, and retains rollback of the Git snapshot if the database update fails.
 - **Read-only source understanding:** safe tracked-file indexing, bounded UTF-8 previews, and opt-in Tree-sitter parsing for Python, JavaScript, and TypeScript.
-- **Search:** SQLite BM25-style keyword search and real Ollama embeddings (`nomic-embed-text`, 768 dimensions in the verified local setup). Hybrid search combines these sources and falls back to local SQLite embeddings when Qdrant is unavailable.
+- **Search:** SQLite BM25-style keyword search and provider-generated embeddings. Hybrid search combines these sources and falls back to local SQLite embeddings when Qdrant is unavailable.
 - **Repository assistant:** LangGraph retrieval and synthesis through the configured LLM, source citations checked against retrieved paths and line ranges, and retrieval/generation/context measurements.
 - **Review-only workflows:** LangGraph debug, refactor, and test drafts; drafts and decisions can be retained in the approval log. Approval does not execute commands, apply patches, or run generated tests.
-- **Provider and resource status:** live Ollama/OpenAI-compatible and Qdrant probes, with effective local context and generation limits visible in Settings.
+- **Provider and resource status:** configurable local Ollama or hosted OpenAI-compatible endpoints. Hosted provider credentials remain server-side.
 
 ## Not verified or not enabled
 
 - **Qdrant:** integration code supports collection setup, dimension checks, point insertion, filtered search, and refresh cleanup, but a live Qdrant instance has not been verified. See [manual Windows setup](#optional-qdrant-on-windows).
 - **Execution and patch application:** intentionally disabled. Imported repository code is never executed on the host. A secured sandbox has not been installed or validated.
 - **Evaluation:** a small local retrieval scorer is available; there is no broad independently curated benchmark or claim of production-level accuracy.
-- Authentication, multi-user access, shared PostgreSQL, deployment, and paid model-provider validation are out of scope.
+- **Render deployment:** a Blueprint is configured but not deployed or live-verified. API data is owner-token protected; user accounts, roles, and multi-user authorization are not implemented.
 
 ## Requirements
 
@@ -58,6 +58,29 @@ npm run dev
 
 Open `http://127.0.0.1:5173`. The Vite `/api` proxy forwards to FastAPI on `127.0.0.1:8000`. Local database and bare repositories are under the ignored `workspace\` directory. Do not commit `.env`, databases, model files, or cloned repositories.
 
+## Render deployment
+
+Follow [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the Render Blueprint, exact setup steps, storage, costs, and free-tier limitations. It uses a static React frontend and a Python API; the API requires a paid instance and persistent disk to retain SQLite and repository clones. The Blueprint is not deployed or live-verified. No paid AI providers are configured by default.
+
+## Optional local containers
+
+The included `Dockerfile.backend`, `Dockerfile.frontend`, and `compose.yaml` provide a loopback-only local/container deployment foundation:
+
+```powershell
+Copy-Item .env.example .env
+docker compose up --build -d backend frontend
+```
+
+Open `http://127.0.0.1:5173`. SQLite and bare repositories are retained in the `codeforge-workspace` named volume. Set a random `CODEFORGE_API_TOKEN` of at least 32 characters in `.env` to enable API authentication, then enter it once in Settings to create an HttpOnly browser session.
+
+Qdrant is isolated behind an opt-in Compose profile:
+
+```powershell
+docker compose --profile qdrant up --build -d
+```
+
+Set `QDRANT_URL=http://host.docker.internal:6333` when the backend container connects to a host-bound Qdrant service. Container and Qdrant ports are bound to loopback only. This is deployment preparation, not a claim that production authentication, shared persistence, TLS, or container isolation has been operationally verified.
+
 ## Optional Qdrant on Windows
 
 Docker Desktop is not installed in the verified environment; its installer required administrator elevation. Do not bypass Windows security or attempt an elevated install without authorization.
@@ -71,7 +94,7 @@ Docker Desktop is not installed in the verified environment; its installer requi
    docker run --name codeforge-qdrant --restart unless-stopped `
      -p 127.0.0.1:6333:6333 `
      -v codeforge-qdrant:/qdrant/storage `
-     qdrant/qdrant
+     qdrant/qdrant:v1.13.4
    ```
 
 4. Verify the service and collection configuration:
@@ -136,8 +159,8 @@ The tool reports retrieval mode, latency, retrieved paths, recall@k, and recipro
 - Imported content is untrusted. No host execution, test execution, patch application, or checkout is provided.
 - Refresh is user-triggered, uses an HTTPS bare clone, stages a replacement snapshot, and applies metadata deltas transactionally. Renames are handled as delete plus add.
 - Provider URLs with embedded credentials are rejected. Plain HTTP is permitted only for loopback endpoints; remote provider endpoints require HTTPS.
-- SQLite and clones remain local. There is no authentication or multi-user isolation.
+- The Render Blueprint keeps SQLite and clones on one persistent disk and protects API data with a single owner token. It is not multi-user authorization; do not share the token.
 - Model output can still be incorrect despite grounding and citation validation; inspect every draft and source before relying on it.
-- Docker/Qdrant, secured sandboxing, broad model-quality evaluation, and remote provider operation remain unverified.
+- Render hosting, secured sandboxing, broad model-quality evaluation, and remote provider operation remain unverified.
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PROJECT_PROGRESS.md](docs/PROJECT_PROGRESS.md), [docs/ROADMAP.md](docs/ROADMAP.md), and [docs/PORTFOLIO.md](docs/PORTFOLIO.md).
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PROJECT_PROGRESS.md](docs/PROJECT_PROGRESS.md), [docs/ROADMAP.md](docs/ROADMAP.md), and [docs/PORTFOLIO.md](docs/PORTFOLIO.md).

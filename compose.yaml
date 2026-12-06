@@ -1,0 +1,38 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    env_file:
+      - .env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - codeforge-workspace:/app/workspace
+    expose:
+      - "8000"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:5173:80"
+    restart: unless-stopped
+
+  qdrant:
+    image: qdrant/qdrant:v1.13.4
+    profiles:
+      - qdrant
+    ports:
+      - "127.0.0.1:6333:6333"
+    volumes:
+      - codeforge-qdrant:/qdrant/storage
+    restart: unless-stopped
+
+volumes:
+  codeforge-workspace:
+  codeforge-qdrant:

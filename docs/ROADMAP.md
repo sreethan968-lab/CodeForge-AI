@@ -14,6 +14,10 @@ This roadmap distinguishes working local integrations from future or externally 
 
 ## External validation still required
 
+### Deployment and authentication
+
+The repository includes a Render Blueprint for a native Python API and static React site, persistent SQLite/repository storage, fail-closed production bearer authentication with HttpOnly cookie sessions, exact CORS/host allowlists, and request/resource limits. The Blueprint has not been applied or live-verified. The shared token is owner-only and is not multi-user authorization. Backup/restore operations, identity accounts, per-repository authorization, and deployment monitoring remain to be designed and verified.
+
 ### Qdrant
 
 Integration code supports local Qdrant collection validation, 768-dimensional cosine vectors for the verified Nomic configuration, point insertion, filtered retrieval, stale path cleanup, and SQLite fallback. The host currently has no installed Docker Desktop and no live Qdrant. Do not describe Qdrant as operational until Docker is authorized/installed and live insertion plus repository-scoped retrieval pass.
@@ -26,11 +30,11 @@ The local retrieval evaluator reports recall@k, reciprocal rank, and latency for
 
 ### Sandbox and release deployment
 
-No imported source, generated code, or tests execute on the host. A Docker execution sandbox is not implemented or verified. Authentication, multi-user isolation, PostgreSQL, production deployment, and remote-provider paid operations are not enabled.
+No imported source, generated code, or tests execute on the host. A Docker execution sandbox is not implemented or verified. Multi-user isolation, PostgreSQL, hosted production verification, and remote-provider paid operations are not enabled.
 
 ## Next milestones
 
 1. Install Docker Desktop only with explicit administrator approval; validate persistent Qdrant storage, collection dimensions, real point insertion, filtered search, and refresh cleanup.
 2. Expand retrieval cases and record repeated cold/warm latency and memory measurements on a stated dataset and hardware configuration.
 3. Design an isolated sandbox and a separate authorization model before adding any code/test execution or patch application.
-4. Add authentication and multi-user persistence only if the product moves beyond local single-user operation.
+4. Add identity accounts and multi-user persistence only if the product moves beyond a private single-owner demonstration.

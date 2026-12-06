@@ -16,7 +16,11 @@ from app.services.embedding_indexer import index_embeddings
 from app.services.ai_provider import delete_qdrant_paths, qdrant_available
 from app.services.file_indexer import index_repository, summarize_indexed_files
 from app.services.file_storage import list_files
-from app.services.repository_service import validate_repository_url
+from app.services.repository_service import (
+    _directory_size,
+    validate_repository_file_count,
+    validate_repository_url,
+)
 from app.services.repository_storage import apply_repository_refresh
 from app.services.search_indexer import index_search_files
 from app.services.symbol_indexer import index_repository_structure
@@ -144,10 +148,14 @@ def _clone_snapshot(
             ],
             capture_output=True,
             check=True,
-            timeout=120,
+            timeout=settings.import_timeout_seconds,
             env=_git_environment(config_dir),
             cwd=destination.parent,
         )
+        if _directory_size(destination) > settings.max_repository_size_mb * 1024 * 1024:
+            raise ValueError(
+                f"Repository exceeds the {settings.max_repository_size_mb} MB import limit."
+            )
 
 
 def refresh_repository_snapshot(
@@ -206,6 +214,7 @@ def refresh_repository_snapshot(
             )
 
         staged_files = index_repository(repository.id, candidate)
+        validate_repository_file_count(len(staged_files))
         total_files, languages = summarize_indexed_files(staged_files)
         refreshed = repository.model_copy(update={
             "head_commit": current_commit,

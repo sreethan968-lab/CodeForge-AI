@@ -42,6 +42,21 @@ export function CodeExplorer({
   onRepositoryRefreshed,
   onBack,
 }: CodeExplorerProps) {
+  return (
+    <CodeExplorerSession
+      key={repository.id}
+      repository={repository}
+      onRepositoryRefreshed={onRepositoryRefreshed}
+      onBack={onBack}
+    />
+  )
+}
+
+function CodeExplorerSession({
+  repository,
+  onRepositoryRefreshed,
+  onBack,
+}: CodeExplorerProps) {
   const [files, setFiles] = useState<RepositoryFile[]>([])
   const [selectedFile, setSelectedFile] =
     useState<RepositoryFile | null>(null)
@@ -67,7 +82,7 @@ export function CodeExplorer({
   const [indexingStructure, setIndexingStructure] = useState(false)
   const [revisionStatus, setRevisionStatus] =
     useState<RepositoryRevisionStatus | null>(null)
-  const [checkingRevision, setCheckingRevision] = useState(false)
+  const [checkingRevision, setCheckingRevision] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [refreshMessage, setRefreshMessage] = useState('')
   const [refreshError, setRefreshError] = useState('')
@@ -78,20 +93,6 @@ export function CodeExplorer({
 
   useEffect(() => {
     const controller = new AbortController()
-
-    activeSelection.current = {
-      repositoryId: repository.id,
-      path: null,
-    }
-    setLoadingFiles(true)
-    setFilesError('')
-    setFiles([])
-    setSelectedFile(null)
-    setContent(null)
-    setStructure(null)
-    setStructureRequest(null)
-    setSearch('')
-    setLanguage('All')
 
     listRepositoryFiles(repository.id, controller.signal)
       .then(data => {
@@ -119,7 +120,6 @@ export function CodeExplorer({
 
   useEffect(() => {
     const controller = new AbortController()
-    setCheckingRevision(true)
     getRepositoryRevisionStatus(repository.id, controller.signal)
       .then(status => {
         if (!controller.signal.aborted) setRevisionStatus(status)
@@ -142,15 +142,10 @@ export function CodeExplorer({
   useEffect(() => {
     const controller = new AbortController()
 
-    setStructure(null)
-    setStructureError('')
-
     if (!selectedFile) {
-      setLoadingStructure(false)
       return () => controller.abort()
     }
 
-    setLoadingStructure(true)
     getRepositoryFileStructure(
       repository.id,
       selectedFile.path,
@@ -182,15 +177,9 @@ export function CodeExplorer({
   useEffect(() => {
     const controller = new AbortController()
 
-    setContent(null)
-    setContentError('')
-
     if (!selectedFile || !selectedFile.is_readable) {
-      setLoadingContent(false)
       return
     }
-
-    setLoadingContent(true)
 
     getRepositoryFileContent(
       repository.id,
@@ -257,6 +246,7 @@ export function CodeExplorer({
     setStructureError('')
     setStructureRequest(null)
     setLoadingContent(file.is_readable)
+    setLoadingStructure(true)
     setSelectedFile(file)
   }
 
@@ -335,11 +325,18 @@ export function CodeExplorer({
       const updatedFiles = await listRepositoryFiles(repository.id)
       await onRepositoryRefreshed()
       setFiles(updatedFiles)
-      setSelectedFile(previous =>
-        previous
-          ? updatedFiles.find(file => file.path === previous.path) ?? null
-          : null
-      )
+      const selectedPath = selectedFile?.path
+      const nextSelectedFile = selectedPath
+        ? updatedFiles.find(file => file.path === selectedPath) ?? null
+        : null
+      setContent(null)
+      setContentError('')
+      setStructure(null)
+      setStructureError('')
+      setStructureRequest(null)
+      setLoadingContent(Boolean(nextSelectedFile?.is_readable))
+      setLoadingStructure(Boolean(nextSelectedFile))
+      setSelectedFile(nextSelectedFile)
       setRefreshMessage(
         summary.changed_files || summary.deleted_files
           ? `Refreshed ${summary.current_commit.slice(0, 12)}: ${summary.changed_files} changed, ${summary.deleted_files} deleted, ${summary.unchanged_files} unchanged. Embeddings: ${summary.embedding_status}.`

@@ -1,0 +1,82 @@
+services:
+  - type: web
+    name: codeforge-ai-api
+    runtime: python
+    plan: 1c-2g
+    region: oregon
+    buildCommand: python -m pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    disk:
+      name: codeforge-data
+      mountPath: /var/data
+      sizeGB: 10
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: CODEFORGE_DATA_DIR
+        value: /var/data
+      - key: CODEFORGE_API_TOKEN
+        generateValue: true
+      - key: TRUSTED_HOSTS
+        value: codeforge-ai-api.onrender.com
+      - key: CORS_ORIGINS
+        value: https://codeforge-ai-demo.onrender.com
+      - key: MAX_REQUEST_BYTES
+        value: "65536"
+      - key: MAX_REPOSITORIES
+        value: "5"
+      - key: MAX_REPOSITORY_SIZE_MB
+        value: "100"
+      - key: MAX_REPOSITORY_FILES
+        value: "10000"
+      - key: MAX_EMBEDDING_CHUNKS_PER_REQUEST
+        value: "5"
+      - key: MAX_EMBEDDING_CHARS
+        value: "8000"
+      - key: IMPORT_LIMIT_PER_HOUR
+        value: "2"
+      - key: AUTH_LIMIT_PER_15_MINUTES
+        value: "10"
+      - key: AI_LIMIT_PER_MINUTE
+        value: "8"
+      - key: REQUEST_LIMIT_PER_MINUTE
+        value: "180"
+      - key: IMPORT_TIMEOUT_SECONDS
+        value: "120"
+      - key: PROVIDER_REQUEST_TIMEOUT_SECONDS
+        value: "45"
+      - key: EMBEDDING_REQUEST_TIMEOUT_SECONDS
+        value: "20"
+      - key: LLM_PROVIDER
+        value: none
+      - key: EMBEDDING_PROVIDER
+        value: none
+      - key: QDRANT_URL
+        value: http://127.0.0.1:6333
+
+  - type: web
+    name: codeforge-ai-demo
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: https://codeforge-ai-api.onrender.com
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: Strict-Transport-Security
+        value: max-age=31536000
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self' https://codeforge-ai-api.onrender.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"

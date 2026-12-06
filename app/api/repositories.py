@@ -5,6 +5,7 @@ from threading import Lock
 
 from fastapi import APIRouter, HTTPException, Response
 
+from app.core.config import settings
 from app.models.repository import (
     RepositoryImportRequest,
     RepositoryMetadata,
@@ -97,6 +98,12 @@ def import_repository_endpoint(
                 raise HTTPException(
                     409,
                     "Existing repository data is unavailable.",
+                )
+
+            if len(repository_storage.list_repositories()) >= settings.max_repositories:
+                raise HTTPException(
+                    429,
+                    "The workspace repository import limit has been reached.",
                 )
 
             repository = import_repository(canonical_url)

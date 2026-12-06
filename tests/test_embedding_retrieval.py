@@ -67,3 +67,18 @@ def test_stale_qdrant_hit_falls_back_to_current_sqlite_embedding(
     assert len(citations) == 1
     assert citations[0].object_id == "current-revision"
     assert citations[0].snippet == "current code"
+
+
+def test_embedding_chunks_are_bounded_by_configured_char_limit(
+    monkeypatch,
+) -> None:
+    from app.core.config import settings
+
+    original = settings.max_embedding_chars
+    object.__setattr__(settings, "max_embedding_chars", 8)
+    try:
+        chunks = embedding_indexer.chunk_content("x" * 100)
+        assert len(chunks) == 1
+        assert len(chunks[0][2]) == 8
+    finally:
+        object.__setattr__(settings, "max_embedding_chars", original)

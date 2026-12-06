@@ -41,7 +41,7 @@ def chunk_content(content: str) -> list[tuple[int, int, str]]:
         chunks.append((
             start + 1,
             end,
-            "\n".join(lines[start:end]),
+            "\n".join(lines[start:end])[:settings.max_embedding_chars],
         ))
         if end == len(lines):
             break
@@ -103,6 +103,7 @@ def index_embeddings(
         ).fetchone()
 
     pending: list[tuple[str, str, int, int, list[float]]] = []
+    more_chunks_available = False
     with get_connection() as connection:
         for file in files:
             if not file.is_readable:
@@ -128,6 +129,9 @@ def index_embeddings(
                 )
                 if key in existing_keys:
                     continue
+                if len(pending) >= settings.max_embedding_chunks_per_request:
+                    more_chunks_available = True
+                    break
 
                 vector = generate_embedding(snippet)
                 dimensions = len(vector)
@@ -170,6 +174,8 @@ def index_embeddings(
                     vector,
                 ))
                 indexed += 1
+            if more_chunks_available:
+                break
 
     if pending:
         with get_connection() as connection:
@@ -205,6 +211,7 @@ def index_embeddings(
         model=settings.embedding_model,
         dimensions=dimensions,
         duration_ms=round((perf_counter() - started_at) * 1000, 3),
+        more_chunks_available=more_chunks_available,
     )
 
 

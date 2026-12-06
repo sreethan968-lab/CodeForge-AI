@@ -30,6 +30,7 @@ class EmbeddingSummary(BaseModel):
     model: str
     dimensions: int | None
     duration_ms: float = 0
+    more_chunks_available: bool = False
 
 
 class Citation(BaseModel):

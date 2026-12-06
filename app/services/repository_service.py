@@ -30,17 +30,73 @@ def validate_repository_url(url: str) -> tuple[str, str]:
 
 
 import os
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
 from uuid import uuid4
+from urllib.parse import quote
+
+import httpx
+
+from app.core.config import settings
 
 
-WORKSPACE = (
-    Path(__file__).resolve().parents[2]
-    / "workspace"
-    / "repositories"
-)
+WORKSPACE = settings.data_dir / "repositories"
+
+
+def check_repository_size(owner: str, repository: str) -> None:
+    """Reject repositories above the configured limit before cloning."""
+    url = (
+        "https://api.github.com/repos/"
+        f"{quote(owner, safe='')}/{quote(repository, safe='')}"
+    )
+    try:
+        response = httpx.get(
+            url,
+            headers={
+                "Accept": "application/vnd.github+json",
+                "User-Agent": "CodeForge-AI",
+            },
+            timeout=httpx.Timeout(8.0, connect=3.0),
+            follow_redirects=False,
+        )
+        response.raise_for_status()
+        data = response.json()
+    except httpx.HTTPStatusError as exc:
+        if exc.response.status_code == 404:
+            raise ValueError("The public GitHub repository was not found.") from exc
+        if exc.response.status_code == 403 or exc.response.status_code == 429:
+            raise ValueError(
+                "GitHub temporarily refused the repository size check."
+            ) from exc
+        raise ValueError("Unable to validate the GitHub repository size.") from exc
+    except (httpx.RequestError, ValueError) as exc:
+        raise ValueError("Unable to validate the GitHub repository size.") from exc
+
+    size_kb = data.get("size") if isinstance(data, dict) else None
+    if not isinstance(size_kb, int) or size_kb < 0:
+        raise ValueError("GitHub returned invalid repository size metadata.")
+    if size_kb > settings.max_repository_size_mb * 1024:
+        raise ValueError(
+            f"Repository exceeds the {settings.max_repository_size_mb} MB import limit."
+        )
+
+
+def _directory_size(path: Path) -> int:
+    return sum(
+        item.stat().st_size
+        for item in path.rglob("*")
+        if item.is_file() and not item.is_symlink()
+    )
+
+
+def validate_repository_file_count(total_files: int) -> None:
+    if total_files > settings.max_repository_files:
+        raise ValueError(
+            "Repository exceeds the "
+            f"{settings.max_repository_files} file import limit."
+        )
 
 
 def clone_repository(url: str) -> tuple[str, Path]:
@@ -48,6 +104,7 @@ def clone_repository(url: str) -> tuple[str, Path]:
 
     owner, repository = validate_repository_url(url)
     canonical_url = f"https://github.com/{owner}/{repository}.git"
+    check_repository_size(owner, repository)
 
     repository_id = uuid4().hex
     WORKSPACE.mkdir(parents=True, exist_ok=True)
@@ -81,15 +138,26 @@ def clone_repository(url: str) -> tuple[str, Path]:
             str(destination),
         ]
 
-        subprocess.run(
-            command,
-            check=True,
-            capture_output=True,
-            text=True,
-            timeout=120,
-            env=env,
-            cwd=WORKSPACE,
-        )
+        try:
+            subprocess.run(
+                command,
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=settings.import_timeout_seconds,
+                env=env,
+                cwd=WORKSPACE,
+            )
+            size_limit = settings.max_repository_size_mb * 1024 * 1024
+            if _directory_size(destination) > size_limit:
+                shutil.rmtree(destination)
+                raise ValueError(
+                    f"Repository exceeds the {settings.max_repository_size_mb} MB import limit."
+                )
+        except Exception:
+            if destination.exists():
+                shutil.rmtree(destination)
+            raise
 
     return repository_id, destination
 
@@ -102,6 +170,11 @@ def import_repository(url: str) -> RepositoryMetadata:
     owner, name = validate_repository_url(url)
     repository_id, path = clone_repository(url)
     scan = scan_repository(path)
+    try:
+        validate_repository_file_count(scan["total_files"])
+    except ValueError:
+        shutil.rmtree(path)
+        raise
 
     branch = subprocess.run(
         [

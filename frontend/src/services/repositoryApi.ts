@@ -1,4 +1,6 @@
-﻿export interface RepositoryMetadata {
+import { apiFetch as fetch } from './apiClient.ts'
+
+export interface RepositoryMetadata {
   id: string
   name: string
   owner: string

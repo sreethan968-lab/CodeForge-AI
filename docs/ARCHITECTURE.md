@@ -3,24 +3,23 @@
 CODEFORGE AI is a local React/Vite frontend with a FastAPI service, SQLite metadata, and bare Git snapshots. Optional AI services are accessed over configured HTTP APIs.
 
 ```text
-Browser
-  -> Vite (127.0.0.1:5173, /api proxy)
-       -> FastAPI (127.0.0.1:8000)
-            -> public GitHub (HTTPS, explicit import/refresh)
-            -> SQLite (workspace/codeforge.db)
-            -> bare repositories (workspace/repositories/<id>)
-            -> Ollama or OpenAI-compatible chat/embedding provider
-            -> optional Qdrant (not live-verified)
+Local:
+  Browser -> Vite (/api proxy) -> FastAPI -> GitHub, SQLite, bare clones, optional AI/Qdrant
+
+Render (configured, not deployed):
+  Static React site (/api/<route>) -> FastAPI (exact CORS + host allowlists)
+                                     -> persistent disk (/var/data)
+                                     -> optional hosted AI provider
 ```
 
-The backend restricts direct CORS access to local Vite origins. The frontend and API are intended for a single local user; authentication and multi-user authorization are not implemented.
+Local CORS defaults are limited to Vite origins. The Render API requires a strong configured token at startup, restricts CORS and Host headers, and issues a short-lived HttpOnly cookie for the frontend session. This is single-owner access, not multi-user authorization.
 
 ## Backend responsibilities
 
 | Area | Responsibility |
 | --- | --- |
 | `app/api` | Repository import/browse/refresh, search, embeddings, RAG, workflow approvals, health and provider status |
-| `app/core/config.py` | Environment-based provider endpoints, model, context limits, and local CORS |
+| `app/core/config.py` | Environment-based provider endpoints, model, resource limits, storage path, and CORS/host allowlists |
 | `app/core/database.py` | SQLite schema initialization and additive column migrations |
 | `app/models` | Typed request/response data contracts |
 | `app/services/repository_service.py` | Validate public GitHub URLs and import shallow bare snapshots |
@@ -38,7 +37,7 @@ The backend restricts direct CORS access to local Vite origins. The frontend and
 
 ## Data and indexing
 
-SQLite is stored at `workspace/codeforge.db`; public bare clones live at `workspace/repositories/<repository-id>`. Both are ignored by Git. Additive migrations preserve existing data, including repository `head_commit` and workflow draft details.
+By default, SQLite is stored at `workspace/codeforge.db`; public bare clones live at `workspace/repositories/<repository-id>`. `CODEFORGE_DATA_DIR` relocates both paths. Render sets it to `/var/data`, backed by a single-instance persistent disk. Additive migrations preserve existing data, including repository `head_commit` and workflow draft details.
 
 Only regular tracked blobs at a repository's indexed commit are eligible. The indexer excludes unsafe paths, symlinks, submodules, invalid UTF-8 filenames, and files that cannot be safely previewed. Source previews are bounded to 1 MiB. Imported code is never checked out or executed.
 
@@ -63,9 +62,10 @@ The React UI provides import/browse, explicit refresh, keyword/semantic search, 
 - Imported content remains untrusted and is read through Git object IDs.
 - Repository remotes are normalized to public HTTPS GitHub URLs; Git subprocesses do not invoke a shell or prompt for credentials.
 - Provider URLs reject embedded credentials. Plain HTTP is allowed only for loopback; remote endpoints must use HTTPS.
-- Configured remote LLMs receive prompts and retrieved source snippets. Local Ollama is available to keep that data on-device.
-- No command runner, host execution, patch application, deployment, or automatic test execution exists.
-- Docker sandboxing, authentication, and shared storage require separate implementation and security validation.
+- Configured remote LLMs receive prompts and retrieved source snippets. Hosted AI is disabled by default; provider keys belong only in the backend environment.
+- No command runner, host execution, patch application, or automatic test execution exists. Render configuration exists, but no deployment has been run.
+- The Render Blueprint uses native Python and a static frontend; Docker remains optional. Authentication is a shared owner token, and multi-user or per-repository authorization is not implemented.
+- Rate limits are in-memory and per instance; this deployment uses one API instance because its SQLite and clone storage share a disk.
 
 ## Verification state
 

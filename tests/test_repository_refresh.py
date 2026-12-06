@@ -121,7 +121,11 @@ def refresh_fixture(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(
         refresh_service,
         "settings",
-        SimpleNamespace(embedding_provider="none"),
+        SimpleNamespace(
+            embedding_provider="none",
+            max_repository_size_mb=100,
+            import_timeout_seconds=120,
+        ),
     )
     return repository, repository_path, remote
 

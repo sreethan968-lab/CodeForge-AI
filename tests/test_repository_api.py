@@ -185,6 +185,23 @@ def test_missing_repository_url():
     assert response.status_code == 422
 
 
+def test_repository_import_limit_blocks_new_repository() -> None:
+    original = repository_api.settings.max_repositories
+    object.__setattr__(repository_api.settings, "max_repositories", 0)
+    try:
+        response = client.post(
+            "/repositories/import",
+            json={"url": "https://github.com/developer/new-repository"},
+        )
+        assert response.status_code == 429
+        assert "import limit" in response.json()["detail"]
+    finally:
+        object.__setattr__(
+            repository_api.settings,
+            "max_repositories",
+            original,
+        )
+
 
 
 @pytest.mark.parametrize(

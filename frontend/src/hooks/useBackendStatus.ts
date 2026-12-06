@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { apiFetch } from '../services/apiClient.ts'
 
 import type { BackendStatus, ConnectionState } from '../types.ts'
 
@@ -28,7 +29,7 @@ export function useBackendStatus(): BackendStatus {
 
     async function loadStatus() {
       try {
-        const healthResponse = await fetch('/api/health')
+        const healthResponse = await apiFetch('/api/health')
         if (!healthResponse.ok) {
           throw new Error(`Health check failed with ${healthResponse.status}`)
         }
@@ -37,7 +38,7 @@ export function useBackendStatus(): BackendStatus {
           throw new Error('Health payload was not ok')
         }
 
-        const rootResponse = await fetch('/api/')
+        const rootResponse = await apiFetch('/api/')
         if (!rootResponse.ok) {
           throw new Error(`Root check failed with ${rootResponse.status}`)
         }

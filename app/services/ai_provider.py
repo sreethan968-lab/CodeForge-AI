@@ -154,10 +154,14 @@ def qdrant_available() -> bool:
 def generate_embedding(text: str) -> list[float]:
     provider = settings.embedding_provider
     headers = provider_headers(settings.embedding_api_key)
+    timeout_seconds = min(
+        60.0,
+        max(1.0, settings.embedding_request_timeout_seconds),
+    )
 
     if provider == "ollama":
         validate_service_url(settings.embedding_base_url)
-        with httpx.Client(timeout=httpx.Timeout(60.0), headers=headers) as client:
+        with httpx.Client(timeout=httpx.Timeout(timeout_seconds), headers=headers) as client:
             data = _post_provider_json(
                 client,
                 f"{settings.embedding_base_url}/api/embed",
@@ -171,7 +175,7 @@ def generate_embedding(text: str) -> list[float]:
             )
     elif provider in {"openai", "openai_compatible"}:
         validate_service_url(settings.embedding_base_url)
-        with httpx.Client(timeout=httpx.Timeout(60.0), headers=headers) as client:
+        with httpx.Client(timeout=httpx.Timeout(timeout_seconds), headers=headers) as client:
             data = _post_provider_json(
                 client,
                 f"{settings.embedding_base_url}/v1/embeddings",
@@ -205,6 +209,10 @@ def generate_answer(
     if not llm_available():
         raise RuntimeError("The configured LLM provider is unavailable.")
     validate_service_url(settings.llm_base_url)
+    timeout_seconds = min(
+        60.0,
+        max(1.0, settings.provider_request_timeout_seconds),
+    )
 
     bounded_context = limit_context(context)
     context_text = "\n\n".join(
@@ -220,7 +228,7 @@ def generate_answer(
 
     if provider == "ollama":
         with httpx.Client(
-            timeout=httpx.Timeout(120.0),
+            timeout=httpx.Timeout(timeout_seconds),
             headers=provider_headers(settings.llm_api_key),
         ) as client:
             data = _post_provider_json(
@@ -256,7 +264,7 @@ def generate_answer(
             return content.strip()
 
     with httpx.Client(
-        timeout=httpx.Timeout(120.0),
+        timeout=httpx.Timeout(timeout_seconds),
         headers=provider_headers(settings.llm_api_key),
     ) as client:
         data = _post_provider_json(
