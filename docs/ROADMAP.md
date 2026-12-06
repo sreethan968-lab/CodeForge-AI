@@ -1,45 +1,36 @@
-# Roadmap
+# Roadmap and capability status
 
-## Day 1 — foundation
+This roadmap distinguishes working local integrations from future or externally blocked capabilities. Test/build status and measured results are recorded in [PROJECT_PROGRESS.md](./PROJECT_PROGRESS.md).
 
-- FastAPI service, React + TypeScript dashboard, Vite development proxy, and restricted development CORS
-- Health and service identity endpoints
-- Windows local startup guidance and backend tests
+## Implemented and locally verifiable
 
-## Day 2 — repository import
+- **Repository ingestion:** public HTTPS GitHub bare clones, safe tracked-file metadata, persistent SQLite records, read-only source preview.
+- **Refresh:** remote commit check, visible indexed commit, explicit user confirmation, staged snapshot replacement, transactional file/commit deltas, changed-file reindexing, delete/rename invalidation, rollback on metadata failure.
+- **Structure:** Tree-sitter parsing and persistent symbols for Python, JavaScript, and TypeScript.
+- **Search:** SQLite keyword search, real provider-generated embeddings, hybrid semantic/keyword retrieval, and local SQLite vector fallback.
+- **AI:** configurable Ollama/OpenAI-compatible provider clients, LangGraph RAG, verifiable path/line citation filtering, and measured retrieval/generation/context metadata.
+- **Draft workflows:** model-backed debugging, refactoring, and test-generation drafts with persistent review details and approval decisions. Generated content is never automatically applied or executed.
+- **Release hygiene:** additive SQLite migrations, focused regression coverage, local CI workflows, `.env`/database/repository/model exclusions, and setup/architecture/portfolio documentation.
 
-- Public GitHub URL validation and shallow bare Git import
-- Repository metadata and language statistics
-- Read-only import boundary; imported repository code is not executed
+## External validation still required
 
-## Day 3 — persistent indexing and Code Explorer
+### Qdrant
 
-- SQLite persistence for repository and indexed-file metadata
-- Case-insensitive duplicate URL prevention
-- Tracked-file indexing, language detection, and bounded source retrieval
-- Hierarchical explorer with path search, language filtering, and syntax-highlighted previews
-- Binary and oversized source rejection
+Integration code supports local Qdrant collection validation, 768-dimensional cosine vectors for the verified Nomic configuration, point insertion, filtered retrieval, stale path cleanup, and SQLite fallback. The host currently has no installed Docker Desktop and no live Qdrant. Do not describe Qdrant as operational until Docker is authorized/installed and live insertion plus repository-scoped retrieval pass.
 
-## Day 4 — Tree-sitter code structure (implemented)
+Manual Windows steps are in the [README](../README.md#optional-qdrant-on-windows). Docker Desktop installation requires administrator approval; do not bypass elevation or Windows security controls.
 
-- Pinned Tree-sitter core and Python, JavaScript, and TypeScript grammars.
-- Added parser registry and language adapters, including TSX parsing.
-- Extract functions, classes, methods, imports, signatures, and source locations; retain partial symbols and explicit status on parse errors.
-- Persist file analysis and symbols additively in SQLite, keyed by file revision.
-- Added per-file and repository structure indexing APIs plus a Code Explorer symbols panel with source-line navigation.
-- Verified with the backend test suite and production frontend build.
+### Model evaluation and performance
 
-Parsing and indexing do not execute repository code.
+The local retrieval evaluator reports recall@k, reciprocal rank, and latency for expected file paths. It is a small reproducible smoke test, not a representative benchmark. Local Ollama live inference has been verified, but quality, concurrency, throughput across large repositories, and memory under sustained load are not comprehensively benchmarked. See [evaluation results](../evaluation/README.md).
 
-## Later — design review required
+### Sandbox and release deployment
 
-1. Qdrant validation and Docker elevation. Ollama, SQLite embeddings, live hybrid RAG, and LangGraph are implemented.
-2. Model-driven repository workflow orchestration is implemented for review-only retrieve/draft flows; patch application and command execution remain blocked.
-3. Docker sandboxed execution and human-approved code/command modifications.
-4. Authentication, PostgreSQL, deployment, and evaluation against production workloads.
-2. Repository-aware debugging, refactoring, and test-generation workflows using LangGraph and an explicitly configured model provider.
-3. Human approval before applying modifications or executing commands.
-4. Isolated execution, potentially using a Docker sandbox.
-5. Evaluation harness for future agent behavior.
+No imported source, generated code, or tests execute on the host. A Docker execution sandbox is not implemented or verified. Authentication, multi-user isolation, PostgreSQL, production deployment, and remote-provider paid operations are not enabled.
 
-These are plans, not installed technologies or current capabilities. Each requires a separate design and safety review before implementation.
+## Next milestones
+
+1. Install Docker Desktop only with explicit administrator approval; validate persistent Qdrant storage, collection dimensions, real point insertion, filtered search, and refresh cleanup.
+2. Expand retrieval cases and record repeated cold/warm latency and memory measurements on a stated dataset and hardware configuration.
+3. Design an isolated sandbox and a separate authorization model before adding any code/test execution or patch application.
+4. Add authentication and multi-user persistence only if the product moves beyond local single-user operation.

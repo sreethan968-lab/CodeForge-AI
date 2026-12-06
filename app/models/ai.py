@@ -16,6 +16,10 @@ class ProviderStatus(BaseModel):
     embedding_available: bool
     qdrant_url: str
     qdrant_configured: bool
+    llm_num_ctx: int
+    llm_num_predict: int
+    llm_max_context_chars: int
+    llm_temperature: float
 
 
 class EmbeddingSummary(BaseModel):
@@ -25,6 +29,7 @@ class EmbeddingSummary(BaseModel):
     provider: str
     model: str
     dimensions: int | None
+    duration_ms: float = 0
 
 
 class Citation(BaseModel):
@@ -44,3 +49,6 @@ class RAGResponse(BaseModel):
     provider: str
     model: str
     retrieval_mode: Literal["hybrid", "lexical", "none"]
+    retrieval_ms: float = 0
+    generation_ms: float = 0
+    context_chars: int = 0

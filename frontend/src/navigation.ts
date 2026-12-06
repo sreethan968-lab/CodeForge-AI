@@ -24,16 +24,16 @@ export const primaryNav: NavItem[] = [
     id: 'repositories',
     label: 'Repositories',
     icon: FolderGit2,
-    availability: 'Not implemented',
+    availability: 'Available · read-only',
   },
-  { id: 'assistant', label: 'Assistant', icon: Terminal, availability: 'Local evidence only' },
-  { id: 'analysis', label: 'Search', icon: Braces, availability: 'Available' },
-  { id: 'tests', label: 'Workflows', icon: ListChecks, availability: 'Read-only plans' },
+  { id: 'assistant', label: 'Assistant', icon: Terminal, availability: 'Local RAG · provider-dependent' },
+  { id: 'analysis', label: 'Search', icon: Braces, availability: 'Keyword + semantic' },
+  { id: 'tests', label: 'Workflows', icon: ListChecks, availability: 'Review-only drafts' },
 ]
 
 export const secondaryNav: NavItem[] = [
   { id: 'activity', label: 'Activity', icon: History, availability: 'Approval log' },
-  { id: 'settings', label: 'Settings', icon: Settings, availability: 'Connection only' },
+  { id: 'settings', label: 'Settings', icon: Settings, availability: 'Provider status' },
 ]
 
 const navItems = [...primaryNav, ...secondaryNav]

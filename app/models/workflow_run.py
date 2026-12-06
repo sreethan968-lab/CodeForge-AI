@@ -16,6 +16,7 @@ WorkflowStatus = Literal[
 class WorkflowRunRequest(BaseModel):
     kind: Literal["debug", "refactor", "test"]
     summary: str = Field(min_length=2, max_length=1000)
+    details: str | None = Field(default=None, max_length=20000)
 
 
 class WorkflowDecision(BaseModel):
@@ -28,4 +29,5 @@ class WorkflowRun(BaseModel):
     kind: Literal["debug", "refactor", "test"]
     status: WorkflowStatus
     summary: str
+    details: str | None = None
     created_at: str

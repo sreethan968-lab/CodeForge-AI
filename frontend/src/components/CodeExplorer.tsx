@@ -17,6 +17,8 @@ import {
   indexRepositoryFileStructure,
   listRepositoryFiles,
   getRepositoryFileContent,
+  getRepositoryRevisionStatus,
+  refreshRepository,
 } from '../services/repositoryApi.ts'
 
 import type {
@@ -25,15 +27,19 @@ import type {
   RepositoryMetadata,
   RepositoryFile,
   FileContent,
+  RepositoryRevisionStatus,
+  RepositoryRefreshSummary,
 } from '../services/repositoryApi.ts'
 
 interface CodeExplorerProps {
   repository: RepositoryMetadata
+  onRepositoryRefreshed: () => Promise<void>
   onBack: () => void
 }
 
 export function CodeExplorer({
   repository,
+  onRepositoryRefreshed,
   onBack,
 }: CodeExplorerProps) {
   const [files, setFiles] = useState<RepositoryFile[]>([])
@@ -59,6 +65,12 @@ export function CodeExplorer({
   const [loadingContent, setLoadingContent] = useState(false)
   const [loadingStructure, setLoadingStructure] = useState(false)
   const [indexingStructure, setIndexingStructure] = useState(false)
+  const [revisionStatus, setRevisionStatus] =
+    useState<RepositoryRevisionStatus | null>(null)
+  const [checkingRevision, setCheckingRevision] = useState(false)
+  const [refreshing, setRefreshing] = useState(false)
+  const [refreshMessage, setRefreshMessage] = useState('')
+  const [refreshError, setRefreshError] = useState('')
 
   const [filesError, setFilesError] = useState('')
   const [contentError, setContentError] = useState('')
@@ -102,6 +114,28 @@ export function CodeExplorer({
         }
       })
 
+    return () => controller.abort()
+  }, [repository.id])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    setCheckingRevision(true)
+    getRepositoryRevisionStatus(repository.id, controller.signal)
+      .then(status => {
+        if (!controller.signal.aborted) setRevisionStatus(status)
+      })
+      .catch(err => {
+        if (!controller.signal.aborted) {
+          setRefreshError(
+            err instanceof Error
+              ? err.message
+              : 'Unable to check repository revision.'
+          )
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setCheckingRevision(false)
+      })
     return () => controller.abort()
   }, [repository.id])
 
@@ -245,6 +279,7 @@ export function CodeExplorer({
       ) {
         setStructure(result)
       }
+
     } catch (err) {
       if (
         activeSelection.current.repositoryId === indexedRepositoryId &&
@@ -258,6 +293,76 @@ export function CodeExplorer({
       }
     } finally {
       setIndexingStructure(false)
+    }
+  }
+
+  async function checkForUpdates() {
+    setCheckingRevision(true)
+    setRefreshError('')
+    setRefreshMessage('')
+    try {
+      const status = await getRepositoryRevisionStatus(repository.id)
+      setRevisionStatus(status)
+      setRefreshMessage(
+        status.update_available
+          ? `Update available: ${status.latest_commit?.slice(0, 12) ?? 'unknown'} (indexed ${status.indexed_commit?.slice(0, 12) ?? 'unknown'}).`
+          : `Repository is current at ${status.indexed_commit?.slice(0, 12) ?? 'unknown'}.`
+      )
+    } catch (err) {
+      setRefreshError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to check repository revision.'
+      )
+    } finally {
+      setCheckingRevision(false)
+    }
+  }
+
+  async function refreshSnapshot() {
+    if (refreshing) return
+    const confirmed = window.confirm(
+      `Refresh ${repository.owner}/${repository.name} from GitHub? This updates the read-only indexed snapshot.`
+    )
+    if (!confirmed) return
+
+    setRefreshing(true)
+    setRefreshError('')
+    setRefreshMessage('')
+    try {
+      const summary: RepositoryRefreshSummary =
+        await refreshRepository(repository.id)
+      const updatedFiles = await listRepositoryFiles(repository.id)
+      await onRepositoryRefreshed()
+      setFiles(updatedFiles)
+      setSelectedFile(previous =>
+        previous
+          ? updatedFiles.find(file => file.path === previous.path) ?? null
+          : null
+      )
+      setRefreshMessage(
+        summary.changed_files || summary.deleted_files
+          ? `Refreshed ${summary.current_commit.slice(0, 12)}: ${summary.changed_files} changed, ${summary.deleted_files} deleted, ${summary.unchanged_files} unchanged. Embeddings: ${summary.embedding_status}.`
+          : `Already current at ${summary.current_commit.slice(0, 12)}.`
+      )
+      if (summary.warnings.length) {
+        setRefreshError(summary.warnings.join(' '))
+      }
+      setRevisionStatus({
+        repository_id: repository.id,
+        branch: repository.branch,
+        indexed_commit: summary.current_commit,
+        latest_commit: summary.current_commit,
+        update_available: false,
+      })
+    } catch (err) {
+      setRefreshError(
+        err instanceof Error
+          ? err.message
+          : 'Repository refresh failed.'
+      )
+    } finally {
+      setRefreshing(false)
     }
   }
 
@@ -292,9 +397,38 @@ export function CodeExplorer({
         </div>
 
         <span className="explorer-access">
-          Read-only workspace
+          Read-only · {revisionStatus?.indexed_commit
+            ? revisionStatus.indexed_commit.slice(0, 12)
+            : 'commit unknown'}
         </span>
+        <button
+          type="button"
+          className="button refresh-repository-button"
+          onClick={revisionStatus?.update_available
+            ? refreshSnapshot
+            : checkForUpdates}
+          disabled={checkingRevision || refreshing}
+        >
+          {checkingRevision || refreshing
+            ? <LoaderCircle size={14} className="repo-spinner" />
+            : <RefreshCw size={14} />}
+          {refreshing
+            ? 'Refreshing...'
+            : checkingRevision
+              ? 'Checking...'
+              : revisionStatus?.update_available
+                ? 'Refresh repository'
+                : 'Check for updates'}
+        </button>
       </div>
+      {(refreshError || refreshMessage) && (
+        <div
+          className={refreshError ? 'repo-error' : 'repo-success'}
+          role={refreshError ? 'alert' : 'status'}
+        >
+          {refreshError || refreshMessage}
+        </div>
+      )}
 
       <div className="explorer-workspace">
         <aside className="explorer-sidebar">

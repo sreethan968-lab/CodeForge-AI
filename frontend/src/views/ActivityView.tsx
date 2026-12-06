@@ -118,6 +118,12 @@ export function ActivityView() {
                     <td>
                       <strong>{run.kind}</strong>
                       <div>{run.summary}</div>
+                      {run.details && (
+                        <details>
+                          <summary>Review draft</summary>
+                          <pre><code>{run.details}</code></pre>
+                        </details>
+                      )}
                     </td>
                     <td>{run.status}</td>
                     <td>

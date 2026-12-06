@@ -129,3 +129,20 @@
 - Verified 102 backend tests passing and a successful production frontend build.
 - Live Ollama generated a grounded debugging draft from eight imported-repository evidence matches.
 - Generated drafts for newly unimported/current-worktree terms correctly report no evidence instead of inventing matches.
+
+## Current release-readiness update
+
+### Day 18 — incremental refresh, local AI integration, and portfolio readiness
+
+- Added indexed-commit metadata and additive SQLite migrations, explicit remote revision checks, and user-confirmed repository refresh. Refresh stages a new bare clone, updates only changed/deleted file metadata, invalidates derived data by foreign-key cascade, reindexes changed paths, and attempts rollback if the metadata transaction fails. Renames are delete-plus-add.
+- Added frontend refresh status/confirmation/progress, user-visible latest-commit checks, and refreshed file state. Browser verification confirmed the current commit is displayed and the status API responds; no remote snapshot was replaced during UI testing.
+- Integrated a semantic-search UI and endpoint backed by live Nomic embeddings, with repository/revision filtering and SQLite fallback. Added stale Qdrant point cleanup and collection vector-size/distance validation. Added tests for stale Qdrant hits falling back to current SQLite vectors and Qdrant collection compatibility.
+- Hardened citations against missing paths/line anchors. Workflow retrieval now expands the matching source context and deduplicates files before model synthesis. Debug, refactor, and test drafts remain review-only and explicitly warn that model output can be wrong.
+- Added persistent workflow draft details to the approval record and an additive migration. Approval still changes only audit state and never applies patches or executes tests.
+- Added provider request error reporting, live OpenAI-compatible availability probing, safe provider-origin display, and effective context/output settings in Settings. Local defaults are 4,096 context tokens, 256 output tokens, and 12,000 retrieved-context characters for the RTX 3060 6 GB / 16 GB RAM target.
+- Added the small reproducible hybrid retrieval scorer, local CI workflows, current architecture/roadmap/setup documentation, and portfolio demo/resume/interview notes.
+- Full backend suite: **130 passed**. Frontend production build succeeded: main JS **263.65 kB** (79.46 kB gzip), lazy Code Explorer **135.68 kB** (45.36 kB gzip), CSS **20.67 kB** (4.61 kB gzip). `npm run lint` completed with four React `set-state-in-effect` warnings in Code Explorer.
+- Browser smoke tests exercised hybrid semantic search, provider status, a live Ollama RAG answer with source citations and timing/context metrics, and live debug/refactor/test drafts. Generated drafts sometimes make unsupported suggestions; they are not safe to apply without human source review.
+- Live local measurements and their limitations are recorded in [evaluation/README.md](../evaluation/README.md). One synthetic real embedding chunk (768 dimensions) indexed in 3,503.809 ms; one hybrid retrieval smoke case had recall@8 1.0 and reciprocal rank 0.5 in 13,724.175 ms. RAG and workflow latencies vary with model/cache state.
+- Ollama `qwen2.5-coder:7b` and `nomic-embed-text` were reachable. Qdrant remained unavailable. Docker Desktop is not installed; installation requires administrator elevation. No attempt was made to bypass it, and no Qdrant live insertion/retrieval is claimed.
+- Added a GitHub Actions workflow, but it has not run on GitHub because no push was made. No deployment, push, or merge occurred.

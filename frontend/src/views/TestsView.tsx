@@ -6,6 +6,7 @@ import { EmptyState } from '../components/EmptyState.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import {
   createRepositoryAgentDraft,
+  createRepositoryWorkflowRun,
   createRepositoryWorkflowPlan,
   listRepositories,
 } from '../services/repositoryApi.ts'
@@ -23,9 +24,16 @@ export function TestsView() {
   const [query, setQuery] = useState('')
   const [plan, setPlan] = useState<WorkflowPlan | null>(null)
   const [draft, setDraft] = useState<AgentDraft | null>(null)
+  const [submittedRunId, setSubmittedRunId] = useState('')
   const [loading, setLoading] = useState(true)
   const [creating, setCreating] = useState(false)
   const [error, setError] = useState('')
+
+  function clearDraft() {
+    setPlan(null)
+    setDraft(null)
+    setSubmittedRunId('')
+  }
 
   useEffect(() => {
     let active = true
@@ -60,10 +68,26 @@ export function TestsView() {
         kind,
         query.trim(),
       ))
+      setSubmittedRunId('')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to create workflow plan.')
     } finally {
       setCreating(false)
+    }
+  }
+
+  async function submitForApproval() {
+    if (!plan || !draft || !repositoryId) return
+    try {
+      const run = await createRepositoryWorkflowRun(
+        repositoryId,
+        kind,
+        `${plan.summary} Query: ${query.trim()}`,
+        draft.draft,
+      )
+      setSubmittedRunId(run.run_id)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to submit for approval.')
     }
   }
 
@@ -91,7 +115,10 @@ export function TestsView() {
                 id="workflow-repository"
                 className="input"
                 value={repositoryId}
-                onChange={event => setRepositoryId(event.target.value)}
+                onChange={event => {
+                  setRepositoryId(event.target.value)
+                  clearDraft()
+                }}
               >
                 {repositories.map(repository => (
                   <option value={repository.id} key={repository.id}>
@@ -107,7 +134,10 @@ export function TestsView() {
                 id="workflow-kind"
                 className="input"
                 value={kind}
-                onChange={event => setKind(event.target.value as WorkflowKind)}
+                onChange={event => {
+                  setKind(event.target.value as WorkflowKind)
+                  clearDraft()
+                }}
               >
                 <option value="debug">Debug</option>
                 <option value="refactor">Refactor</option>
@@ -121,7 +151,10 @@ export function TestsView() {
                 id="workflow-query"
                 className="input"
                 value={query}
-                onChange={event => setQuery(event.target.value)}
+                onChange={event => {
+                  setQuery(event.target.value)
+                  clearDraft()
+                }}
                 placeholder="SearchEngine.findRelevantDocument"
               />
             </label>
@@ -176,9 +209,43 @@ export function TestsView() {
                   <h2>{draft.summary}</h2>
                   <div className="agent-draft">
                     <span className="mono">
-                      {draft.provider}/{draft.model} · review only
+                      {draft.provider}/{draft.model} · review only · retrieval {draft.retrieval_ms.toFixed(1)} ms · generation {draft.generation_ms.toFixed(1)} ms · context {draft.context_chars} chars
                     </span>
+                    <p className="muted">
+                      Model output may be incorrect. Verify each claim and source before using it.
+                    </p>
                     <pre><code>{draft.draft}</code></pre>
+                    {draft.evidence.length > 0 && (
+                      <div className="search-results">
+                        {draft.evidence.map(item => (
+                          <article
+                            className="surface search-result"
+                            key={`${item.path}:${item.object_id}:${item.start_line}`}
+                          >
+                            <div className="search-result-heading">
+                              <strong className="mono">{item.path}</strong>
+                              <span>{item.language} · lines {item.start_line}-{item.end_line}</span>
+                            </div>
+                            <pre><code>{item.snippet}</code></pre>
+                          </article>
+                        ))}
+                      </div>
+                    )}
+                    <div className="toolbar">
+                      <button
+                        className="button"
+                        type="button"
+                        onClick={submitForApproval}
+                        disabled={!!submittedRunId}
+                      >
+                        {submittedRunId ? 'Pending approval' : 'Submit for approval'}
+                      </button>
+                      {submittedRunId && (
+                        <span className="mono">
+                          Run {submittedRunId.slice(0, 12)} · review in Activity
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </section>
               )}

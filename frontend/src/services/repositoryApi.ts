@@ -7,6 +7,7 @@
   total_files: number
   languages: Record<string, number>
   status: string
+  head_commit: string | null
 }
 
 export async function listRepositories(): Promise<RepositoryMetadata[]> {
@@ -40,6 +41,65 @@ export async function importRepository(
     )
   }
 
+  return response.json()
+}
+
+export interface RepositoryRevisionStatus {
+  repository_id: string
+  branch: string
+  indexed_commit: string | null
+  latest_commit: string | null
+  update_available: boolean
+}
+
+export interface RepositoryRefreshSummary {
+  repository_id: string
+  previous_commit: string | null
+  current_commit: string
+  changed_files: number
+  deleted_files: number
+  unchanged_files: number
+  symbols_reindexed: number
+  search_documents_updated: number
+  embeddings_indexed: number
+  embedding_status: string
+  warnings: string[]
+}
+
+export async function getRepositoryRevisionStatus(
+  repositoryId: string,
+  signal?: AbortSignal
+): Promise<RepositoryRevisionStatus> {
+  const response = await fetch(
+    `/api/repositories/${encodeURIComponent(repositoryId)}/refresh-status`,
+    { signal }
+  )
+  if (!response.ok) {
+    const error = await response.json().catch(() => null)
+    throw new Error(
+      typeof error?.detail === 'string'
+        ? error.detail
+        : 'Unable to check repository revision.'
+    )
+  }
+  return response.json()
+}
+
+export async function refreshRepository(
+  repositoryId: string
+): Promise<RepositoryRefreshSummary> {
+  const response = await fetch(
+    `/api/repositories/${encodeURIComponent(repositoryId)}/refresh`,
+    { method: 'POST' }
+  )
+  if (!response.ok) {
+    const error = await response.json().catch(() => null)
+    throw new Error(
+      typeof error?.detail === 'string'
+        ? error.detail
+        : 'Unable to refresh repository.'
+    )
+  }
   return response.json()
 }
 
@@ -251,6 +311,29 @@ export async function searchRepositoryCode(
   return response.json()
 }
 
+export async function semanticSearchRepository(
+  repositoryId: string,
+  message: string
+): Promise<RAGResponse> {
+  const response = await fetch(
+    `/api/repositories/${encodeURIComponent(repositoryId)}/semantic-search`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message }),
+    }
+  )
+  if (!response.ok) {
+    const error = await response.json().catch(() => null)
+    throw new Error(
+      typeof error?.detail === 'string'
+        ? error.detail
+        : 'Unable to run semantic search.'
+    )
+  }
+  return response.json()
+}
+
 export interface AssistantResponse {
   repository_id: string
   answer: string
@@ -334,20 +417,22 @@ export interface WorkflowRun {
   kind: WorkflowKind
   status: WorkflowRunStatus
   summary: string
+  details: string | null
   created_at: string
 }
 
 export async function createRepositoryWorkflowRun(
   repositoryId: string,
   kind: WorkflowKind,
-  summary: string
+  summary: string,
+  details: string
 ): Promise<WorkflowRun> {
   const response = await fetch(
     `/api/repositories/${encodeURIComponent(repositoryId)}/workflow/runs`,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ kind, summary }),
+      body: JSON.stringify({ kind, summary, details }),
     }
   )
   if (!response.ok) throw new Error('Unable to create workflow run.')
@@ -406,6 +491,10 @@ export interface ProviderStatus {
   embedding_available: boolean
   qdrant_url: string
   qdrant_configured: boolean
+  llm_num_ctx: number
+  llm_num_predict: number
+  llm_max_context_chars: number
+  llm_temperature: number
 }
 
 export async function getProviderStatus(): Promise<ProviderStatus> {
@@ -421,6 +510,7 @@ export interface EmbeddingSummary {
   provider: string
   model: string
   dimensions: number | null
+  duration_ms: number
 }
 
 export async function indexRepositoryEmbeddings(
@@ -458,6 +548,9 @@ export interface RAGResponse {
   provider: string
   model: string
   retrieval_mode: 'hybrid' | 'lexical' | 'none'
+  retrieval_ms: number
+  generation_ms: number
+  context_chars: number
 }
 
 export async function queryRepositoryRAG(
@@ -490,7 +583,10 @@ export interface AgentDraft {
   draft: string
   provider: string
   model: string
-  evidence: SearchResult[]
+  evidence: RAGCitation[]
+  retrieval_ms: number
+  generation_ms: number
+  context_chars: number
 }
 
 export async function createRepositoryAgentDraft(

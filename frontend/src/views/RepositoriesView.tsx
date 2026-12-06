@@ -85,6 +85,19 @@ export function RepositoriesView() {
     }
   }
 
+  async function reloadRepositories() {
+    try {
+      setRepositories(await listRepositories())
+      setError('')
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? `Repository refreshed, but the repository list could not be updated: ${err.message}`
+          : 'Repository refreshed, but the repository list could not be updated.'
+      )
+    }
+  }
+
   if (activeRepository) {
     return (
       <Suspense
@@ -98,6 +111,7 @@ export function RepositoriesView() {
         <CodeExplorer
           key={activeRepository.id}
           repository={activeRepository}
+          onRepositoryRefreshed={reloadRepositories}
           onBack={() => setActiveRepository(null)}
         />
       </Suspense>

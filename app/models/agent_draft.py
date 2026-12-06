@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from app.models.search import SearchResult
+from app.models.ai import Citation
 
 
 class AgentDraftRequest(BaseModel):
@@ -19,4 +19,7 @@ class AgentDraft(BaseModel):
     draft: str
     provider: str
     model: str
-    evidence: list[SearchResult]
+    evidence: list[Citation]
+    retrieval_ms: float = 0
+    generation_ms: float = 0
+    context_chars: int = 0

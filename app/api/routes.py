@@ -10,6 +10,7 @@ from app.services.ai_provider import (
     embedding_available,
     llm_available,
     qdrant_available,
+    safe_service_origin,
 )
 
 router = APIRouter()
@@ -43,6 +44,10 @@ def providers_status() -> ProviderStatus:
         embedding_provider=settings.embedding_provider,
         embedding_model=settings.embedding_model,
         embedding_available=embedding_available(),
-        qdrant_url=settings.qdrant_url,
+        qdrant_url=safe_service_origin(settings.qdrant_url),
         qdrant_configured=qdrant_available(),
+        llm_num_ctx=settings.llm_num_ctx,
+        llm_num_predict=settings.llm_num_predict,
+        llm_max_context_chars=settings.llm_max_context_chars,
+        llm_temperature=settings.llm_temperature,
     )

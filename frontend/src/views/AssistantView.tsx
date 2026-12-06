@@ -25,6 +25,7 @@ export function AssistantView() {
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
+  const [providerError, setProviderError] = useState('')
   const [indexing, setIndexing] = useState(false)
 
   useEffect(() => {
@@ -48,10 +49,19 @@ export function AssistantView() {
     let active = true
     getProviderStatus()
       .then(value => {
-        if (active) setProviderStatus(value)
+        if (active) {
+          setProviderStatus(value)
+          setProviderError('')
+        }
       })
-      .catch(() => {
-        if (active) setProviderStatus(null)
+      .catch(err => {
+        if (active) {
+          setProviderError(
+            err instanceof Error
+              ? err.message
+              : 'Unable to load provider availability.'
+          )
+        }
       })
     return () => { active = false }
   }, [])
@@ -78,11 +88,14 @@ export function AssistantView() {
       const summary = await indexRepositoryEmbeddings(repositoryId)
       setResponse({
         repository_id: repositoryId,
-        answer: `Indexed ${summary.indexed_chunks} real embedding chunks; ${summary.skipped_chunks} skipped.`,
+        answer: `Indexed ${summary.indexed_chunks} real embedding chunks in ${summary.duration_ms.toFixed(1)} ms; ${summary.skipped_chunks} skipped.`,
         citations: [],
         provider: summary.provider,
         model: summary.model,
         retrieval_mode: 'none',
+        retrieval_ms: 0,
+        generation_ms: 0,
+        context_chars: 0,
       })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to index embeddings.')
@@ -95,7 +108,7 @@ export function AssistantView() {
     <div className="stack stack-fill">
       <PageHeader
         title="Assistant"
-        description="A local evidence-grounded assistant that only cites indexed repository matches. No model provider or code changes."
+        description="A repository-grounded assistant with verified source locations. Generated advice and patches remain review-only."
       />
 
       {loading ? (
@@ -132,10 +145,10 @@ export function AssistantView() {
               <div className="provider-status mono">
                 LLM: {providerStatus.llm_available
                   ? `${providerStatus.llm_provider}/${providerStatus.llm_model}`
-                  : 'unavailable'}
+                  : `${providerStatus.llm_provider} unavailable`}
                 {' · '}Embeddings: {providerStatus.embedding_available
                   ? `${providerStatus.embedding_provider}/${providerStatus.embedding_model}`
-                  : 'unavailable'}
+                  : `${providerStatus.embedding_provider} unavailable`}
                 {' · '}Qdrant: {providerStatus.qdrant_configured ? 'available' : 'unavailable'}
               </div>
             )}
@@ -151,6 +164,9 @@ export function AssistantView() {
           </div>
 
           <div className="assistant-thread">
+            {providerError && (
+              <div className="repo-error" role="alert">{providerError}</div>
+            )}
             {error && <div className="repo-error" role="alert">{error}</div>}
             {!response ? (
               <EmptyState
@@ -160,8 +176,18 @@ export function AssistantView() {
             ) : (
               <div className="assistant-answer">
                 <p>{response.answer}</p>
+                {(response.retrieval_ms > 0 || response.generation_ms > 0) && (
+                  <p className="mono">
+                    Retrieval {response.retrieval_ms.toFixed(1)} ms ·
+                    LLM {response.generation_ms.toFixed(1)} ms ·
+                    Context {response.context_chars} chars
+                  </p>
+                )}
                 {response.citations.map(item => (
-                  <article className="surface search-result" key={`${item.path}:${item.object_id}`}>
+                  <article
+                    className="surface search-result"
+                    key={`${item.path}:${item.object_id}:${item.start_line}`}
+                  >
                     <div className="search-result-heading">
                       <strong className="mono">{item.path}</strong>
                       <span>{item.language} · line {item.start_line}</span>

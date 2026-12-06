@@ -58,21 +58,27 @@ def build_search_text(
 def save_search_documents(
     repository_id: str,
     documents: list[tuple[str, str, str, str]],
+    replace: bool = True,
 ) -> None:
     with get_connection() as connection:
-        connection.execute(
-            """
-            DELETE FROM repository_search_documents
-            WHERE repository_id = ?
-            """,
-            (repository_id,),
-        )
+        if replace:
+            connection.execute(
+                """
+                DELETE FROM repository_search_documents
+                WHERE repository_id = ?
+                """,
+                (repository_id,),
+            )
         connection.executemany(
             """
             INSERT INTO repository_search_documents (
                 repository_id, path, object_id, language, search_text
             )
             VALUES (?, ?, ?, ?, ?)
+            ON CONFLICT(repository_id, path) DO UPDATE SET
+                object_id = excluded.object_id,
+                language = excluded.language,
+                search_text = excluded.search_text
             """,
             [
                 (repository_id, path, object_id, language, text)
@@ -108,6 +114,41 @@ def index_repository_search(
         ))
 
     save_search_documents(repository_id, documents)
+    return SearchSummary(
+        repository_id=repository_id,
+        indexed_files=len(documents),
+        skipped_files=skipped,
+    )
+
+
+def index_search_files(
+    repository_id: str,
+    repository_path: Path,
+    files: list[RepositoryFile],
+) -> SearchSummary:
+    documents: list[tuple[str, str, str, str]] = []
+    skipped = 0
+    for file in files:
+        if not file.is_readable:
+            skipped += 1
+            continue
+        try:
+            content = read_file_content(repository_path, file)
+        except (
+            ValueError,
+            subprocess.TimeoutExpired,
+            subprocess.CalledProcessError,
+        ):
+            skipped += 1
+            continue
+        documents.append((
+            file.path,
+            file.object_id,
+            file.language,
+            build_search_text(repository_id, file, content.content),
+        ))
+
+    save_search_documents(repository_id, documents, replace=False)
     return SearchSummary(
         repository_id=repository_id,
         indexed_files=len(documents),

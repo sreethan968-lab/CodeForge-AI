@@ -2,9 +2,11 @@
 
 import re
 import subprocess
+from time import perf_counter
 
 from fastapi import APIRouter, HTTPException, Query
 
+from app.core.config import settings
 from app.models.code_structure import (
     FileStructure,
     StructureIndexSummary,
@@ -40,9 +42,10 @@ from app.services.workflow_storage import (
     list_workflow_runs,
 )
 from app.services.embedding_indexer import (
-    answer_with_rag,
     index_embeddings,
+    retrieve_hybrid,
 )
+from app.services.ai_provider import AIProviderError
 from app.agents.rag_graph import run_rag_graph
 from app.agents.workflow_graph import run_workflow_draft_graph
 from app.services.code_parsing.registry import parser_registry
@@ -392,13 +395,16 @@ def create_repository_agent_draft(
     if not repository_path.is_dir():
         raise HTTPException(404, "Local repository is unavailable.")
 
-    return run_workflow_draft_graph(
-        repository_id,
-        repository_path,
-        list_files(repository_id),
-        request.kind,
-        request.query,
-    )
+    try:
+        return run_workflow_draft_graph(
+            repository_id,
+            repository_path,
+            list_files(repository_id),
+            request.kind,
+            request.query,
+        )
+    except AIProviderError as exc:
+        raise HTTPException(502, str(exc)) from exc
 
 
 @router.post(
@@ -456,6 +462,8 @@ def index_repository_embeddings(repository_id: str):
             repository_path,
             list_files(repository_id),
         )
+    except AIProviderError as exc:
+        raise HTTPException(502, str(exc)) from exc
     except RuntimeError as exc:
         raise HTTPException(409, str(exc)) from exc
     except subprocess.TimeoutExpired as exc:
@@ -483,5 +491,51 @@ def query_repository_rag(
             list_files(repository_id),
             request.message,
         )
+    except AIProviderError as exc:
+        raise HTTPException(502, str(exc)) from exc
     except RuntimeError as exc:
         raise HTTPException(409, str(exc)) from exc
+
+
+@router.post(
+    "/{repository_id}/semantic-search",
+    response_model=RAGResponse,
+)
+def semantic_search_repository(
+    repository_id: str,
+    request: AssistantRequest,
+):
+    require_repository(repository_id)
+
+    repository_path = WORKSPACE / repository_id
+    if not repository_path.is_dir():
+        raise HTTPException(404, "Local repository is unavailable.")
+
+    started_at = perf_counter()
+    try:
+        mode, citations = retrieve_hybrid(
+            repository_id,
+            repository_path,
+            list_files(repository_id),
+            request.message,
+        )
+    except AIProviderError as exc:
+        raise HTTPException(502, str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(409, str(exc)) from exc
+
+    return RAGResponse(
+        repository_id=repository_id,
+        answer=(
+            "Retrieved semantic and keyword matches."
+            if mode == "hybrid"
+            else "Embedding retrieval is unavailable; showing lexical matches."
+            if mode == "lexical"
+            else "No repository evidence was retrieved."
+        ),
+        citations=citations,
+        provider=settings.llm_provider,
+        model=settings.llm_model,
+        retrieval_mode=mode,
+        retrieval_ms=round((perf_counter() - started_at) * 1000, 3),
+    )

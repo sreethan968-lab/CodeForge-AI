@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from app.api import repository_files
 from app.core import database
 from app.main import app
+from app.models.ai import Citation
 from app.models.repository import RepositoryMetadata
 from app.services.file_indexer import MAX_FILE_SIZE, index_repository
 from app.services.file_storage import save_files
@@ -124,3 +125,38 @@ def test_content_endpoint_only_returns_indexed_paths(indexed_repository):
     )
 
     assert response.status_code == 404
+
+
+def test_semantic_search_endpoint_returns_grounded_citations(
+    indexed_repository,
+    monkeypatch,
+):
+    monkeypatch.setattr(
+        repository_files,
+        "retrieve_hybrid",
+        lambda *_: (
+            "hybrid",
+            [
+                Citation(
+                    repository_id=indexed_repository,
+                    path="src/main.py",
+                    object_id="c" * 40,
+                    language="Python",
+                    start_line=1,
+                    end_line=1,
+                    snippet="print('safe preview')",
+                )
+            ],
+        ),
+    )
+
+    response = client.post(
+        f"/repositories/{indexed_repository}/semantic-search",
+        json={"message": "safe preview"},
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["retrieval_mode"] == "hybrid"
+    assert body["citations"][0]["path"] == "src/main.py"
+    assert body["citations"][0]["start_line"] == 1

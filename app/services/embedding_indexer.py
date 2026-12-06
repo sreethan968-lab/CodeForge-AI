@@ -1,8 +1,8 @@
 """Real embedding generation and hybrid repository retrieval."""
 
-import hashlib
 import json
 import subprocess
+from time import perf_counter
 from pathlib import Path
 from uuid import NAMESPACE_URL, uuid5
 
@@ -49,30 +49,60 @@ def chunk_content(content: str) -> list[tuple[int, int, str]]:
     return chunks
 
 
-def delete_stale_embeddings(repository_id: str) -> None:
-    with get_connection() as connection:
-        connection.execute(
-            "DELETE FROM repository_embeddings WHERE repository_id = ?",
-            (repository_id,),
-        )
-
-
 def index_embeddings(
     repository_id: str,
     repository_path: Path,
     files: list[RepositoryFile],
 ) -> EmbeddingSummary:
+    started_at = perf_counter()
     if not embedding_available():
         raise RuntimeError(
             "The configured embedding provider is unavailable. "
             "Configure Ollama or an OpenAI-compatible embedding endpoint."
         )
 
-    delete_stale_embeddings(repository_id)
     indexed = 0
     skipped = 0
     dimensions: int | None = None
+    collection_ready = False
+    qdrant_enabled = qdrant_available()
+    with get_connection() as connection:
+        existing_rows = connection.execute(
+            """
+            SELECT path, object_id, start_line, end_line
+            FROM repository_embeddings
+            WHERE repository_id = ? AND provider = ? AND model = ?
+            """,
+            (
+                repository_id,
+                settings.embedding_provider,
+                settings.embedding_model,
+            ),
+        ).fetchall()
+        existing_keys = {
+            (
+                row["path"],
+                row["object_id"],
+                row["start_line"],
+                row["end_line"],
+            )
+            for row in existing_rows
+        }
+        stored_dimensions = connection.execute(
+            """
+            SELECT dimensions
+            FROM repository_embeddings
+            WHERE repository_id = ? AND provider = ? AND model = ?
+            LIMIT 1
+            """,
+            (
+                repository_id,
+                settings.embedding_provider,
+                settings.embedding_model,
+            ),
+        ).fetchone()
 
+    pending: list[tuple[str, str, int, int, list[float]]] = []
     with get_connection() as connection:
         for file in files:
             if not file.is_readable:
@@ -90,32 +120,29 @@ def index_embeddings(
                 continue
 
             for start_line, end_line, snippet in chunks:
+                key = (
+                    file.path,
+                    file.object_id,
+                    start_line,
+                    end_line,
+                )
+                if key in existing_keys:
+                    continue
+
                 vector = generate_embedding(snippet)
                 dimensions = len(vector)
-
-                connection.execute(
-                    """
-                    INSERT INTO repository_embeddings (
-                        repository_id, path, object_id, start_line, end_line,
-                        provider, model, dimensions, embedding
+                if (
+                    stored_dimensions is not None
+                    and int(stored_dimensions["dimensions"]) != dimensions
+                ):
+                    raise RuntimeError(
+                        "Embedding dimensions changed for the configured model."
                     )
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    (
-                        repository_id,
-                        file.path,
-                        file.object_id,
-                        start_line,
-                        end_line,
-                        settings.embedding_provider,
-                        settings.embedding_model,
-                        dimensions,
-                        json.dumps(vector),
-                    ),
-                )
-
-                if qdrant_available():
-                    ensure_qdrant_collection(dimensions)
+                stored_dimensions = {"dimensions": dimensions}
+                if qdrant_enabled:
+                    if not collection_ready:
+                        ensure_qdrant_collection(dimensions)
+                        collection_ready = True
                     point_key = (
                         f"{repository_id}:{file.path}:{file.object_id}:"
                         f"{start_line}:{end_line}"
@@ -128,13 +155,47 @@ def index_embeddings(
                             "path": file.path,
                             "object_id": file.object_id,
                             "language": file.language,
+                            "provider": settings.embedding_provider,
+                            "model": settings.embedding_model,
                             "start_line": start_line,
                             "end_line": end_line,
                             "snippet": snippet,
                         },
                     )
-
+                pending.append((
+                    file.path,
+                    file.object_id,
+                    start_line,
+                    end_line,
+                    vector,
+                ))
                 indexed += 1
+
+    if pending:
+        with get_connection() as connection:
+            connection.executemany(
+                """
+                INSERT OR IGNORE INTO repository_embeddings (
+                    repository_id, path, object_id, start_line, end_line,
+                    provider, model, dimensions, embedding
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                [
+                    (
+                        repository_id,
+                        path,
+                        object_id,
+                        start_line,
+                        end_line,
+                        settings.embedding_provider,
+                        settings.embedding_model,
+                        len(vector),
+                        json.dumps(vector),
+                    )
+                    for path, object_id, start_line, end_line, vector in pending
+                ],
+            )
 
     return EmbeddingSummary(
         repository_id=repository_id,
@@ -143,11 +204,14 @@ def index_embeddings(
         provider=settings.embedding_provider,
         model=settings.embedding_model,
         dimensions=dimensions,
+        duration_ms=round((perf_counter() - started_at) * 1000, 3),
     )
 
 
 def list_embeddings(
     repository_id: str,
+    provider: str | None = None,
+    model: str | None = None,
 ) -> list[dict[str, object]]:
     with get_connection() as connection:
         rows = connection.execute(
@@ -156,8 +220,10 @@ def list_embeddings(
                    provider, model, dimensions, embedding
             FROM repository_embeddings
             WHERE repository_id = ?
+              AND (? IS NULL OR provider = ?)
+              AND (? IS NULL OR model = ?)
             """,
-            (repository_id,),
+            (repository_id, provider, provider, model, model),
         ).fetchall()
     return [dict(row) for row in rows]
 
@@ -177,7 +243,11 @@ def retrieve_hybrid(
         limit,
     )
 
-    embeddings = list_embeddings(repository_id)
+    embeddings = list_embeddings(
+        repository_id,
+        settings.embedding_provider,
+        settings.embedding_model,
+    )
     if not embedding_available() or not embeddings:
         return "lexical", [
             Citation(
@@ -193,11 +263,30 @@ def retrieve_hybrid(
         ]
 
     query_vector = generate_embedding(query)
+    current_revisions = {file.path: file.object_id for file in files}
+    qdrant_results = search_qdrant(
+        query_vector,
+        limit * 2,
+        repository_id,
+        settings.embedding_provider,
+        settings.embedding_model,
+    ) if qdrant_available() else []
     ranked: list[tuple[float, dict[str, object]]] = []
-    for row in embeddings:
-        vector = json.loads(str(row["embedding"]))
-        score = cosine_similarity(query_vector, vector)
-        ranked.append((score, row))
+    if qdrant_results:
+        for result in qdrant_results:
+            payload = result.get("payload")
+            if not isinstance(payload, dict):
+                continue
+            if current_revisions.get(str(payload.get("path"))) != payload.get("object_id"):
+                continue
+            ranked.append((float(result.get("score", 0.0)), payload))
+    if not any(score > 0 for score, _ in ranked):
+        for row in embeddings:
+            if current_revisions.get(str(row["path"])) != row["object_id"]:
+                continue
+            vector = json.loads(str(row["embedding"]))
+            score = cosine_similarity(query_vector, vector)
+            ranked.append((score, row))
     ranked.sort(key=lambda item: (-item[0], str(item[1]["path"])))
 
     citations: list[Citation] = []
@@ -234,7 +323,7 @@ def retrieve_hybrid(
             ),
             start_line=int(row["start_line"]),
             end_line=int(row["end_line"]),
-            snippet=str(row["embedding"])[:0] + "",
+            snippet=str(row.get("snippet", "")),
         ))
 
     if citations:

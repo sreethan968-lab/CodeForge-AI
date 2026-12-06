@@ -18,20 +18,21 @@ def create_workflow_run(
         connection.execute(
             """
             INSERT INTO repository_workflow_runs (
-                run_id, repository_id, kind, status, summary
+                run_id, repository_id, kind, status, summary, details
             )
-            VALUES (?, ?, ?, 'pending_approval', ?)
+            VALUES (?, ?, ?, 'pending_approval', ?, ?)
             """,
             (
                 run_id,
                 repository_id,
                 request.kind,
                 request.summary,
+                request.details,
             ),
         )
         row = connection.execute(
             """
-            SELECT run_id, repository_id, kind, status, summary, created_at
+            SELECT run_id, repository_id, kind, status, summary, details, created_at
             FROM repository_workflow_runs
             WHERE run_id = ?
             """,
@@ -56,7 +57,7 @@ def decide_workflow_run(
         )
         row = connection.execute(
             """
-            SELECT run_id, repository_id, kind, status, summary, created_at
+            SELECT run_id, repository_id, kind, status, summary, details, created_at
             FROM repository_workflow_runs
             WHERE run_id = ?
             """,
@@ -69,7 +70,7 @@ def list_workflow_runs(repository_id: str) -> list[WorkflowRun]:
     with get_connection() as connection:
         rows = connection.execute(
             """
-            SELECT run_id, repository_id, kind, status, summary, created_at
+            SELECT run_id, repository_id, kind, status, summary, details, created_at
             FROM repository_workflow_runs
             WHERE repository_id = ?
             ORDER BY created_at DESC, run_id DESC

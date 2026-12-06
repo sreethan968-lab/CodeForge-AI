@@ -1,54 +1,30 @@
 # CODEFORGE AI
 
-CODEFORGE AI is a local, repository-aware software engineering platform. It imports public GitHub repositories, persists repository and file metadata in SQLite, provides a read-only source browser, and can extract basic code structure from Python, JavaScript, and TypeScript files. AI assistance and semantic code intelligence remain future work.
+CODEFORGE AI is a local, repository-aware developer workspace. It imports public GitHub repositories as read-only bare snapshots, indexes source and symbols, and provides keyword/embedding retrieval, local-model RAG, and review-only debugging, refactoring, and test drafts.
 
-## Current capabilities
+## What works
 
-- Validate public HTTPS GitHub repository URLs and import repositories as shallow, bare Git clones. Imported code is never checked out or executed.
-- Persist repository metadata and tracked-file metadata in a local SQLite database. Repeated imports of the same repository URL reuse the existing record.
-- Detect common programming languages and file formats from their extensions.
-- Browse and filter indexed files by path and detected language.
-- Retrieve tracked source from Git objects for read-only preview. Known binary files, binary content, invalid UTF-8, and files over 1 MiB are not previewed.
-- Count only eligible indexed files in repository metadata. Valid Unicode paths are supported; Git paths that are not valid UTF-8 or that fail the safe relative-path checks are excluded from both the index and metadata.
-- Display source with syntax highlighting, line numbers, and a copy action. The Code Explorer is lazy-loaded.
-- On request, parse supported files with Tree-sitter and persist functions, classes, methods, imports, signatures, source lines, and parse status. Select a symbol to navigate to its source line.
-- Index one selected file or request structure indexing for all eligible indexed repository files.
-- Build a persistent local code-search index and rank repository files by source, path, language, and symbol text using BM25-style lexical matching.
-- Search from the dashboard and inspect ranked snippets with source-line locations and indexed Git object revisions.
-- Ask the evidence-grounded Assistant for repository matches without sending prompts to an external model or modifying code.
-- Keep test-running and activity workflows as clearly labeled future capabilities.
+- **Repository snapshots:** HTTPS public GitHub import, persistent SQLite metadata, indexed commit display, remote revision checks, and explicit staged refreshes. Refresh updates changed files and derived indexes, removes deleted-file metadata, and retains rollback of the Git snapshot if the database update fails.
+- **Read-only source understanding:** safe tracked-file indexing, bounded UTF-8 previews, and opt-in Tree-sitter parsing for Python, JavaScript, and TypeScript.
+- **Search:** SQLite BM25-style keyword search and real Ollama embeddings (`nomic-embed-text`, 768 dimensions in the verified local setup). Hybrid search combines these sources and falls back to local SQLite embeddings when Qdrant is unavailable.
+- **Repository assistant:** LangGraph retrieval and synthesis through the configured LLM, source citations checked against retrieved paths and line ranges, and retrieval/generation/context measurements.
+- **Review-only workflows:** LangGraph debug, refactor, and test drafts; drafts and decisions can be retained in the approval log. Approval does not execute commands, apply patches, or run generated tests.
+- **Provider and resource status:** live Ollama/OpenAI-compatible and Qdrant probes, with effective local context and generation limits visible in Settings.
 
-Only files tracked at the imported repository's `HEAD` are indexed. The import operation requires Git and network access to public GitHub repositories.
+## Not verified or not enabled
 
-## Architecture
-
-```text
-React + TypeScript dashboard
-  -> Vite /api proxy
-       -> FastAPI
-            -> repository import and read-only Git services
-            -> SQLite: workspace/codeforge.db
-            -> bare clones: workspace/repositories/<repository-id>
-```
-
-The backend is organized under `app/api`, `app/core`, `app/models`, and `app/services`; `app/agents` and `app/rag` are reserved. Tree-sitter adapters live under `app/services/code_parsing`, with analysis status and symbols stored in additive SQLite tables. The frontend is a Vite application under `frontend/`. More detail is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and planned work is in [docs/ROADMAP.md](docs/ROADMAP.md).
-
-## Technology stack
-
-- **Backend:** Python 3.13, FastAPI, Pydantic, SQLite, Git subprocesses, Tree-sitter (Python, JavaScript, TypeScript grammars)
-- **Frontend:** React, TypeScript, Vite, Lucide React, Geist fonts, PrismLight syntax highlighting
-- **Tests:** Pytest and FastAPI's test client
-
-Qdrant, embeddings, LangGraph, LLM APIs, PostgreSQL, and isolated execution are not installed or implemented.
+- **Qdrant:** integration code supports collection setup, dimension checks, point insertion, filtered search, and refresh cleanup, but a live Qdrant instance has not been verified. See [manual Windows setup](#optional-qdrant-on-windows).
+- **Execution and patch application:** intentionally disabled. Imported repository code is never executed on the host. A secured sandbox has not been installed or validated.
+- **Evaluation:** a small local retrieval scorer is available; there is no broad independently curated benchmark or claim of production-level accuracy.
+- Authentication, multi-user access, shared PostgreSQL, deployment, and paid model-provider validation are out of scope.
 
 ## Requirements
 
-- Windows PowerShell
-- Python 3.13
-- Node.js and npm compatible with the versions in `frontend/package-lock.json`
-- Git on `PATH`
+- Windows PowerShell, Git, Python 3.13, and Node.js 22.
+- Ollama is optional for the application, but required for the locally verified chat and embedding features. A 6 GB RTX 3060 / 16 GB RAM setup should start with the checked-in 4,096-token context and 256-token output defaults. Larger contexts consume additional memory and may cause inference failures.
+- Remote OpenAI-compatible endpoints require explicit configuration and credentials; remote provider URLs must use HTTPS. Prompts and retrieved source snippets are sent to whichever LLM endpoint is configured.
 
-## Installation
+## Setup
 
 From the repository root:
 
@@ -56,16 +32,15 @@ From the repository root:
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
+Copy-Item .env.example .env
 ```
 
-Install frontend dependencies in a second PowerShell window:
+For local Ollama, set `LLM_PROVIDER=ollama` and `EMBEDDING_PROVIDER=ollama` in `.env`, then install/start Ollama and fetch the models:
 
 ```powershell
-cd frontend
-npm ci
+ollama pull qwen2.5-coder:7b
+ollama pull nomic-embed-text
 ```
-
-## Run the application
 
 Start the backend from the repository root:
 
@@ -73,71 +48,96 @@ Start the backend from the repository root:
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Start the frontend in a second window:
+In another PowerShell window:
 
 ```powershell
-cd frontend
+Set-Location frontend
+npm ci
 npm run dev
 ```
 
-Open `http://127.0.0.1:5173`. Vite proxies `/api` requests to `http://127.0.0.1:8000`. The development API's CORS allowlist is restricted to the two local Vite origins. SQLite data and cloned repositories are stored under the ignored `workspace/` directory.
+Open `http://127.0.0.1:5173`. The Vite `/api` proxy forwards to FastAPI on `127.0.0.1:8000`. Local database and bare repositories are under the ignored `workspace\` directory. Do not commit `.env`, databases, model files, or cloned repositories.
 
-## API
+## Optional Qdrant on Windows
 
-| Method | Path | Purpose |
+Docker Desktop is not installed in the verified environment; its installer required administrator elevation. Do not bypass Windows security or attempt an elevated install without authorization.
+
+1. Ask an administrator to install Docker Desktop from [docker.com/products/docker-desktop](https://www.docker.com/products/docker-desktop/), select the WSL 2 backend, and complete any required restart.
+2. Start Docker Desktop and verify it is ready with `docker version`.
+3. Create persistent storage and bind Qdrant to loopback only:
+
+   ```powershell
+   docker volume create codeforge-qdrant
+   docker run --name codeforge-qdrant --restart unless-stopped `
+     -p 127.0.0.1:6333:6333 `
+     -v codeforge-qdrant:/qdrant/storage `
+     qdrant/qdrant
+   ```
+
+4. Verify the service and collection configuration:
+
+   ```powershell
+   Invoke-RestMethod http://127.0.0.1:6333/collections
+   ```
+
+5. Keep `QDRANT_URL=http://127.0.0.1:6333`; then index embeddings in the UI and inspect `http://127.0.0.1:6333/collections/codeforge`. The collection should match the configured embedding dimension (768 for the verified Nomic model) and cosine distance. Confirm actual point insertion and filtered retrieval before describing Qdrant as operational.
+
+## API overview
+
+FastAPI docs are at `http://127.0.0.1:8000/docs`.
+
+| Method | Endpoint | Purpose |
 | --- | --- | --- |
-| `GET` | `/` | Service name, version, and status |
-| `GET` | `/health` | Health status |
-| `GET` | `/repositories` | List persisted repositories |
-| `POST` | `/repositories/import` | Validate and import a public GitHub URL; returns `201` for a new import and `200` for an existing import |
-| `GET` | `/repositories/{repository_id}` | Get persisted repository metadata |
-| `GET` | `/repositories/{repository_id}/files` | List indexed files and preview eligibility |
-| `GET` | `/repositories/{repository_id}/content?path=...` | Retrieve eligible source content from a Git blob |
-| `GET` | `/repositories/{repository_id}/structure?path=...` | Get parse status and stored symbols for an indexed file |
-| `POST` | `/repositories/{repository_id}/structure/index?path=...` | Parse and persist one file; omit `path` to index the repository's eligible files |
-| `POST` | `/repositories/{repository_id}/search/index` | Build the local source and symbol search index |
-| `GET` | `/repositories/{repository_id}/search?q=...&limit=20` | Rank matching files with source snippets and line locations |
-| `POST` | `/repositories/{repository_id}/assistant/query` | Return repository-grounded evidence for a local question |
-| `POST` | `/repositories/{repository_id}/workflow/plan` | Create a read-only debug, refactor, or test workflow plan |
-| `POST` | `/repositories/{repository_id}/workflow/draft` | Generate a review-only LangGraph AI draft from repository evidence |
-| `POST` | `/repositories/{repository_id}/workflow/runs` | Create an approval-gated workflow run |
-| `GET` | `/repositories/{repository_id}/workflow/runs` | List persisted workflow-run activity |
-| `POST` | `/repositories/{repository_id}/workflow/runs/{run_id}/decision` | Approve or reject a pending workflow run |
-| `GET` | `/evaluation/summary` | Report local repository, index, symbol, search, and workflow coverage |
-| `GET` | `/providers/status` | Report configured and live Ollama/OpenAI-compatible/Qdrant availability |
-| `POST` | `/repositories/{repository_id}/embeddings/index` | Generate real provider embeddings for indexed source chunks |
-| `POST` | `/repositories/{repository_id}/rag/query` | Retrieve grounded evidence and optionally synthesize with a configured LLM |
-
-Interactive API documentation is available at `http://127.0.0.1:8000/docs` while the backend is running.
+| `GET` | `/repositories` | List imported repositories |
+| `POST` | `/repositories/import` | Import a public GitHub repository |
+| `GET` | `/repositories/{id}/refresh-status` | Compare indexed and remote commits |
+| `POST` | `/repositories/{id}/refresh` | Explicitly refresh the read-only snapshot |
+| `GET` | `/repositories/{id}/files` | List indexed files |
+| `GET` | `/repositories/{id}/content?path=...` | Read an eligible Git blob |
+| `POST` | `/repositories/{id}/search/index` | Build/update the keyword index |
+| `GET` | `/repositories/{id}/search?q=...` | Keyword retrieval |
+| `POST` | `/repositories/{id}/semantic-search` | Hybrid evidence retrieval without LLM synthesis |
+| `POST` | `/repositories/{id}/embeddings/index` | Generate missing real embedding chunks |
+| `POST` | `/repositories/{id}/rag/query` | LangGraph retrieval and optional LLM answer |
+| `POST` | `/repositories/{id}/workflow/draft` | Generate a review-only debug/refactor/test draft |
+| `POST` | `/repositories/{id}/workflow/runs` | Persist a draft for explicit approval review |
+| `GET` | `/repositories/{id}/workflow/runs` | Read workflow approval history |
+| `GET` | `/providers/status` | Check configured provider availability/resources |
+| `GET` | `/evaluation/summary` | Local indexing/workflow coverage counts |
 
 ## Verification
 
-Run backend tests from the repository root:
+Run from the root:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
-```
-
-Build the production frontend from its directory:
-
-```powershell
-cd frontend
+Set-Location frontend
+npm run lint
 npm run build
 ```
 
-The build is split into a 244.24 kB main JavaScript asset (76.23 kB gzip) and a 133.71 kB lazy-loaded Code Explorer asset (44.78 kB gzip). The explorer asset remains about 79.32% smaller than its original 646.57 kB size.
+The backend tests do not require live AI services; tests mock provider boundaries. The frontend build type-checks and bundles the app. Oxlint currently reports four existing React `set-state-in-effect` warnings in the Code Explorer.
 
-## Known limitations
+### Retrieval evaluation
 
-- Import supports public GitHub repositories over HTTPS only; private repositories and other Git hosts are unsupported.
-- Import indexes the fetched `HEAD` snapshot, not every branch or commit. It performs no checkout and executes no imported code.
-- File language detection is extension-based. Tree-sitter support is limited to Python, JavaScript, and TypeScript; extraction is structural and is not semantic search or full language analysis.
-- Structure indexing is explicitly requested and may report parser errors for malformed source. It does not execute imported code.
-- Git filenames must decode as strict UTF-8 and pass safe relative-path validation. Unsupported names are excluded rather than lossy-decoded, so metadata counts match the files the explorer can address.
-- Previews are limited to UTF-8 text up to 1 MiB. Binary detection uses known extensions plus content checks.
-- Metadata uses a local SQLite database. There is no multi-user service, authentication, or remote database.
-- Assistant, analysis, test execution, activity logging, and code modification are not implemented.
+Run a measured, repository-scoped hybrid retrieval case against a repository already imported and indexed on this machine:
 
-## Development roadmap
+```powershell
+.\.venv\Scripts\python.exe .\evaluation\run_retrieval.py `
+  --repository-id <local-repository-id> `
+  --query "validate_repository_url" `
+  --expected-path app/services/repository_service.py
+```
 
-Days 1–3 deliver the foundation, public repository import, persistence, indexing, and Code Explorer. Day 4 adds Tree-sitter structure parsing and persistent symbols for Python, JavaScript, and TypeScript. Later work may add semantic retrieval, repository-aware AI workflows, human approval, and isolated execution; none of those later capabilities are implemented.
+The tool reports retrieval mode, latency, retrieved paths, recall@k, and reciprocal rank. Results depend on the imported snapshot, configured embedding provider, and available local indexes. See [evaluation/README.md](evaluation/README.md) for the actual smoke-test record and its limits.
+
+## Security and limitations
+
+- Imported content is untrusted. No host execution, test execution, patch application, or checkout is provided.
+- Refresh is user-triggered, uses an HTTPS bare clone, stages a replacement snapshot, and applies metadata deltas transactionally. Renames are handled as delete plus add.
+- Provider URLs with embedded credentials are rejected. Plain HTTP is permitted only for loopback endpoints; remote provider endpoints require HTTPS.
+- SQLite and clones remain local. There is no authentication or multi-user isolation.
+- Model output can still be incorrect despite grounding and citation validation; inspect every draft and source before relying on it.
+- Docker/Qdrant, secured sandboxing, broad model-quality evaluation, and remote provider operation remain unverified.
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PROJECT_PROGRESS.md](docs/PROJECT_PROGRESS.md), [docs/ROADMAP.md](docs/ROADMAP.md), and [docs/PORTFOLIO.md](docs/PORTFOLIO.md).

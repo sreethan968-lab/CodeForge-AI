@@ -30,6 +30,12 @@ class Settings:
     llm_base_url: str = os.getenv("LLM_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
     llm_model: str = os.getenv("LLM_MODEL", "qwen2.5-coder:7b")
     llm_api_key: str = os.getenv("LLM_API_KEY", "")
+    llm_num_ctx: int = int(os.getenv("LLM_NUM_CTX", "4096"))
+    llm_num_predict: int = int(os.getenv("LLM_NUM_PREDICT", "256"))
+    llm_max_context_chars: int = int(
+        os.getenv("LLM_MAX_CONTEXT_CHARS", "12000")
+    )
+    llm_temperature: float = float(os.getenv("LLM_TEMPERATURE", "0.1"))
     embedding_provider: str = os.getenv("EMBEDDING_PROVIDER", "none").strip().lower()
     embedding_base_url: str = os.getenv(
         "EMBEDDING_BASE_URL",

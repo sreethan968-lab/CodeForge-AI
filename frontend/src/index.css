@@ -962,6 +962,12 @@ h1, h2, p { margin: 0; }
   font-size: 11px;
 }
 
+.refresh-repository-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
 .explorer-workspace {
   display: grid;
   grid-template-columns: 280px minmax(0, 1fr);

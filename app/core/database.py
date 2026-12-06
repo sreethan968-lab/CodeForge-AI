@@ -152,6 +152,7 @@ def initialize_database():
                         'cancelled'
                     )),
                 summary TEXT NOT NULL,
+                    details TEXT,
                 created_at TEXT NOT NULL
                     DEFAULT CURRENT_TIMESTAMP,
 
@@ -204,3 +205,25 @@ def initialize_database():
             idx_repositories_unique_url
             ON repositories(url COLLATE NOCASE)
         """)
+
+        repository_columns = {
+            row["name"]
+            for row in connection.execute(
+                "PRAGMA table_info(repositories)"
+            ).fetchall()
+        }
+        if "head_commit" not in repository_columns:
+            connection.execute(
+                "ALTER TABLE repositories ADD COLUMN head_commit TEXT"
+            )
+
+        workflow_columns = {
+            row["name"]
+            for row in connection.execute(
+                "PRAGMA table_info(repository_workflow_runs)"
+            ).fetchall()
+        }
+        if "details" not in workflow_columns:
+            connection.execute(
+                "ALTER TABLE repository_workflow_runs ADD COLUMN details TEXT"
+            )

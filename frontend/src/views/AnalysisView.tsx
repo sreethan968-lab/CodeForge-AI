@@ -5,12 +5,15 @@ import { LoaderCircle, Search } from 'lucide-react'
 import { EmptyState } from '../components/EmptyState.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import {
+  indexRepositoryEmbeddings,
   indexRepositorySearch,
   listRepositories,
+  semanticSearchRepository,
   searchRepositoryCode,
 } from '../services/repositoryApi.ts'
 import type {
   RepositoryMetadata,
+  RAGResponse,
   SearchResult,
 } from '../services/repositoryApi.ts'
 
@@ -19,6 +22,8 @@ export function AnalysisView() {
   const [repositoryId, setRepositoryId] = useState('')
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<SearchResult[]>([])
+  const [semanticResults, setSemanticResults] = useState<RAGResponse | null>(null)
+  const [mode, setMode] = useState<'keyword' | 'semantic'>('keyword')
   const [loadingRepositories, setLoadingRepositories] = useState(true)
   const [indexing, setIndexing] = useState(false)
   const [searching, setSearching] = useState(false)
@@ -50,8 +55,15 @@ export function AnalysisView() {
     setError('')
     setStatus('')
     try {
-      const summary = await indexRepositorySearch(repositoryId)
-      setStatus(`Indexed ${summary.indexed_files} files; ${summary.skipped_files} skipped.`)
+      if (mode === 'semantic') {
+        const summary = await indexRepositoryEmbeddings(repositoryId)
+        setStatus(
+          `Indexed ${summary.indexed_chunks} ${summary.provider}/${summary.model} chunks (${summary.dimensions ?? 'unknown'} dimensions) in ${summary.duration_ms.toFixed(1)} ms; ${summary.skipped_chunks} skipped.`
+        )
+      } else {
+        const summary = await indexRepositorySearch(repositoryId)
+        setStatus(`Indexed ${summary.indexed_files} files; ${summary.skipped_files} skipped.`)
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to index search.')
     } finally {
@@ -66,7 +78,15 @@ export function AnalysisView() {
     setError('')
     setStatus('')
     try {
-      setResults(await searchRepositoryCode(repositoryId, query.trim()))
+      if (mode === 'semantic') {
+        setSemanticResults(
+          await semanticSearchRepository(repositoryId, query.trim())
+        )
+        setResults([])
+      } else {
+        setResults(await searchRepositoryCode(repositoryId, query.trim()))
+        setSemanticResults(null)
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to search code.')
     } finally {
@@ -78,7 +98,7 @@ export function AnalysisView() {
     <div className="stack">
       <PageHeader
         title="Code Search"
-        description="Search indexed repository source and symbol text with a local BM25-style index."
+        description="Search repository source with keyword ranking or real embedding-based semantic retrieval."
       />
 
       <form className="toolbar" onSubmit={handleSearch}>
@@ -91,6 +111,7 @@ export function AnalysisView() {
             onChange={event => {
               setRepositoryId(event.target.value)
               setResults([])
+              setSemanticResults(null)
               setStatus('')
             }}
             disabled={loadingRepositories}
@@ -115,6 +136,23 @@ export function AnalysisView() {
           />
         </label>
 
+        <label className="field" htmlFor="search-mode">
+          <span>Mode</span>
+          <select
+            id="search-mode"
+            className="input"
+            value={mode}
+            onChange={event => {
+              setMode(event.target.value as 'keyword' | 'semantic')
+              setResults([])
+              setSemanticResults(null)
+            }}
+          >
+            <option value="keyword">Keyword</option>
+            <option value="semantic">Hybrid semantic</option>
+          </select>
+        </label>
+
         <button
           className="button"
           type="submit"
@@ -131,7 +169,7 @@ export function AnalysisView() {
           disabled={!repositoryId || indexing}
         >
           {indexing && <LoaderCircle size={15} className="repo-spinner" />}
-          Build index
+          {mode === 'semantic' ? 'Index embeddings' : 'Build index'}
         </button>
       </form>
 
@@ -146,9 +184,26 @@ export function AnalysisView() {
         <div className="surface">
           <EmptyState title="No repositories" description="Import a repository before building a search index." />
         </div>
-      ) : results.length === 0 ? (
+      ) : results.length === 0 && !semanticResults ? (
         <div className="surface">
           <EmptyState title="No search results" description="Build the index, then enter a code or symbol query." />
+        </div>
+      ) : semanticResults ? (
+        <div className="search-results">
+          <div className="repo-success" role="status">
+            {semanticResults.retrieval_mode}: {semanticResults.answer}
+            {' · '}{semanticResults.citations.length} sources
+            {' · '}{semanticResults.retrieval_ms.toFixed(1)} ms
+          </div>
+          {semanticResults.citations.map(result => (
+            <article className="surface search-result" key={`${result.path}:${result.object_id}:${result.start_line}`}>
+              <div className="search-result-heading">
+                <strong className="mono">{result.path}</strong>
+                <span>{result.language} · lines {result.start_line}-{result.end_line}</span>
+              </div>
+              <pre><code>{result.snippet}</code></pre>
+            </article>
+          ))}
         </div>
       ) : (
         <div className="search-results">

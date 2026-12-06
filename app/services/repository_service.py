@@ -117,6 +117,19 @@ def import_repository(url: str) -> RepositoryMetadata:
         timeout=15,
     ).stdout.strip()
 
+    head_commit = subprocess.run(
+        [
+            "git",
+            "--git-dir", str(path),
+            "rev-parse",
+            "--verify",
+            "HEAD^{commit}",
+        ],
+        capture_output=True,
+        check=True,
+        timeout=15,
+    ).stdout.decode("ascii").strip()
+
     return RepositoryMetadata(
         id=repository_id,
         name=name,
@@ -125,4 +138,5 @@ def import_repository(url: str) -> RepositoryMetadata:
         branch=branch,
         total_files=scan["total_files"],
         languages=scan["languages"],
+        head_commit=head_commit,
     )

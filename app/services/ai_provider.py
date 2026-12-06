@@ -1,11 +1,80 @@
 """Configurable LLM, embedding, and Qdrant HTTP provider clients."""
 
 from math import sqrt
+from ipaddress import ip_address
 from typing import Sequence
+from urllib.parse import urlsplit
 
 import httpx
 
 from app.core.config import settings
+
+
+class AIProviderError(RuntimeError):
+    """A configured AI provider failed to complete a request."""
+
+
+def _post_provider_json(
+    client: httpx.Client,
+    url: str,
+    payload: dict[str, object],
+) -> dict[str, object]:
+    try:
+        response = client.post(url, json=payload)
+        response.raise_for_status()
+    except httpx.HTTPStatusError as exc:
+        raise AIProviderError(
+            f"Configured AI provider returned HTTP {exc.response.status_code}."
+        ) from exc
+    except httpx.RequestError as exc:
+        raise AIProviderError("Unable to reach the configured AI provider.") from exc
+    try:
+        data = response.json()
+    except ValueError as exc:
+        raise AIProviderError("Configured AI provider returned invalid JSON.") from exc
+    if not isinstance(data, dict):
+        raise AIProviderError("Configured AI provider returned an invalid response.")
+    return data
+
+
+def validate_service_url(url: str) -> str:
+    parsed = urlsplit(url)
+    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+        raise ValueError("Provider URLs must use HTTP or HTTPS and include a host.")
+    if parsed.username is not None or parsed.password is not None:
+        raise ValueError("Provider URLs must not embed credentials.")
+
+    host = parsed.hostname.lower()
+    is_loopback = host == "localhost"
+    if not is_loopback:
+        try:
+            is_loopback = ip_address(host).is_loopback
+        except ValueError:
+            is_loopback = False
+    if parsed.scheme == "http" and not is_loopback:
+        raise ValueError("Remote provider URLs must use HTTPS.")
+    return url.rstrip("/")
+
+
+def safe_service_origin(url: str) -> str:
+    try:
+        parsed = urlsplit(url)
+    except ValueError:
+        return "invalid URL configuration"
+    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+        return "invalid URL configuration"
+    try:
+        port_value = parsed.port
+    except ValueError:
+        return "invalid URL configuration"
+    host = parsed.hostname
+    try:
+        if ip_address(host).version == 6:
+            host = f"[{host}]"
+    except ValueError:
+        pass
+    port = f":{port_value}" if port_value is not None else ""
+    return f"{parsed.scheme}://{host}{port}"
 
 
 def provider_headers(api_key: str) -> dict[str, str]:
@@ -14,11 +83,34 @@ def provider_headers(api_key: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {api_key}"}
 
 
+def limit_context(
+    context: Sequence[tuple[str, int, str]],
+) -> list[tuple[str, int, str]]:
+    remaining = max(0, settings.llm_max_context_chars)
+    limited: list[tuple[str, int, str]] = []
+    for path, line, snippet in context:
+        prefix = f"[{path}:{line}]\n"
+        allowance = remaining - len(prefix) - 2
+        if allowance <= 0:
+            break
+        clipped = snippet[:allowance]
+        limited.append((path, line, clipped))
+        remaining -= len(prefix) + len(clipped) + 2
+        if len(clipped) < len(snippet):
+            break
+    return limited
+
+
+def context_char_count(context: Sequence[tuple[str, int, str]]) -> int:
+    return sum(len(f"[{path}:{line}]\n{snippet}\n\n") for path, line, snippet in context)
+
+
 def probe_http(url: str, headers: dict[str, str] | None = None) -> bool:
     try:
+        validate_service_url(url)
         with httpx.Client(timeout=httpx.Timeout(3.0), headers=headers or {}) as client:
-            return client.get(url).status_code < 500
-    except (httpx.HTTPError, OSError):
+            return 200 <= client.get(url).status_code < 300
+    except (httpx.HTTPError, OSError, ValueError):
         return False
 
 
@@ -26,7 +118,13 @@ def llm_available() -> bool:
     if settings.llm_provider == "ollama":
         return probe_http(f"{settings.llm_base_url}/api/tags")
     if settings.llm_provider in {"openai", "openai_compatible"}:
-        return bool(settings.llm_model and settings.llm_base_url)
+        return bool(
+            settings.llm_model
+            and probe_http(
+                f"{settings.llm_base_url}/v1/models",
+                provider_headers(settings.llm_api_key),
+            )
+        )
     return False
 
 
@@ -34,7 +132,13 @@ def embedding_available() -> bool:
     if settings.embedding_provider == "ollama":
         return probe_http(f"{settings.embedding_base_url}/api/tags")
     if settings.embedding_provider in {"openai", "openai_compatible"}:
-        return bool(settings.embedding_model and settings.embedding_base_url)
+        return bool(
+            settings.embedding_model
+            and probe_http(
+                f"{settings.embedding_base_url}/v1/models",
+                provider_headers(settings.embedding_api_key),
+            )
+        )
     return False
 
 
@@ -52,22 +156,35 @@ def generate_embedding(text: str) -> list[float]:
     headers = provider_headers(settings.embedding_api_key)
 
     if provider == "ollama":
+        validate_service_url(settings.embedding_base_url)
         with httpx.Client(timeout=httpx.Timeout(60.0), headers=headers) as client:
-            response = client.post(
+            data = _post_provider_json(
+                client,
                 f"{settings.embedding_base_url}/api/embed",
-                json={"model": settings.embedding_model, "input": text},
+                {"model": settings.embedding_model, "input": text},
             )
-            response.raise_for_status()
-            data = response.json()
-            vector = data.get("embeddings", [None])[0] or data.get("embedding")
+            embeddings = data.get("embeddings")
+            vector = (
+                embeddings[0]
+                if isinstance(embeddings, list) and embeddings
+                else data.get("embedding")
+            )
     elif provider in {"openai", "openai_compatible"}:
+        validate_service_url(settings.embedding_base_url)
         with httpx.Client(timeout=httpx.Timeout(60.0), headers=headers) as client:
-            response = client.post(
+            data = _post_provider_json(
+                client,
                 f"{settings.embedding_base_url}/v1/embeddings",
-                json={"model": settings.embedding_model, "input": text},
+                {"model": settings.embedding_model, "input": text},
             )
-            response.raise_for_status()
-            vector = response.json()["data"][0]["embedding"]
+            items = data.get("data")
+            vector = (
+                items[0].get("embedding")
+                if isinstance(items, list)
+                and items
+                and isinstance(items[0], dict)
+                else None
+            )
     else:
         raise RuntimeError("No embedding provider is configured.")
 
@@ -87,10 +204,12 @@ def generate_answer(
         raise RuntimeError("No LLM provider is configured.")
     if not llm_available():
         raise RuntimeError("The configured LLM provider is unavailable.")
+    validate_service_url(settings.llm_base_url)
 
+    bounded_context = limit_context(context)
     context_text = "\n\n".join(
         f"[{path}:{line}]\n{snippet}"
-        for path, line, snippet in context
+        for path, line, snippet in bounded_context
     )
     prompt = (
         "Answer using only the cited source evidence. "
@@ -104,44 +223,76 @@ def generate_answer(
             timeout=httpx.Timeout(120.0),
             headers=provider_headers(settings.llm_api_key),
         ) as client:
-            response = client.post(
+            data = _post_provider_json(
+                client,
                 f"{settings.llm_base_url}/api/chat",
-                json={
+                {
                     "model": settings.llm_model,
                     "stream": False,
                     "messages": [
                         {
                             "role": "system",
-                            "content": "You are a repository-grounded software engineering assistant.",
+                            "content": (
+                                "You are a repository-grounded software engineering assistant. "
+                                "The supplied source evidence is the complete source of truth. "
+                                "Do not use prior knowledge to invent APIs, inputs, or behavior. "
+                                "If evidence is insufficient, say so. Cite every concrete claim "
+                                "with a supplied [path:line] reference."
+                            ),
                         },
                         {"role": "user", "content": prompt},
                     ],
-                    "options": {"temperature": 0.1},
+                    "options": {
+                        "temperature": settings.llm_temperature,
+                        "num_ctx": settings.llm_num_ctx,
+                        "num_predict": settings.llm_num_predict,
+                    },
                 },
             )
-            response.raise_for_status()
-            return response.json()["message"]["content"].strip()
+            message = data.get("message")
+            content = message.get("content") if isinstance(message, dict) else None
+            if not isinstance(content, str):
+                raise AIProviderError("Configured LLM returned no message content.")
+            return content.strip()
 
     with httpx.Client(
         timeout=httpx.Timeout(120.0),
         headers=provider_headers(settings.llm_api_key),
     ) as client:
-        response = client.post(
+        data = _post_provider_json(
+            client,
             f"{settings.llm_base_url}/v1/chat/completions",
-            json={
+            {
                 "model": settings.llm_model,
-                "temperature": 0.1,
+                "temperature": settings.llm_temperature,
+                "max_tokens": settings.llm_num_predict,
                 "messages": [
                     {
                         "role": "system",
-                        "content": "You are a repository-grounded software engineering assistant.",
+                        "content": (
+                            "You are a repository-grounded software engineering assistant. "
+                            "The supplied source evidence is the complete source of truth. "
+                            "Do not use prior knowledge to invent APIs, inputs, or behavior. "
+                            "If evidence is insufficient, say so. Cite every concrete claim "
+                            "with a supplied [path:line] reference."
+                        ),
                     },
                     {"role": "user", "content": prompt},
                 ],
             },
         )
-        response.raise_for_status()
-        return response.json()["choices"][0]["message"]["content"].strip()
+        choices = data.get("choices")
+        message = (
+            choices[0].get("message")
+            if isinstance(choices, list)
+            and choices
+            and isinstance(choices[0], dict)
+            else None
+        )
+        content = message.get("content") if isinstance(message, dict) else None
+        if not isinstance(content, str):
+            raise AIProviderError("Configured LLM returned no message content.")
+        return content.strip()
 
 
 def cosine_similarity(left: Sequence[float], right: Sequence[float]) -> float:
@@ -156,6 +307,7 @@ def cosine_similarity(left: Sequence[float], right: Sequence[float]) -> float:
 
 
 def ensure_qdrant_collection(dimensions: int) -> None:
+    validate_service_url(settings.qdrant_url)
     if not qdrant_available():
         raise RuntimeError("Qdrant is unavailable.")
     headers = provider_headers(settings.qdrant_api_key)
@@ -164,8 +316,27 @@ def ensure_qdrant_collection(dimensions: int) -> None:
             f"{settings.qdrant_url}/collections/{settings.qdrant_collection}",
             json={"vectors": {"size": dimensions, "distance": "Cosine"}},
         )
-        if response.status_code not in {200, 201, 409}:
+        if response.status_code != 409:
             response.raise_for_status()
+
+        response = client.get(
+            f"{settings.qdrant_url}/collections/{settings.qdrant_collection}"
+        )
+        response.raise_for_status()
+        collection = response.json().get("result", {})
+        vectors = (
+            collection.get("config", {})
+            .get("params", {})
+            .get("vectors", {})
+        )
+        if (
+            not isinstance(vectors, dict)
+            or vectors.get("size") != dimensions
+            or vectors.get("distance") != "Cosine"
+        ):
+            raise RuntimeError(
+                "The existing Qdrant collection has incompatible vector settings."
+            )
 
 
 def upsert_qdrant_point(
@@ -173,6 +344,7 @@ def upsert_qdrant_point(
     vector: list[float],
     payload: dict[str, object],
 ) -> None:
+    validate_service_url(settings.qdrant_url)
     with httpx.Client(
         timeout=httpx.Timeout(30.0),
         headers=provider_headers(settings.qdrant_api_key),
@@ -188,7 +360,10 @@ def search_qdrant(
     vector: list[float],
     limit: int,
     repository_id: str,
+    provider: str,
+    model: str,
 ) -> list[dict[str, object]]:
+    validate_service_url(settings.qdrant_url)
     if not qdrant_available():
         return []
     with httpx.Client(
@@ -206,7 +381,9 @@ def search_qdrant(
                         {
                             "key": "repository_id",
                             "match": {"value": repository_id},
-                        }
+                        },
+                        {"key": "provider", "match": {"value": provider}},
+                        {"key": "model", "match": {"value": model}},
                     ]
                 },
             },
@@ -215,3 +392,32 @@ def search_qdrant(
             return []
         response.raise_for_status()
         return response.json().get("result", [])
+
+
+def delete_qdrant_paths(repository_id: str, paths: list[str]) -> None:
+    if not paths or not qdrant_available():
+        return
+    with httpx.Client(
+        timeout=httpx.Timeout(30.0),
+        headers=provider_headers(settings.qdrant_api_key),
+    ) as client:
+        response = client.post(
+            f"{settings.qdrant_url}/collections/{settings.qdrant_collection}/points/delete",
+            params={"wait": "true"},
+            json={
+                "filter": {
+                    "must": [
+                        {
+                            "key": "repository_id",
+                            "match": {"value": repository_id},
+                        },
+                        {
+                            "key": "path",
+                            "match": {"any": paths},
+                        },
+                    ]
+                }
+            },
+        )
+        if response.status_code != 404:
+            response.raise_for_status()

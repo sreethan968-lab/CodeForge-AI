@@ -37,7 +37,7 @@ export function OverviewView({ status, onOpen }: OverviewViewProps) {
     <div className="stack">
       <PageHeader
         title="Workspace"
-        description="Local development workspace. Public repository import and read-only indexed source browsing are available; AI analysis and generation remain planned."
+        description="Local code workspace with read-only repository snapshots, symbol indexing, hybrid search, provider-backed RAG, and review-only AI drafts."
       />
       <section className="block" aria-labelledby="connection-heading">
         <h2 id="connection-heading">Connection</h2>
