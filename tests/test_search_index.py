@@ -86,6 +86,16 @@ def test_tokenizer_expands_camel_case_and_snake_case() -> None:
     assert "find" in tokenize("findRelevant_document")
     assert "relevant" in tokenize("findRelevant_document")
     assert "document" in tokenize("findRelevant_document")
+    assert tokenize(
+        "embeddings generated stored indexing retrieval ranking"
+    ) == [
+        "embedding",
+        "generate",
+        "store",
+        "index",
+        "search",
+        "rank",
+    ]
 
 
 def test_search_index_endpoint_indexes_readable_files(
@@ -118,6 +128,33 @@ def test_search_returns_ranked_matching_snippet(
     assert results[0].path == "engine.py"
     assert "findRelevantDocument" in results[0].snippet
     assert results[0].start_line >= 1
+
+
+def test_search_candidates_can_skip_snippet_file_reads(
+    search_repository_fixture,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import app.services.search_indexer as search_indexer
+
+    repository_path, files = search_repository_fixture
+    index_repository_search(REPOSITORY_ID, repository_path, files)
+
+    def fail_read(*args: object, **kwargs: object) -> None:
+        raise AssertionError("candidate ranking must not read file contents")
+
+    monkeypatch.setattr(search_indexer, "read_file_content", fail_read)
+    results = search_repository(
+        REPOSITORY_ID,
+        repository_path,
+        files,
+        "find relevant",
+        8,
+        include_snippets=False,
+    )
+
+    assert results
+    assert results[0].path == "engine.py"
+    assert all(not result.snippet for result in results)
 
 
 def test_search_filters_documents_from_an_old_revision(

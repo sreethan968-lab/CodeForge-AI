@@ -2,20 +2,16 @@ services:
   - type: web
     name: codeforge-ai-api
     runtime: python
-    plan: 1c-2g
+    plan: free
     region: oregon
     buildCommand: python -m pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
-    disk:
-      name: codeforge-data
-      mountPath: /var/data
-      sizeGB: 10
     envVars:
       - key: APP_ENV
         value: production
       - key: CODEFORGE_DATA_DIR
-        value: /var/data
+        value: /tmp/codeforge-data
       - key: CODEFORGE_API_TOKEN
         generateValue: true
       - key: TRUSTED_HOSTS
@@ -53,7 +49,7 @@ services:
       - key: EMBEDDING_PROVIDER
         value: none
       - key: QDRANT_URL
-        value: http://127.0.0.1:6333
+        value: ""
 
   - type: web
     name: codeforge-ai-demo

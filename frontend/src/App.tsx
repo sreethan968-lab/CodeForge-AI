@@ -3,6 +3,7 @@ import { Sidebar } from './components/Sidebar.tsx'
 import { TopBar } from './components/TopBar.tsx'
 import { useBackendStatus } from './hooks/useBackendStatus.ts'
 import { OverviewView } from './views/OverviewView.tsx'
+import { DemoView } from './views/DemoView.tsx'
 import { RepositoriesView } from './views/RepositoriesView.tsx'
 import { AnalysisView } from './views/AnalysisView.tsx'
 import { AssistantView } from './views/AssistantView.tsx'
@@ -33,6 +34,8 @@ function App() {
     switch (current) {
       case 'overview':
         return <OverviewView status={status} onOpen={selectView} />
+      case 'demo':
+        return <DemoView />
       case 'repositories':
         return <RepositoriesView />
       case 'analysis':

@@ -16,7 +16,7 @@ This roadmap distinguishes working local integrations from future or externally 
 
 ### Deployment and authentication
 
-The repository includes a Render Blueprint for a native Python API and static React site, persistent SQLite/repository storage, fail-closed production bearer authentication with HttpOnly cookie sessions, exact CORS/host allowlists, and request/resource limits. The Blueprint has not been applied or live-verified. The shared token is owner-only and is not multi-user authorization. Backup/restore operations, identity accounts, per-repository authorization, and deployment monitoring remain to be designed and verified.
+The repository includes a Render Blueprint for a free native Python API and static React site. The API's SQLite and repository workspace use ephemeral storage on the free tier; do not rely on them surviving restarts or spin-down. Production bearer authentication fails closed, with HttpOnly cookie sessions, exact CORS/host allowlists, and request/resource limits. The public frontend demo is a separate synthetic, read-only sample and does not access API data. The Blueprint has not been applied or live-verified. The shared API token is owner-only and is not multi-user authorization. Persistent storage requires a separately approved paid plan; backup/restore operations, identity accounts, per-repository authorization, and deployment monitoring remain to be designed and verified.
 
 ### Qdrant
 

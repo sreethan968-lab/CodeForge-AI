@@ -105,10 +105,17 @@ def context_char_count(context: Sequence[tuple[str, int, str]]) -> int:
     return sum(len(f"[{path}:{line}]\n{snippet}\n\n") for path, line, snippet in context)
 
 
-def probe_http(url: str, headers: dict[str, str] | None = None) -> bool:
+def probe_http(
+    url: str,
+    headers: dict[str, str] | None = None,
+    timeout_seconds: float = 3.0,
+) -> bool:
     try:
         validate_service_url(url)
-        with httpx.Client(timeout=httpx.Timeout(3.0), headers=headers or {}) as client:
+        with httpx.Client(
+            timeout=httpx.Timeout(timeout_seconds),
+            headers=headers or {},
+        ) as client:
             return 200 <= client.get(url).status_code < 300
     except (httpx.HTTPError, OSError, ValueError):
         return False
@@ -148,6 +155,7 @@ def qdrant_available() -> bool:
     return probe_http(
         f"{settings.qdrant_url}/collections",
         provider_headers(settings.qdrant_api_key),
+        timeout_seconds=0.75,
     )
 
 

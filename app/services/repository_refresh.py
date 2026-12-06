@@ -302,8 +302,16 @@ def refresh_repository_snapshot(
                     changed_readable,
                 )
                 embeddings_indexed = embedding_summary.indexed_chunks
+                if embedding_summary.more_chunks_available:
+                    warnings.append(
+                        "Embedding indexing has more chunks to process; "
+                        "run embedding indexing again to continue."
+                    )
                 embedding_status = (
-                    "updated" if not embedding_summary.skipped_chunks else "partial"
+                    "updated"
+                    if not embedding_summary.skipped_chunks
+                    and not embedding_summary.more_chunks_available
+                    else "partial"
                 )
             except Exception as exc:
                 embedding_status = "pending"

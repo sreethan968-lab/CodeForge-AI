@@ -3,17 +3,21 @@
 The checked-in [render.yaml](../render.yaml) defines two Render services:
 
 - `codeforge-ai-demo`: free React static site, served from the Render CDN.
-- `codeforge-ai-api`: Python FastAPI service with an attached persistent disk for SQLite and imported bare repositories.
+- `codeforge-ai-api`: free Python FastAPI web service.
 
-The static site calls the API at `/api/...` through the public API origin configured as the non-secret build-time `VITE_API_BASE_URL`. Production API middleware removes that prefix. No model credentials or API token are compiled into the frontend.
+The static site calls the API at `/api/...` through the public API origin configured as the non-secret build-time `VITE_API_BASE_URL`. Production API middleware removes that prefix. No model credentials or API token are compiled into the frontend. The Blueprint does not configure paid services, persistent disks, hosted AI providers, Docker, or Qdrant.
 
-This is a single-owner portfolio deployment, not a multi-user product. The browser asks for the backend token in Settings, sends it once to the API, and receives a 12-hour `HttpOnly`, `Secure`, `SameSite=None` cookie. API responses require that cookie or a valid bearer token. CORS and unsafe cookie requests are restricted to the configured static-site origin. Do not share the token publicly.
+The **Public demo** view uses only synthetic files bundled into the frontend. It is read-only and makes no API calls. The rest of the application remains owner-authenticated: the browser asks for the backend token in Settings, sends it once to the API, and receives a 12-hour `HttpOnly`, `Secure`, `SameSite=None` cookie. Repository, search, workflow, and other data APIs require that cookie or a valid bearer token. The token is never shared with demo visitors. CORS and unsafe cookie requests are restricted to the configured static-site origin. Do not share the token publicly.
+
+This is not a public repository browser or multi-user product. No imported repository, local workspace, or real user data is seeded into the public demo.
+
+> **Free-tier data warning:** Render's free web service has an ephemeral filesystem and cannot attach a persistent disk. This Blueprint stores SQLite and imported repositories under `/tmp/codeforge-data`; they may disappear on restart, redeploy, or spin-down. The free service can also spin down after inactivity. This is a temporary demonstration configuration, not reliable persistent hosting.
 
 ## Exact setup
 
-1. Review the local changes and checkpoint commit. Push the chosen branch to the GitHub repository yourself; this project task does not push or deploy.
+1. Ensure the branch you want to deploy contains `render.yaml` and is pushed to GitHub.
 2. In Render, choose **New → Blueprint**, connect `sreethan968-lab/CodeForge-AI`, and select the branch containing `render.yaml`.
-3. Review the Blueprint before applying it. The API service uses the paid `1c-2g` plan and a 10 GB persistent disk. Applying it can create billable resources; do not confirm unless you approve the current price shown by Render.
+3. Review the Blueprint. Both services use Render's free tier; no persistent disk or paid provider is configured. Check Render's current limits before applying.
 4. Apply the Blueprint. Render generates `CODEFORGE_API_TOKEN` as a secret. Do not copy it into source, a Vite variable, an issue, or a public portfolio page.
 5. Confirm the service URLs. The Blueprint expects:
    - Frontend: `https://codeforge-ai-demo.onrender.com`
@@ -31,16 +35,17 @@ This is a single-owner portfolio deployment, not a multi-user product. The brows
    - `GET https://<api-host>/repositories` returns `401` without a session.
    - The same request succeeds after the Settings login.
    - An unapproved browser origin cannot read API responses or use the session for state-changing requests.
-8. Configure hosted AI only if you separately approve a provider and its charges. Add provider variables and keys in the API service's Render **Environment** page only. Choose an OpenAI-compatible provider, its HTTPS base URL and model, and a separate embedding provider/model if desired. Keep `LLM_PROVIDER=none` and `EMBEDDING_PROVIDER=none` otherwise. Do not add credentials to `VITE_*` variables.
-9. Keep an eye on **Logs**, **Metrics**, disk usage, and monthly usage. Test a restart/redeploy only after confirming the disk is mounted at `/var/data`; the database and bare clones both live beneath that path.
+8. Open **Public demo** in the frontend. Confirm that the synthetic files can be browsed without logging in and that repository APIs remain unauthenticated only for health and session bootstrap—not for repository data.
+9. Leave `LLM_PROVIDER=none` and `EMBEDDING_PROVIDER=none`. The demo explains that AI features are unavailable. Configure providers only if you separately approve their charges; credentials belong only in the API service's Render **Environment** page, never in `VITE_*` variables.
+10. Keep an eye on **Logs**, **Metrics**, free-tier usage, and whether temporary repository data is still present. Do not rely on the service filesystem for backups.
 
-No deploy was performed or verified as part of this change. A successful local test/build is not evidence that the hosted services are live.
+No Render resources were activated, and no deployment was performed or verified as part of this change. A successful local test/build is not evidence that the hosted services are live.
 
-## Persistence, sizing, and free-tier limits
+## Storage, sizing, and free-tier limits
 
-The API uses `CODEFORGE_DATA_DIR=/var/data`; `workspace/codeforge.db` becomes `/var/data/codeforge.db`, and repository clones are stored under `/var/data/repositories`. Both depend on the Blueprint's attached 10 GB disk. Render documents that free web services have ephemeral filesystems, cannot attach persistent disks, may spin down after 15 minutes without traffic, and can lose local files on restarts or spin-down. A free backend is therefore unsuitable for retaining imported repositories and SQLite data. The static frontend can remain free; the API disk-backed service cannot.
+The API uses `CODEFORGE_DATA_DIR=/tmp/codeforge-data`; SQLite and imported bare repositories are stored there on the service's ephemeral filesystem. Render documents that free web services cannot attach persistent disks, may spin down after 15 minutes without traffic, and can lose local files on restarts or spin-down. Re-import repositories and recreate indexes when data is lost. For persistent storage, a paid web-service plan with a persistent disk is required; that configuration is intentionally not included or activated here.
 
-The disk is accessible to one service instance, so this configuration stays at one API instance and does not provide high availability. Snapshot availability is not a tested application backup/restore plan. Export important data separately before relying on it.
+This configuration is for a temporary, single-instance demonstration and does not provide high availability or a tested application backup/restore plan. Export anything important separately; data stored on the free service may be removed without notice.
 
 Configured resource guardrails are:
 
@@ -63,9 +68,9 @@ These are per-instance in-memory throttles, not a distributed quota or DDoS cont
 
 ## Cost notes
 
-Prices change; check Render's live [pricing](https://render.com/pricing) before applying the Blueprint. At the pricing page checked on 2026-12-06, the API's `1c-2g` compute plan was listed at **$25/month** and persistent SSD storage at **$0.25/GB/month**. The configured 10 GB disk adds about **$2.50/month**, for an indicative base of **$27.50/month**, before bandwidth/build overages, taxes, or any pricing changes. The static site has no compute charge, but shared bandwidth and build-pipeline usage limits apply.
+The configured static site and API use Render's free tier, subject to Render's current usage limits and policies. Check Render's live [pricing](https://render.com/pricing) before applying the Blueprint; free-tier availability and limits can change. A future persistent disk-backed API would require a paid plan and is not part of this configuration.
 
-Hosted AI is a separate vendor bill. Chat models charge by input and output tokens; embedding models charge by input tokens. As one currently listed example, OpenAI's standard `gpt-4o-mini` rates are $0.15 per million input tokens and $0.60 per million output tokens; other models/providers differ, and rates can change. See the vendor's current [API pricing](https://developers.openai.com/api/docs/pricing). A request-count limit is not a spend cap. Set a provider budget/usage alert before entering an API key. No paid provider, key, or external AI operation has been configured by this change.
+Hosted AI is a separate vendor bill and is disabled in this Blueprint. Chat models charge by input and output tokens; embedding models charge by input tokens. As one listed example checked on 2026-12-06, OpenAI's standard `gpt-4o-mini` rates are $0.15 per million input tokens and $0.60 per million output tokens; other models/providers differ, and rates can change. See the vendor's current [API pricing](https://developers.openai.com/api/docs/pricing). A request-count limit is not a spend cap. Set a provider budget/usage alert before separately configuring an API key. No paid provider, key, or external AI operation has been configured.
 
 ## Deliberate exclusions
 

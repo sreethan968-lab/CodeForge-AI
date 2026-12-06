@@ -60,7 +60,7 @@ Open `http://127.0.0.1:5173`. The Vite `/api` proxy forwards to FastAPI on `127.
 
 ## Render deployment
 
-Follow [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the Render Blueprint, exact setup steps, storage, costs, and free-tier limitations. It uses a static React frontend and a Python API; the API requires a paid instance and persistent disk to retain SQLite and repository clones. The Blueprint is not deployed or live-verified. No paid AI providers are configured by default.
+Follow [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the Render Blueprint, exact setup steps, storage, costs, and free-tier limitations. It uses free static React hosting and a free Python API with ephemeral storage; SQLite and repository clones may be lost after restarts or spin-down. The public demo is a synthetic, static, read-only sample; the API remains owner-authenticated. The Blueprint is not deployed or live-verified. No paid AI providers are configured by default.
 
 ## Optional local containers
 
@@ -159,7 +159,7 @@ The tool reports retrieval mode, latency, retrieved paths, recall@k, and recipro
 - Imported content is untrusted. No host execution, test execution, patch application, or checkout is provided.
 - Refresh is user-triggered, uses an HTTPS bare clone, stages a replacement snapshot, and applies metadata deltas transactionally. Renames are handled as delete plus add.
 - Provider URLs with embedded credentials are rejected. Plain HTTP is permitted only for loopback endpoints; remote provider endpoints require HTTPS.
-- The Render Blueprint keeps SQLite and clones on one persistent disk and protects API data with a single owner token. It is not multi-user authorization; do not share the token.
+- The Render free-tier Blueprint uses ephemeral storage and protects API data with a single owner token. The public static demo contains only synthetic data and does not call the API. It is not multi-user authorization; do not share the token.
 - Model output can still be incorrect despite grounding and citation validation; inspect every draft and source before relying on it.
 - Render hosting, secured sandboxing, broad model-quality evaluation, and remote provider operation remain unverified.
 

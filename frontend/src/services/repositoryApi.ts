@@ -513,6 +513,7 @@ export interface EmbeddingSummary {
   model: string
   dimensions: number | null
   duration_ms: number
+  more_chunks_available: boolean
 }
 
 export async function indexRepositoryEmbeddings(

@@ -86,9 +86,12 @@ export function AssistantView() {
     setError('')
     try {
       const summary = await indexRepositoryEmbeddings(repositoryId)
+      const continuation = summary.more_chunks_available
+        ? ' More chunks remain; click Index embeddings again to continue.'
+        : ' All available chunks are indexed.'
       setResponse({
         repository_id: repositoryId,
-        answer: `Indexed ${summary.indexed_chunks} real embedding chunks in ${summary.duration_ms.toFixed(1)} ms; ${summary.skipped_chunks} skipped.`,
+        answer: `Indexed ${summary.indexed_chunks} real embedding chunks in ${summary.duration_ms.toFixed(1)} ms; ${summary.skipped_chunks} skipped.${continuation}`,
         citations: [],
         provider: summary.provider,
         model: summary.model,

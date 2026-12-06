@@ -8,6 +8,7 @@ from types import SimpleNamespace
 import pytest
 
 from app.core import database
+from app.models.ai import EmbeddingSummary
 from app.models.repository import RepositoryMetadata
 from app.services.file_indexer import index_repository
 from app.services.file_storage import list_files, save_files
@@ -180,3 +181,32 @@ def test_failed_database_update_restores_old_repository_snapshot(
 
     assert _head_commit(repository_path) == old_commit
     assert "removed.py" in {file.path for file in list_files(repository.id)}
+
+
+def test_refresh_reports_remaining_embedding_batch_as_partial(
+    refresh_fixture,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repository, repository_path, _ = refresh_fixture
+    import app.services.repository_refresh as refresh_service
+
+    refresh_service.settings.embedding_provider = "ollama"
+    monkeypatch.setattr(
+        refresh_service,
+        "index_embeddings",
+        lambda *_: EmbeddingSummary(
+            repository_id=repository.id,
+            indexed_chunks=5,
+            skipped_chunks=0,
+            provider="ollama",
+            model="nomic-embed-text",
+            dimensions=768,
+            more_chunks_available=True,
+        ),
+    )
+
+    summary = refresh_repository_snapshot(repository, repository_path)
+
+    assert summary.embeddings_indexed == 5
+    assert summary.embedding_status == "partial"
+    assert any("more chunks to process" in warning for warning in summary.warnings)
