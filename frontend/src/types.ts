@@ -8,6 +8,7 @@ export type BackendStatus = {
 
 export type ViewId =
   | 'overview'
+  | 'demo'
   | 'repositories'
   | 'assistant'
   | 'analysis'

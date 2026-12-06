@@ -1,4 +1,5 @@
 import {
+  BookOpen,
   Braces,
   FolderGit2,
   History,
@@ -20,6 +21,7 @@ export type NavItem = {
 
 export const primaryNav: NavItem[] = [
   { id: 'overview', label: 'Overview', icon: LayoutGrid, availability: 'Available' },
+  { id: 'demo', label: 'Public demo', icon: BookOpen, availability: 'Synthetic · read-only' },
   {
     id: 'repositories',
     label: 'Repositories',

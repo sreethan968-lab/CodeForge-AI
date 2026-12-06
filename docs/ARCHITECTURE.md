@@ -7,12 +7,13 @@ Local:
   Browser -> Vite (/api proxy) -> FastAPI -> GitHub, SQLite, bare clones, optional AI/Qdrant
 
 Render (configured, not deployed):
-  Static React site (/api/<route>) -> FastAPI (exact CORS + host allowlists)
-                                     -> persistent disk (/var/data)
-                                     -> optional hosted AI provider
+  Public synthetic demo in static React site (no API calls)
+  Authenticated app -> FastAPI (exact CORS + host allowlists)
+                       -> ephemeral filesystem (/tmp/codeforge-data)
+                       -> optional hosted AI provider (disabled by default)
 ```
 
-Local CORS defaults are limited to Vite origins. The Render API requires a strong configured token at startup, restricts CORS and Host headers, and issues a short-lived HttpOnly cookie for the frontend session. This is single-owner access, not multi-user authorization.
+Local CORS defaults are limited to Vite origins. The Render API requires a strong configured token at startup, restricts CORS and Host headers, and issues a short-lived HttpOnly cookie for the frontend session. The public static demo contains only synthetic data and does not call the API. This is single-owner access, not multi-user authorization.
 
 ## Backend responsibilities
 
@@ -37,7 +38,7 @@ Local CORS defaults are limited to Vite origins. The Render API requires a stron
 
 ## Data and indexing
 
-By default, SQLite is stored at `workspace/codeforge.db`; public bare clones live at `workspace/repositories/<repository-id>`. `CODEFORGE_DATA_DIR` relocates both paths. Render sets it to `/var/data`, backed by a single-instance persistent disk. Additive migrations preserve existing data, including repository `head_commit` and workflow draft details.
+By default, SQLite is stored at `workspace/codeforge.db`; public bare clones live at `workspace/repositories/<repository-id>`. `CODEFORGE_DATA_DIR` relocates both paths. The free Render Blueprint sets it to `/tmp/codeforge-data`, which is ephemeral and can be lost on restart or spin-down. Additive migrations preserve existing data while it remains available, including repository `head_commit` and workflow draft details.
 
 Only regular tracked blobs at a repository's indexed commit are eligible. The indexer excludes unsafe paths, symlinks, submodules, invalid UTF-8 filenames, and files that cannot be safely previewed. Source previews are bounded to 1 MiB. Imported code is never checked out or executed.
 

@@ -8,6 +8,8 @@ __pycache__/
 
 # Secrets
 .env
+.env.*
+!.env.example
 
 # Local SQLite databases and backups
 *.db
@@ -31,3 +33,14 @@ Thumbs.db
 
 # Imported repositories
 workspace/
+
+# Local model weights and caches
+*.gguf
+*.safetensors
+*.onnx
+*.pt
+*.pth
+*.bin
+*.ckpt
+.ollama/
+.cache/huggingface/

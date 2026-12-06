@@ -154,9 +154,9 @@
 
 ### Day 20 — Render deployment hardening (configured, not deployed)
 
-- Added the Render Blueprint for a free static frontend and a native Python API service with a 10 GB persistent disk for SQLite and bare repository storage.
+- Configured the Render Blueprint for free static hosting and a free native Python API with ephemeral storage; SQLite and bare repositories are not persistent on this tier.
 - Added `/api` production routing, an exact HTTPS CORS origin and trusted-host allowlist, secure HttpOnly session cookies, production startup validation, and public root/health routes only.
 - Added bounded request bodies, in-memory request/AI/login/import rate limits, repository size/count/file caps, embedding chunk caps, and provider/import timeouts.
 - Kept provider credentials out of the frontend; hosted OpenAI-compatible providers remain disabled until manually configured. Docker sandbox execution and Qdrant remain optional.
 - Added exact setup/cost/free-tier documentation in [DEPLOYMENT.md](./DEPLOYMENT.md). No Render service, paid provider, local-machine exposure, or deployment was created.
-- GitHub Actions configuration and the full local backend/frontend checks are to be verified before the local checkpoint is created.
+- Full local backend/frontend checks and GitHub Actions on the retrieval branch passed; the deployment has not been applied or live-verified.
