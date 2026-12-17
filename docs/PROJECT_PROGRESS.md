@@ -147,6 +147,42 @@
 - Ollama `qwen2.5-coder:7b` and `nomic-embed-text` were reachable. Qdrant remained unavailable. Docker Desktop is not installed; installation requires administrator elevation. No attempt was made to bypass it, and no Qdrant live insertion/retrieval is claimed.
 - Added a GitHub Actions workflow, but it has not run on GitHub because no push was made. No deployment, push, or merge occurred.
 
+### Day 21+ — Research Upgrade Phases 5–9 (in progress on branch feature/research-upgrade)
+
+Phases 1–4 (configurable AI providers, OpenAI multi-model support, adaptive RAG with claim
+verification, frontend model selection/comparison) are complete on commit 02cf7e1:
+- 172 backend tests passing; frontend typecheck, lint, and production build clean.
+- OpenAI provider mock-tested (no paid calls); Ollama default preserved; embeddings local Nomic.
+- Checkpoint 02cf7e1 created on feature/research-upgrade.
+
+Phase 5 — Repository Intelligence Map: Qodo-inspired repository visualization (Sigma.js,
+Graphology, WebGL) with dark monochrome background, purple clusters, smooth zoom/pan,
+node inspection, revision awareness, source-line inspection, worker-based layout,
+and rendering performance measurement. No artificial nodes/connections.
+
+Phase 6 — Academic Research Evaluation: 50–100 repository questions with verified reference
+answers; comparisons of LLM-without-RAG, semantic RAG, hybrid RAG, and adaptive hybrid RAG
+with claim verification; ablation experiments; correctness, hallucination, precision/recall/F1,
+citation accuracy, recall@K, MRR, coverage, abstention, cold/warm latency metrics. Local
+Ollama experiments only; no mocked accuracy evidence.
+
+Phase 7 — Research Dashboard: actual experiment results with baseline comparisons, hallucination
+statistics, retrieval metrics, citation accuracy, latency, failed examples, experiment history,
+JSON/CSV exports. No fabricated statistics.
+
+Phase 8 — ChatGPT MCP Integration: read-only repository-scoped MCP tools
+(search_repository, inspect_symbol, get_file_context, retrieve_evidence,
+get_repository_relationships, verify_code_claim) with access controls, scope validation,
+output limits, local-only until secure connection approved, reuse existing SQLite index.
+
+Phase 9 — Final Verification: full backend/frontend test suites, browser acceptance testing,
+verify debugging/refactoring/test-generation, audit secrets/dependencies/cloud config/data
+disclosure/adaptive retry limits, update docs, local checkpoints after each phase.
+
+Constraints: no paid API calls, no large model downloads, Ollama default, no mandatory new DB,
+no cloud transmission of private source, no SprintForge modifications, no push/merge/deployment,
+no fabricated results. Blocked phases are documented and independent tasks proceed.
+
 ### Day 19 — deployment and authentication foundation
 
 - Added opt-in local bearer-token authentication and loopback-bound local Compose services.

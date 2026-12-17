@@ -38,3 +38,79 @@ No imported source, generated code, or tests execute on the host. A Docker execu
 2. Expand retrieval cases and record repeated cold/warm latency and memory measurements on a stated dataset and hardware configuration.
 3. Design an isolated sandbox and a separate authorization model before adding any code/test execution or patch application.
 4. Add identity accounts and multi-user persistence only if the product moves beyond a private single-owner demonstration.
+
+---
+
+# Research Upgrade Plan (approved, separate from original roadmap)
+
+Phases 5–9 implement the repository intelligence map, academic research evaluation,
+research dashboard, ChatGPT MCP integration, and final verification. These phases are
+tracked on branch `feature/research-upgrade` and are independent of the original
+roadmap milestones above.
+
+## Phase 5 — Repository Intelligence Map
+
+Qodo-inspired repository visualization using Sigma.js, Graphology, and WebGL rendering.
+
+- Dark monochrome background with dense organic repository graph and purple highlighted clusters.
+- Smooth zooming and panning; minimal floating controls; interactive node inspection.
+- Light and dark theme support.
+- Nodes: actual repository files, modules, functions, and classes.
+- Edges: resolved imports and dependency relationships; statically resolvable function-call relationships.
+- Test relationships supported by evidence; repository revision awareness.
+- Node search and filtering; source file and line-number inspection.
+- Highlight source nodes supporting AI answers; explicitly identify unresolved relationships.
+- Worker-based layout computation where beneficial; measure actual graph rendering performance.
+- No artificial nodes or connections.
+
+## Phase 6 — Academic Research Evaluation
+
+50–100 repository questions with independently verified reference answers and source citations.
+
+- Question types: answerable, unanswerable, misleading, multi-file.
+- Comparisons: (A) LLM without RAG, (B) semantic RAG, (C) existing hybrid RAG,
+  (D) adaptive hybrid RAG with claim verification.
+- Ablation experiments separating adaptive retrieval and verification effects.
+- Metrics: answer correctness, hallucination rate, detection precision/recall/F1,
+  citation accuracy, recall@K, MRR, answer coverage and abstention, cold/warm latency.
+- Same model and evaluation questions for fair comparisons.
+- Evaluation data separate from threshold tuning.
+- Actual local Ollama experiments; no mocked answers as evidence of AI accuracy.
+- OpenAI experiments optional and require approval.
+
+## Phase 7 — Research Dashboard
+
+Functional dashboard displaying actual experiment results.
+
+- Baseline comparisons, hallucination statistics, retrieval metrics, citation accuracy,
+  latency, failed examples, experiment history, JSON/CSV exports.
+- Show unavailable results honestly; no fabricated statistics.
+
+## Phase 8 — ChatGPT MCP Integration
+
+Read-only MCP foundation with repository-scoped tools:
+
+- search_repository, inspect_symbol, get_file_context, retrieve_evidence,
+  get_repository_relationships, verify_code_claim
+- Access controls, repository scope validation, output limits, safe handling of
+  untrusted repository content.
+- Local-only service until an authorized secure connection is approved.
+- No mandatory JWT or separate user database for local single-user functionality.
+- Reuse existing SQLite repository index.
+- No unauthenticated repository service exposed to the internet.
+
+## Phase 9 — Final Verification
+
+- Complete backend and frontend test suites; actual browser acceptance testing.
+- Verify debugging, refactoring, and test-generation functionality.
+- Audit secrets, dependencies, cloud provider configuration, data disclosure boundaries,
+  adaptive retry limits.
+- Update README, ROADMAP, PROJECT_PROGRESS, architecture, and research documentation.
+- Local checkpoints after each phase.
+
+### Constraints
+
+- No paid API calls; no additional large AI model downloads; Ollama remains default.
+- No mandatory new database; no automatic cloud transmission of private source code.
+- No modifications to SprintForge; no push, merge, or deployment; no fabricated results.
+- If a phase is blocked, document the blocker and proceed with independent tasks.
