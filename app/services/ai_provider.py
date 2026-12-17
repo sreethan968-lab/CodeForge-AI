@@ -1,7 +1,11 @@
 """Configurable LLM, embedding, and Qdrant HTTP provider clients."""
 
-from math import sqrt
+from __future__ import annotations
+
+from dataclasses import dataclass
 from ipaddress import ip_address
+from math import sqrt
+from time import perf_counter, sleep
 from typing import Sequence
 from urllib.parse import urlsplit
 
@@ -12,6 +16,19 @@ from app.core.config import settings
 
 class AIProviderError(RuntimeError):
     """A configured AI provider failed to complete a request."""
+
+
+@dataclass
+class LLMGeneration:
+    """A generated answer with genuinely measured usage and latency."""
+
+    content: str
+    input_tokens: int
+    output_tokens: int
+    total_tokens: int
+    provider: str
+    model: str
+    latency_ms: float
 
 
 def _post_provider_json(
@@ -124,6 +141,10 @@ def probe_http(
 def llm_available() -> bool:
     if settings.llm_provider == "ollama":
         return probe_http(f"{settings.llm_base_url}/api/tags")
+    if settings.llm_provider == "openai":
+        # OpenAI availability is determined by explicit configuration only; no
+        # live request is made, so no paid call is issued without approval.
+        return openai_configured()
     if settings.llm_provider in {"openai", "openai_compatible"}:
         return bool(
             settings.llm_model
@@ -157,6 +178,51 @@ def qdrant_available() -> bool:
         provider_headers(settings.qdrant_api_key),
         timeout_seconds=0.75,
     )
+
+
+def openai_configured() -> bool:
+    """OpenAI is only usable when explicitly enabled, keyed, and modelled.
+
+    No live network call is made here so no paid request is issued without
+    explicit authorization.
+    """
+    return bool(
+        settings.openai_enabled
+        and settings.openai_api_key
+        and settings.openai_model
+    )
+
+
+def _openai_client():
+    """Lazily construct the official OpenAI SDK client (server-side only)."""
+    try:
+        from openai import OpenAI
+    except ImportError as exc:
+        raise AIProviderError(
+            "The openai Python SDK is not installed. Install it to use the "
+            "OpenAI provider, or keep LLM_PROVIDER=ollama."
+        ) from exc
+    return OpenAI(
+        api_key=settings.openai_api_key,
+        base_url=settings.openai_base_url,
+        timeout=settings.openai_request_timeout_seconds,
+    )
+
+
+def _run_openai_with_retries(fn, max_retries: int, timeout_seconds: float):
+    """Run an OpenAI SDK call with bounded retries for transient failures."""
+    last_error: Exception | None = None
+    for attempt in range(1, int(max_retries) + 1):
+        try:
+            return fn()
+        except Exception as exc:  # noqa: BLE001 - surface provider errors
+            last_error = exc
+            if attempt >= int(max_retries):
+                break
+            sleep(min(2.0 * attempt, 10.0))
+    raise AIProviderError(
+        f"OpenAI provider failed after {int(max_retries)} attempt(s): {last_error}"
+    ) from last_error
 
 
 def generate_embedding(text: str) -> list[float]:
@@ -210,10 +276,15 @@ def generate_embedding(text: str) -> list[float]:
 def generate_answer(
     question: str,
     context: Sequence[tuple[str, int, str]],
-) -> str:
+) -> LLMGeneration:
     provider = settings.llm_provider
     if provider not in {"ollama", "openai", "openai_compatible"}:
         raise RuntimeError("No LLM provider is configured.")
+    if provider == "openai" and not openai_configured():
+        raise AIProviderError(
+            "The OpenAI provider is not enabled. Set OPENAI_ENABLED=true, "
+            "OPENAI_API_KEY, and OPENAI_MODEL to authorize cloud inference."
+        )
     if not llm_available():
         raise RuntimeError("The configured LLM provider is unavailable.")
     validate_service_url(settings.llm_base_url)
@@ -233,6 +304,14 @@ def generate_answer(
         "Reference evidence using [path:line] citations.\n\n"
         f"Evidence:\n{context_text}\n\nQuestion:\n{question}"
     )
+    system_prompt = (
+        "You are a repository-grounded software engineering assistant. "
+        "The supplied source evidence is the complete source of truth. "
+        "Do not use prior knowledge to invent APIs, inputs, or behavior. "
+        "If evidence is insufficient, say so. Cite every concrete claim "
+        "with a supplied [path:line] reference."
+    )
+    started_at = perf_counter()
 
     if provider == "ollama":
         with httpx.Client(
@@ -248,13 +327,7 @@ def generate_answer(
                     "messages": [
                         {
                             "role": "system",
-                            "content": (
-                                "You are a repository-grounded software engineering assistant. "
-                                "The supplied source evidence is the complete source of truth. "
-                                "Do not use prior knowledge to invent APIs, inputs, or behavior. "
-                                "If evidence is insufficient, say so. Cite every concrete claim "
-                                "with a supplied [path:line] reference."
-                            ),
+                            "content": system_prompt,
                         },
                         {"role": "user", "content": prompt},
                     ],
@@ -265,12 +338,69 @@ def generate_answer(
                     },
                 },
             )
-            message = data.get("message")
-            content = message.get("content") if isinstance(message, dict) else None
-            if not isinstance(content, str):
-                raise AIProviderError("Configured LLM returned no message content.")
-            return content.strip()
+        message = data.get("message")
+        content = message.get("content") if isinstance(message, dict) else None
+        if not isinstance(content, str):
+            raise AIProviderError("Configured LLM returned no message content.")
+        latency_ms = round((perf_counter() - started_at) * 1000, 3)
+        # Ollama does not return reliable token usage; report zero rather than
+        # fabricate numbers.
+        return LLMGeneration(
+            content=content.strip(),
+            input_tokens=0,
+            output_tokens=0,
+            total_tokens=0,
+            provider="ollama",
+            model=settings.llm_model,
+            latency_ms=latency_ms,
+        )
 
+    if provider == "openai":
+        if not openai_configured():
+            raise AIProviderError(
+                "The OpenAI provider is not enabled. Set OPENAI_ENABLED=true, "
+                "OPENAI_API_KEY, and OPENAI_MODEL to authorize cloud inference."
+            )
+
+        def _call() -> object:
+            client = _openai_client()
+            return client.responses.create(
+                model=settings.openai_model,
+                input=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": prompt},
+                ],
+            )
+
+        response = _run_openai_with_retries(
+            _call,
+            settings.openai_max_retries,
+            timeout_seconds,
+        )
+        content = getattr(response, "output_text", None) or ""
+        if not isinstance(content, str) or not content.strip():
+            raise AIProviderError("OpenAI provider returned no message content.")
+        usage = getattr(response, "usage", None) or {}
+        input_tokens = int(
+            getattr(usage, "input_tokens", usage.get("input_tokens", 0) if isinstance(usage, dict) else 0)
+            or 0
+        )
+        output_tokens = int(
+            getattr(usage, "output_tokens", usage.get("output_tokens", 0) if isinstance(usage, dict) else 0)
+            or 0
+        )
+        latency_ms = round((perf_counter() - started_at) * 1000, 3)
+        return LLMGeneration(
+            content=content.strip(),
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
+            total_tokens=input_tokens + output_tokens,
+            provider="openai",
+            model=settings.openai_model,
+            latency_ms=latency_ms,
+        )
+
+    # openai_compatible preserves the existing HTTP behavior.
     with httpx.Client(
         timeout=httpx.Timeout(timeout_seconds),
         headers=provider_headers(settings.llm_api_key),
@@ -285,13 +415,7 @@ def generate_answer(
                 "messages": [
                     {
                         "role": "system",
-                        "content": (
-                            "You are a repository-grounded software engineering assistant. "
-                            "The supplied source evidence is the complete source of truth. "
-                            "Do not use prior knowledge to invent APIs, inputs, or behavior. "
-                            "If evidence is insufficient, say so. Cite every concrete claim "
-                            "with a supplied [path:line] reference."
-                        ),
+                        "content": system_prompt,
                     },
                     {"role": "user", "content": prompt},
                 ],
@@ -308,7 +432,19 @@ def generate_answer(
         content = message.get("content") if isinstance(message, dict) else None
         if not isinstance(content, str):
             raise AIProviderError("Configured LLM returned no message content.")
-        return content.strip()
+        latency_ms = round((perf_counter() - started_at) * 1000, 3)
+        usage = data.get("usage") or {}
+        input_tokens = int(usage.get("prompt_tokens", 0) or 0)
+        output_tokens = int(usage.get("completion_tokens", 0) or 0)
+        return LLMGeneration(
+            content=content.strip(),
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
+            total_tokens=input_tokens + output_tokens,
+            provider="openai_compatible",
+            model=settings.llm_model,
+            latency_ms=latency_ms,
+        )
 
 
 def cosine_similarity(left: Sequence[float], right: Sequence[float]) -> float:

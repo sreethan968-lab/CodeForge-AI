@@ -20,6 +20,9 @@ class ProviderStatus(BaseModel):
     llm_num_predict: int
     llm_max_context_chars: int
     llm_temperature: float
+    openai_enabled: bool
+    openai_model: str
+    openai_configured: bool
 
 
 class EmbeddingSummary(BaseModel):

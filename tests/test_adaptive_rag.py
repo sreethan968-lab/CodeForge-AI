@@ -5,10 +5,23 @@ from pathlib import Path
 from app.models.ai import Citation
 from app.models.repository_file import RepositoryFile
 from app.agents import rag_graph
+from app.services.ai_provider import LLMGeneration
 from app.services.claim_verification import (
     ClaimVerificationReport,
     VerificationResult,
 )
+
+
+def _generation(content: str = "The function foo is defined in src/example.py.") -> LLMGeneration:
+    return LLMGeneration(
+        content=content,
+        input_tokens=0,
+        output_tokens=0,
+        total_tokens=0,
+        provider="ollama",
+        model="qwen2.5-coder:7b",
+        latency_ms=1.0,
+    )
 
 
 def _file() -> RepositoryFile:
@@ -63,7 +76,7 @@ def _install_mocks(monkeypatch, verify_sequence):
 
     def fake_generate(question, context):
         calls["generate"] += 1
-        return "The function foo is defined in src/example.py."
+        return _generation()
 
     def fake_verify(*args, **kwargs):
         calls["verify"] += 1

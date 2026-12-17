@@ -145,14 +145,14 @@ def synthesize_draft(state: DraftState) -> DraftState:
             for item in evidence
         ])
     visible_evidence = citations_in_context(evidence, context)
-    draft = generate_answer(
+    generation = generate_answer(
         f"{instruction}\nRepository request: {state['query']}",
         context,
     )
-    draft = validate_answer_citations(draft, visible_evidence)
+    draft = validate_answer_citations(generation.content, visible_evidence)
     return {
         "draft": draft,
-        "generation_ms": round((perf_counter() - started_at) * 1000, 3),
+        "generation_ms": generation.latency_ms,
         "context_chars": context_char_count(context),
     }
 

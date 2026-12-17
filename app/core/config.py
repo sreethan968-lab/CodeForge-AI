@@ -97,6 +97,28 @@ class Settings:
     ).rstrip("/")
     embedding_model: str = os.getenv("EMBEDDING_MODEL", "nomic-embed-text")
     embedding_api_key: str = os.getenv("EMBEDDING_API_KEY", "")
+    # Embeddings are intentionally retained on the local Nomic model for both
+    # inference providers. Do not route repository embeddings to a cloud LLM
+    # provider without explicit, separate authorization.
+    embedding_provider_locked_to_ollama: bool = (
+        os.getenv("EMBEDDING_PROVIDER_LOCKED_TO_OLLAMA", "true").strip().lower()
+        == "true"
+    )
+    # Optional OpenAI LLM provider. Disabled by default so no repository
+    # content is ever sent to a cloud provider without explicit authorization.
+    openai_enabled: bool = (
+        os.getenv("OPENAI_ENABLED", "false").strip().lower() == "true"
+    )
+    openai_base_url: str = os.getenv(
+        "OPENAI_BASE_URL", "https://api.openai.com/v1"
+    ).rstrip("/")
+    openai_api_key: str = os.getenv("OPENAI_API_KEY", "")
+    # Selectable via environment; never hard-code an assumed-available model.
+    openai_model: str = os.getenv("OPENAI_MODEL", "")
+    openai_request_timeout_seconds: float = float(
+        os.getenv("OPENAI_REQUEST_TIMEOUT_SECONDS", "45")
+    )
+    openai_max_retries: int = int(os.getenv("OPENAI_MAX_RETRIES", "3"))
     qdrant_url: str = os.getenv("QDRANT_URL", "http://127.0.0.1:6333").rstrip("/")
     qdrant_api_key: str = os.getenv("QDRANT_API_KEY", "")
     qdrant_collection: str = os.getenv("QDRANT_COLLECTION", "codeforge")

@@ -48,6 +48,9 @@ class RAGState(TypedDict, total=False):
     generation_ms: float
     verification_ms: float
     context_chars: int
+    input_tokens: int
+    output_tokens: int
+    total_tokens: int
     verification_report: dict[str, object] | None
     retry_count: int
     max_retries: int
@@ -109,12 +112,15 @@ def synthesize_node(state: RAGState) -> RAGState:
         (item.path, item.start_line, item.snippet) for item in citations
     ])
     visible_citations = citations_in_context(citations, context)
-    answer = generate_answer(state["question"], context)
-    answer = validate_answer_citations(answer, visible_citations)
+    generation = generate_answer(state["question"], context)
+    answer = validate_answer_citations(generation.content, visible_citations)
     return {
         "answer": answer,
-        "generation_ms": round((perf_counter() - started_at) * 1000, 3),
+        "generation_ms": generation.latency_ms,
         "context_chars": context_char_count(context),
+        "input_tokens": generation.input_tokens,
+        "output_tokens": generation.output_tokens,
+        "total_tokens": generation.total_tokens,
         "sufficient_evidence": None,
     }
 
@@ -309,6 +315,9 @@ def run_rag_graph(
         generation_ms=result.get("generation_ms", 0.0),
         verification_ms=result.get("verification_ms", 0.0),
         context_chars=result.get("context_chars", 0),
+        input_tokens=result.get("input_tokens", 0),
+        output_tokens=result.get("output_tokens", 0),
+        total_tokens=result.get("total_tokens", 0),
         verification_report=result.get("verification_report"),
         retry_count=result.get("retry_count", 0),
         sufficient_evidence=result.get("sufficient_evidence"),

@@ -9,6 +9,7 @@ from app.models.ai import ProviderStatus
 from app.services.ai_provider import (
     embedding_available,
     llm_available,
+    openai_configured,
     qdrant_available,
     safe_service_origin,
 )
@@ -50,4 +51,7 @@ def providers_status() -> ProviderStatus:
         llm_num_predict=settings.llm_num_predict,
         llm_max_context_chars=settings.llm_max_context_chars,
         llm_temperature=settings.llm_temperature,
+        openai_enabled=settings.openai_enabled,
+        openai_model=settings.openai_model,
+        openai_configured=openai_configured(),
     )
