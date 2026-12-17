@@ -124,3 +124,53 @@ def get_file_structure(
         can_index=False,
         symbols=[CodeSymbol(**dict(symbol)) for symbol in rows],
     )
+
+
+def find_symbols(
+    repository_id: str,
+    path: str | None = None,
+    name: str | None = None,
+    kind: str | None = None,
+    parent_name: str | None = None,
+) -> list[CodeSymbol]:
+    """Read-only symbol lookup used by deterministic claim verification."""
+    conditions: list[str] = ["repository_symbols.repository_id = ?"]
+    parameters: list[object] = [repository_id]
+    if path is not None:
+        conditions.append("repository_symbols.path = ?")
+        parameters.append(path)
+    if name is not None:
+        conditions.append("repository_symbols.name = ?")
+        parameters.append(name)
+    if kind is not None:
+        conditions.append("repository_symbols.kind = ?")
+        parameters.append(kind)
+    if parent_name is not None:
+        conditions.append("repository_symbols.parent_name = ?")
+        parameters.append(parent_name)
+
+    query = """
+        SELECT repository_symbols.symbol_id,
+               repository_symbols.repository_id,
+               repository_symbols.path,
+               repository_symbols.object_id,
+               repository_file_analysis.language,
+               repository_symbols.name,
+               repository_symbols.kind,
+               repository_symbols.signature,
+               repository_symbols.start_line,
+               repository_symbols.end_line,
+               repository_symbols.parent_name
+        FROM repository_symbols
+        JOIN repository_file_analysis
+            USING (repository_id, path)
+        WHERE """ + " AND ".join(conditions) + """
+        ORDER BY repository_symbols.path,
+                 repository_symbols.start_line,
+                 repository_symbols.symbol_id
+    """
+
+    with get_connection() as connection:
+        rows = connection.execute(query, parameters).fetchall()
+
+    return [CodeSymbol(**dict(row)) for row in rows]
