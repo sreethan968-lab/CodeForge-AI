@@ -490,6 +490,7 @@ def query_repository_rag(
             repository_path,
             list_files(repository_id),
             request.message,
+            provider=request.provider,
         )
     except AIProviderError as exc:
         raise HTTPException(502, str(exc)) from exc

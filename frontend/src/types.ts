@@ -15,3 +15,13 @@ export type ViewId =
   | 'tests'
   | 'activity'
   | 'settings'
+
+export type AIProvider = 'ollama' | 'openai'
+
+export type ModelAvailability = {
+  provider: AIProvider
+  label: string
+  available: boolean
+  configured: boolean
+  local: boolean
+}

@@ -57,6 +57,9 @@ class RAGState(TypedDict, total=False):
     sufficient_evidence: bool | None
     abstained: bool
     refined_query: str | None
+    provider: str | None
+    llm_provider: str | None
+    llm_model: str | None
 
 
 def _empty_answer(reason: str) -> str:
@@ -112,7 +115,11 @@ def synthesize_node(state: RAGState) -> RAGState:
         (item.path, item.start_line, item.snippet) for item in citations
     ])
     visible_citations = citations_in_context(citations, context)
-    generation = generate_answer(state["question"], context)
+    generation = generate_answer(
+        state["question"],
+        context,
+        provider=state.get("provider"),
+    )
     answer = validate_answer_citations(generation.content, visible_citations)
     return {
         "answer": answer,
@@ -121,6 +128,8 @@ def synthesize_node(state: RAGState) -> RAGState:
         "input_tokens": generation.input_tokens,
         "output_tokens": generation.output_tokens,
         "total_tokens": generation.total_tokens,
+        "llm_provider": generation.provider,
+        "llm_model": generation.model,
         "sufficient_evidence": None,
     }
 
@@ -269,6 +278,7 @@ def run_rag_graph(
     repository_path: Path,
     indexed_files: list[RepositoryFile],
     question: str,
+    provider: str | None = None,
 ) -> RAGResponse:
     graph = StateGraph(RAGState)
     graph.add_node("retrieve", retrieve_node)
@@ -302,14 +312,15 @@ def run_rag_graph(
         "retry_count": 0,
         "citations": [],
         "answer": "",
+        "provider": provider,
     })
 
     return RAGResponse(
         repository_id=repository_id,
         answer=result.get("answer", "No answer was produced."),
         citations=result.get("citations", []),
-        provider=settings.llm_provider,
-        model=settings.llm_model,
+        provider=result.get("llm_provider", settings.llm_provider),
+        model=result.get("llm_model", settings.llm_model),
         retrieval_mode=result.get("retrieval_mode", "none"),
         retrieval_ms=result.get("retrieval_ms", 0.0),
         generation_ms=result.get("generation_ms", 0.0),

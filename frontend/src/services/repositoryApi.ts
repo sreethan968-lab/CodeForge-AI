@@ -497,6 +497,9 @@ export interface ProviderStatus {
   llm_num_predict: number
   llm_max_context_chars: number
   llm_temperature: number
+  openai_enabled: boolean
+  openai_model: string
+  openai_configured: boolean
 }
 
 export async function getProviderStatus(): Promise<ProviderStatus> {
@@ -554,18 +557,26 @@ export interface RAGResponse {
   retrieval_ms: number
   generation_ms: number
   context_chars: number
+  input_tokens: number
+  output_tokens: number
+  total_tokens: number
+  verification_report: any
+  retry_count: number
+  sufficient_evidence: boolean | null
+  abstained: boolean
 }
 
 export async function queryRepositoryRAG(
   repositoryId: string,
-  message: string
+  message: string,
+  provider?: string
 ): Promise<RAGResponse> {
   const response = await fetch(
     `/api/repositories/${encodeURIComponent(repositoryId)}/rag/query`,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message }),
+      body: JSON.stringify({ message, provider }),
     }
   )
   if (!response.ok) {

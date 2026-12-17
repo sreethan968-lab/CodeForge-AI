@@ -74,7 +74,7 @@ def _install_mocks(monkeypatch, verify_sequence):
         calls["retrieve"] += 1
         return "hybrid", [_citation()]
 
-    def fake_generate(question, context):
+    def fake_generate(question, context, **kwargs):
         calls["generate"] += 1
         return _generation()
 

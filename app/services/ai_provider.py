@@ -139,13 +139,17 @@ def probe_http(
 
 
 def llm_available() -> bool:
-    if settings.llm_provider == "ollama":
+    return _provider_available(settings.llm_provider)
+
+
+def _provider_available(provider: str) -> bool:
+    if provider == "ollama":
         return probe_http(f"{settings.llm_base_url}/api/tags")
-    if settings.llm_provider == "openai":
+    if provider == "openai":
         # OpenAI availability is determined by explicit configuration only; no
         # live request is made, so no paid call is issued without approval.
         return openai_configured()
-    if settings.llm_provider in {"openai", "openai_compatible"}:
+    if provider == "openai_compatible":
         return bool(
             settings.llm_model
             and probe_http(
@@ -276,16 +280,17 @@ def generate_embedding(text: str) -> list[float]:
 def generate_answer(
     question: str,
     context: Sequence[tuple[str, int, str]],
+    provider: str | None = None,
 ) -> LLMGeneration:
-    provider = settings.llm_provider
-    if provider not in {"ollama", "openai", "openai_compatible"}:
+    effective_provider = provider or settings.llm_provider
+    if effective_provider not in {"ollama", "openai", "openai_compatible"}:
         raise RuntimeError("No LLM provider is configured.")
-    if provider == "openai" and not openai_configured():
+    if effective_provider == "openai" and not openai_configured():
         raise AIProviderError(
             "The OpenAI provider is not enabled. Set OPENAI_ENABLED=true, "
             "OPENAI_API_KEY, and OPENAI_MODEL to authorize cloud inference."
         )
-    if not llm_available():
+    if not _provider_available(effective_provider):
         raise RuntimeError("The configured LLM provider is unavailable.")
     validate_service_url(settings.llm_base_url)
     timeout_seconds = min(
@@ -313,7 +318,7 @@ def generate_answer(
     )
     started_at = perf_counter()
 
-    if provider == "ollama":
+    if effective_provider == "ollama":
         with httpx.Client(
             timeout=httpx.Timeout(timeout_seconds),
             headers=provider_headers(settings.llm_api_key),
@@ -355,7 +360,7 @@ def generate_answer(
             latency_ms=latency_ms,
         )
 
-    if provider == "openai":
+    if effective_provider == "openai":
         if not openai_configured():
             raise AIProviderError(
                 "The OpenAI provider is not enabled. Set OPENAI_ENABLED=true, "

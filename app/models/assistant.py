@@ -7,6 +7,7 @@ from app.models.search import SearchResult
 
 class AssistantRequest(BaseModel):
     message: str = Field(min_length=2, max_length=1000)
+    provider: str | None = None
 
 
 class AssistantResponse(BaseModel):
