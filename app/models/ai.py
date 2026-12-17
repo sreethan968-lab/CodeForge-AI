@@ -53,3 +53,7 @@ class RAGResponse(BaseModel):
     retrieval_ms: float = 0
     generation_ms: float = 0
     context_chars: int = 0
+    verification_report: dict[str, object] | None = None
+    retry_count: int = 0
+    sufficient_evidence: bool | None = None
+    abstained: bool = False
