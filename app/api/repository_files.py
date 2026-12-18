@@ -26,6 +26,7 @@ from app.models.workflow_run import (
 )
 from app.models.agent_draft import AgentDraft, AgentDraftRequest
 from app.models.ai import EmbeddingSummary, RAGResponse, ProviderStatus
+from app.models.graph import GraphData
 from app.services.repository_service import WORKSPACE
 from app.services.repository_storage import get_repository
 from app.services.file_storage import list_files, get_file
@@ -49,6 +50,7 @@ from app.services.ai_provider import AIProviderError
 from app.agents.rag_graph import run_rag_graph
 from app.agents.workflow_graph import run_workflow_draft_graph
 from app.services.code_parsing.registry import parser_registry
+from app.services.graph_service import build_graph
 from app.services.symbol_indexer import (
     index_file_structure,
     index_repository_structure,
@@ -540,3 +542,17 @@ def semantic_search_repository(
         retrieval_mode=mode,
         retrieval_ms=round((perf_counter() - started_at) * 1000, 3),
     )
+
+
+@router.get(
+    "/{repository_id}/graph",
+    response_model=GraphData,
+)
+def get_repository_graph(repository_id: str):
+    require_repository(repository_id)
+
+    repository_path = WORKSPACE / repository_id
+    if not repository_path.is_dir():
+        raise HTTPException(404, "Local repository is unavailable.")
+
+    return build_graph(repository_id)

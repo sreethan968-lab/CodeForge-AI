@@ -7,6 +7,7 @@ import { DemoView } from './views/DemoView.tsx'
 import { RepositoriesView } from './views/RepositoriesView.tsx'
 import { AnalysisView } from './views/AnalysisView.tsx'
 import { AssistantView } from './views/AssistantView.tsx'
+import { RepositoryGraphView } from './views/RepositoryGraphView.tsx'
 import { TestsView } from './views/TestsView.tsx'
 import { ActivityView } from './views/ActivityView.tsx'
 import { SettingsView } from './views/SettingsView.tsx'
@@ -40,6 +41,8 @@ function App() {
         return <RepositoriesView />
       case 'analysis':
         return <AnalysisView />
+      case 'graph':
+        return <RepositoryGraphView />
       case 'assistant':
         return <AssistantView />
       case 'tests':

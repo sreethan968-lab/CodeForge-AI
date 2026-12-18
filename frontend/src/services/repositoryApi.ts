@@ -1,4 +1,7 @@
 import { apiFetch as fetch } from './apiClient.ts'
+import type { RAGCitation, RAGResponse } from '../types.ts'
+
+export type { RAGCitation, RAGResponse }
 
 export interface RepositoryMetadata {
   id: string
@@ -537,35 +540,6 @@ export async function indexRepositoryEmbeddings(
   return response.json()
 }
 
-export interface RAGCitation {
-  repository_id: string
-  path: string
-  object_id: string
-  language: string
-  start_line: number
-  end_line: number
-  snippet: string
-}
-
-export interface RAGResponse {
-  repository_id: string
-  answer: string
-  citations: RAGCitation[]
-  provider: string
-  model: string
-  retrieval_mode: 'hybrid' | 'lexical' | 'none'
-  retrieval_ms: number
-  generation_ms: number
-  context_chars: number
-  input_tokens: number
-  output_tokens: number
-  total_tokens: number
-  verification_report: any
-  retry_count: number
-  sufficient_evidence: boolean | null
-  abstained: boolean
-}
-
 export async function queryRepositoryRAG(
   repositoryId: string,
   message: string,
@@ -585,6 +559,25 @@ export async function queryRepositoryRAG(
       typeof error?.detail === 'string'
         ? error.detail
         : 'Unable to query repository RAG.'
+    )
+  }
+  return response.json()
+}
+
+import type { GraphData } from '../types.ts'
+
+export async function getRepositoryGraph(
+  repositoryId: string
+): Promise<GraphData> {
+  const response = await fetch(
+    `/api/repositories/${encodeURIComponent(repositoryId)}/graph`
+  )
+  if (!response.ok) {
+    const error = await response.json().catch(() => null)
+    throw new Error(
+      typeof error?.detail === 'string'
+        ? error.detail
+        : 'Unable to load repository graph.'
     )
   }
   return response.json()

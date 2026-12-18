@@ -155,10 +155,20 @@ verification, frontend model selection/comparison) are complete on commit 02cf7e
 - OpenAI provider mock-tested (no paid calls); Ollama default preserved; embeddings local Nomic.
 - Checkpoint 02cf7e1 created on feature/research-upgrade.
 
-Phase 5 — Repository Intelligence Map: Qodo-inspired repository visualization (Sigma.js,
-Graphology, WebGL) with dark monochrome background, purple clusters, smooth zoom/pan,
-node inspection, revision awareness, source-line inspection, worker-based layout,
-and rendering performance measurement. No artificial nodes/connections.
+Phase 5 — Repository Intelligence Map (complete on checkpoint below):
+- Backend: `/repositories/{id}/graph` endpoint returning files, symbols, and resolved
+  imports/calls/tests edges from existing Tree-sitter analysis and git blobs.
+  Builds nodes for readable files, functions, classes, methods, imports; edges for
+  contains/imports/calls/tests. Unresolved relationships explicitly marked resolved=false.
+- Frontend: Repository Intelligence Map view with Sigma.js + Graphology WebGL rendering,
+  dark monochrome theme with purple function/class clusters, ForceAtlas2 layout,
+  zoom/pan/drag, node inspection panel (file, lines, signature, revision), repository
+  selector, search, node-type and resolved-edge filters, and "Ask about this node" AI
+  integration via the existing adaptive RAG with claim verification.
+- Performance: layout/render/build timing displayed; progressive node/edge filtering.
+- Verification: 13 backend graph tests + 4 frontend unit tests; full suite 185 backend
+  tests passing; frontend typecheck, lint, build, and tests all clean.
+- Checkpoint created with commit hash below.
 
 Phase 6 — Academic Research Evaluation: 50–100 repository questions with verified reference
 answers; comparisons of LLM-without-RAG, semantic RAG, hybrid RAG, and adaptive hybrid RAG

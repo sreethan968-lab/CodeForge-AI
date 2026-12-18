@@ -8,6 +8,7 @@ CODEFORGE AI is a repository-aware developer workspace. It imports public GitHub
 - **Read-only source understanding:** safe tracked-file indexing, bounded UTF-8 previews, and opt-in Tree-sitter parsing for Python, JavaScript, and TypeScript.
 - **Search:** SQLite BM25-style keyword search and provider-generated embeddings. Hybrid search combines these sources and falls back to local SQLite embeddings when Qdrant is unavailable.
 - **Repository assistant:** LangGraph retrieval and synthesis through the configured LLM, source citations checked against retrieved paths and line ranges, and retrieval/generation/context measurements.
+- **Repository intelligence map:** interactive Sigma.js/Graphology visualization of files, functions, classes, imports, calls, and test relationships with resolved/unresolved edge marking, node inspection, search/filters, and per-node adaptive-RAG queries.
 - **Review-only workflows:** LangGraph debug, refactor, and test drafts; drafts and decisions can be retained in the approval log. Approval does not execute commands, apply patches, or run generated tests.
 - **Provider and resource status:** configurable local Ollama or hosted OpenAI-compatible endpoints. Hosted provider credentials remain server-side.
 
@@ -125,6 +126,7 @@ FastAPI docs are at `http://127.0.0.1:8000/docs`.
 | `POST` | `/repositories/{id}/workflow/draft` | Generate a review-only debug/refactor/test draft |
 | `POST` | `/repositories/{id}/workflow/runs` | Persist a draft for explicit approval review |
 | `GET` | `/repositories/{id}/workflow/runs` | Read workflow approval history |
+| `GET` | `/repositories/{id}/graph` | Repository intelligence graph (nodes/edges) |
 | `GET` | `/providers/status` | Check configured provider availability/resources |
 | `GET` | `/evaluation/summary` | Local indexing/workflow coverage counts |
 
@@ -137,9 +139,10 @@ Run from the root:
 Set-Location frontend
 npm run lint
 npm run build
+npm run test
 ```
 
-The backend tests do not require live AI services; tests mock provider boundaries. The frontend build type-checks and bundles the app. Oxlint currently reports four existing React `set-state-in-effect` warnings in the Code Explorer.
+The backend tests do not require live AI services; tests mock provider boundaries. The frontend build type-checks and bundles the app, oxlint is clean, and Vitest covers the graph view.
 
 ### Retrieval evaluation
 

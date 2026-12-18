@@ -7,6 +7,7 @@ import {
   ListChecks,
   Settings,
   Terminal,
+  Share2,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -30,6 +31,7 @@ export const primaryNav: NavItem[] = [
   },
   { id: 'assistant', label: 'Assistant', icon: Terminal, availability: 'Local RAG · provider-dependent' },
   { id: 'analysis', label: 'Search', icon: Braces, availability: 'Keyword + semantic' },
+  { id: 'graph', label: 'Intelligence map', icon: Share2, availability: 'Repository graph' },
   { id: 'tests', label: 'Workflows', icon: ListChecks, availability: 'Review-only drafts' },
 ]
 

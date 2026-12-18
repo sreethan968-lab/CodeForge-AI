@@ -31,6 +31,8 @@ Local CORS defaults are limited to Vite origins. The Render API requires a stron
 | `app/services/ai_provider.py` | Validated provider HTTP requests, real embeddings/chat calls, and optional Qdrant APIs |
 | `app/services/embedding_indexer.py` | Incremental embedding persistence and repository/revision-scoped hybrid retrieval |
 | `app/services/citation_validation.py` | Remove model citations outside retrieved path/line evidence and add source references if omitted |
+| `app/services/graph_service.py` | Build the repository intelligence graph from indexed symbols and git blobs (files, functions, classes, methods, imports, calls, tests) with resolved/unresolved edges |
+| `app/models/graph.py` | Typed graph node/edge/data/statistic models |
 | `app/agents/rag_graph.py` | LangGraph retrieval and optional LLM synthesis with latency/context measurements |
 | `app/agents/workflow_graph.py` | LangGraph retrieve/draft flow for debug, refactor, and test requests |
 | `app/services/workflow_storage.py` | Persist human review records, decisions, and the draft text |
@@ -53,6 +55,10 @@ The verified local configuration used Ollama `qwen2.5-coder:7b` for chat and `no
 RAG uses LangGraph retrieve and synthesize nodes. Retrieval and generation durations, context character count, and source citations are returned. Citation checking verifies cited file paths and line numbers against retrieved chunks; it cannot prove that every natural-language assertion is correct.
 
 Qdrant integration can create and validate a cosine collection, upsert points, search with repository/provider/model filters, and remove stale paths during refresh. It falls back to local SQLite retrieval when unavailable. The integration is not declared operational until an actual Qdrant instance passes live collection, dimension, insertion, and filtered retrieval checks. Docker Desktop is currently blocked on administrator-required installation.
+
+## Repository intelligence graph
+
+The `/repositories/{id}/graph` endpoint builds a visualization graph from existing indexed data only. It creates file nodes for readable tracked files and symbol nodes for indexed functions, classes, methods, and imports. Edges model `contains` (file-to-symbol), `imports` (import-to-resolved-definition-or-module), `calls` (function-to-function from statically resolvable direct calls), and `tests` (test-to-referenced-symbols). Import and call resolution read source through Git blob object IDs (no checkout) and only emit edges when the target symbol or module is found in the repository; otherwise the edge is marked `resolved: false`. The graph builder never fabricates nodes or connections. The frontend renders the graph with Sigma.js/Graphology (WebGL) in dark monochrome with purple function/class clusters, force-directed layout, zoom/pan, node inspection, search and filters, and optional per-node adaptive-RAG queries routed through the existing claim-verification pipeline.
 
 ## Browser and review boundaries
 
