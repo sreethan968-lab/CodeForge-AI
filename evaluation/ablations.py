@@ -77,6 +77,7 @@ def _run_variant(
         "category": question["category"],
         "repo": question["repo"],
         "variant": variant,
+        "architecture": variant,  # _score_row reads this key
         "error": None,
     }
     try:

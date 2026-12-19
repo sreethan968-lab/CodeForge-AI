@@ -138,23 +138,32 @@ def _lexical_only_retrieval(
     file_lookup = {f.path: f for f in files}
     citations = []
     for candidate in lexical[:limit]:
-        path = str(candidate["path"])
+        # search_repository returns SearchResult (pydantic) objects; normalize.
+        if isinstance(candidate, dict):
+            path = str(candidate["path"])
+            object_id = str(candidate["object_id"])
+            start_line = int(candidate["start_line"])
+            end_line = max(start_line, int(candidate.get("end_line", start_line)))
+            snippet = str(candidate.get("snippet") or "")
+        else:
+            path = str(candidate.path)
+            object_id = str(candidate.object_id)
+            start_line = max(1, int(candidate.start_line))
+            end_line = max(start_line, int(getattr(candidate, "end_line", start_line) or start_line))
+            snippet = str(getattr(candidate, "snippet", "") or "")
         file = file_lookup.get(path)
         if file is None:
             continue
-        start_line = max(1, int(candidate["start_line"]))
-        end_line = max(start_line, int(candidate["end_line"]))
-        snippet = str(candidate.get("snippet") or "")
         if not snippet:
             try:
                 content = read_file_content(repository_path, file)
-                snippet = str(candidate.get("snippet") or "")
+                snippet = str(getattr(candidate, "snippet", "") or "")
             except Exception:
                 snippet = ""
         citations.append({
             "repository_id": repository_id,
             "path": path,
-            "object_id": str(candidate["object_id"]),
+            "object_id": object_id,
             "language": file.language,
             "start_line": start_line,
             "end_line": end_line,
