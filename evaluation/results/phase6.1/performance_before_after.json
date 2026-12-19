@@ -1,0 +1,89 @@
+{
+  "label": "PERFORMANCE_BEFORE_AFTER",
+  "before": {
+    "index": {
+      "fastapi_embeddings": 900,
+      "codeforge_ai_embeddings": 35
+    },
+    "code": "old search_repository (tokenize/score all docs per query), no probe/Qdrant cache, pure-Python cosine, empty semantic/lexical snippets in benchmark helpers",
+    "fastapi_retrieval_stage_ms": {
+      "lexical_search": "3741-5600",
+      "list_embeddings": "4",
+      "embedding_available": "337-360",
+      "query_embedding": "330-340",
+      "qdrant_attempt_unavailable": "1050-1100",
+      "pure_python_cosine_900": "~220",
+      "citation_snippet_build": "~600-700",
+      "total_warm": "6300-8200"
+    },
+    "preliminary_hybrid_mean_retrieval_ms": 11060.9,
+    "note": "Before used the partial 900-embedding fastapi index and the original code path."
+  },
+  "after": {
+    "index": {
+      "fastapi_embeddings": 13891,
+      "codeforge_ai_embeddings": 548,
+      "fastapi_python_embeddings": 4598,
+      "codeforge_ai_python_embeddings": 272
+    },
+    "code": "cached BM25 index, cached availability/Qdrant probes, batched reindex, NumPy similarity with pure-Python fallback",
+    "retrieve_hybrid_warm_ms": {
+      "cu-001:fastapi": {
+        "median_ms": 1595.9,
+        "p95_ms": 1692.2,
+        "timings_ms": [
+          1443.7,
+          1600.5,
+          1595.9,
+          1692.2,
+          1489.2
+        ]
+      },
+      "mf-001:fastapi": {
+        "median_ms": 1479.2,
+        "p95_ms": 2639.4,
+        "timings_ms": [
+          1488.7,
+          2639.4,
+          1442.5,
+          1479.2,
+          1425.3
+        ]
+      },
+      "db-002:fastapi": {
+        "median_ms": 1491.9,
+        "p95_ms": 1563.9,
+        "timings_ms": [
+          1460.4,
+          1563.9,
+          1357.0,
+          1491.9,
+          1538.7
+        ]
+      },
+      "cu-cf-001:codeforge_ai": {
+        "median_ms": 938.7,
+        "p95_ms": 2195.2,
+        "timings_ms": [
+          1236.9,
+          2195.2,
+          858.5,
+          875.6,
+          938.7
+        ]
+      }
+    },
+    "search_repository_cold_first_call_ms": 3983.1,
+    "search_repository_warm_second_call_ms": 17.9,
+    "score_embeddings_matrix_build_ms": 149.7,
+    "score_embeddings_matrix_cached_ms": 0.6,
+    "pure_python_cosine_full_fastapi_set_ms": 4513.5,
+    "embedding_batch_probe": {
+      "single_32_ms": 8861.8,
+      "single_32_per_item_ms": 276.93,
+      "batch_128_ms": 1364.5,
+      "batch_128_per_item_ms": 10.66,
+      "batch_vectors_match_single": true
+    }
+  }
+}

@@ -123,6 +123,63 @@ def test_contradicted_symbol_claim(monkeypatch):
         "find_symbols",
         lambda **_: [],
     )
+    monkeypatch.setattr(
+        claim_verification,
+        "_analysis_status",
+        lambda *_: ("parsed", None),
+    )
+    report = claim_verification.verify_claims(
+        "r" * 32,
+        Path("."),
+        [file],
+        [
+            {
+                "claim_id": "c1",
+                "type": "symbol",
+                "text": "nonexistent",
+                "name": "nonexistent",
+                "path": "src/example.py",
+            }
+        ],
+    )
+    result = report.results[0]
+    assert result.classification == "contradicted"
+    assert "not found in parsed file" in result.reason
+
+
+def test_global_symbol_absence_is_insufficient_without_scope(monkeypatch):
+    file = _file("src/example.py")
+    monkeypatch.setattr(
+        claim_verification.symbol_storage,
+        "find_symbols",
+        lambda **_: [],
+    )
+    report = claim_verification.verify_claims(
+        "r" * 32,
+        Path("."),
+        [file],
+        [
+            {
+                "claim_id": "c1",
+                "type": "symbol",
+                "text": "nonexistent",
+                "name": "nonexistent",
+                "presumed_present": False,
+            }
+        ],
+    )
+    result = report.results[0]
+    assert result.classification == "insufficient_evidence"
+    assert "not treated as a repository contradiction" in result.reason
+
+
+def test_global_symbol_absence_presumed_present_incomplete_is_insufficient(monkeypatch):
+    file = _file("src/example.py")
+    monkeypatch.setattr(
+        claim_verification.symbol_storage,
+        "find_symbols",
+        lambda **_: [],
+    )
     report = claim_verification.verify_claims(
         "r" * 32,
         Path("."),
@@ -137,8 +194,39 @@ def test_contradicted_symbol_claim(monkeypatch):
         ],
     )
     result = report.results[0]
-    assert result.classification == "contradicted"
-    assert "not found" in result.reason
+    assert result.classification == "insufficient_evidence"
+    assert "cannot be distinguished from incomplete indexing" in result.reason
+
+
+def test_symbol_absence_in_incomplete_file_is_insufficient(monkeypatch):
+    file = _file("src/docs.md")
+    monkeypatch.setattr(
+        claim_verification.symbol_storage,
+        "find_symbols",
+        lambda **_: [],
+    )
+    monkeypatch.setattr(
+        claim_verification,
+        "_analysis_status",
+        lambda *_: ("unsupported", None),
+    )
+    report = claim_verification.verify_claims(
+        "r" * 32,
+        Path("."),
+        [file],
+        [
+            {
+                "claim_id": "c1",
+                "type": "symbol",
+                "text": "nonexistent",
+                "name": "nonexistent",
+                "path": "src/docs.md",
+            }
+        ],
+    )
+    result = report.results[0]
+    assert result.classification == "insufficient_evidence"
+    assert "status 'unsupported'" in result.reason
 
 
 def test_supported_method_claim(monkeypatch):
@@ -200,6 +288,16 @@ def test_supported_import_claim_via_file(monkeypatch):
 
 def test_contradicted_import_claim(monkeypatch):
     file = _file("src/example.py")
+    monkeypatch.setattr(
+        claim_verification.symbol_storage,
+        "find_symbols",
+        lambda **_: [],
+    )
+    monkeypatch.setattr(
+        claim_verification,
+        "_analysis_status",
+        lambda *_: ("parsed", None),
+    )
     report = claim_verification.verify_claims(
         "r" * 32,
         Path("."),
@@ -208,13 +306,35 @@ def test_contradicted_import_claim(monkeypatch):
             {
                 "claim_id": "c1",
                 "type": "import",
-                "text": "nonexistent.module",
-                "module": "nonexistent.module",
+                "text": "from src.example import missing",
+                "module": "src.example",
+                "name": "missing",
             }
         ],
     )
     result = report.results[0]
     assert result.classification == "contradicted"
+    assert "does not declare imported name" in result.reason
+
+
+def test_external_import_is_insufficient_evidence(monkeypatch):
+    file = _file("src/example.py")
+    report = claim_verification.verify_claims(
+        "r" * 32,
+        Path("."),
+        [file],
+        [
+            {
+                "claim_id": "c1",
+                "type": "import",
+                "text": "import nonexistent.module",
+                "module": "nonexistent.module",
+            }
+        ],
+    )
+    result = report.results[0]
+    assert result.classification == "insufficient_evidence"
+    assert "external dependency" in result.reason
 
 
 def test_supported_line_range_claim(monkeypatch):
@@ -358,6 +478,126 @@ def test_contradicted_revision_claim(monkeypatch):
     )
     result = report.results[0]
     assert result.classification == "contradicted"
+
+
+def test_extract_claims_finds_paths_symbols_and_citations():
+    answer = (
+        "In `src/example.py`, `APIRoute` is a class. "
+        "`missing_helper` handles requests. See [src/example.py:1]."
+    )
+    claims = claim_verification.extract_claims(
+        answer,
+        context_paths=["src/example.py"],
+    )
+    symbols = {
+        claim["name"]
+        for claim in claims
+        if claim["type"] == "symbol"
+    }
+    line_ranges = [
+        claim for claim in claims if claim["type"] == "line_range"
+    ]
+    assert "APIRoute" in symbols
+    assert "missing_helper" in symbols
+    assert len(line_ranges) == 1
+    assert line_ranges[0]["path"] == "src/example.py"
+    assert line_ranges[0]["start_line"] == 1
+
+
+def test_verify_answer_flags_fabricated_symbol(monkeypatch):
+    file = _file("src/example.py")
+    monkeypatch.setattr(
+        claim_verification.symbol_storage,
+        "find_symbols",
+        lambda **_: [],
+    )
+    monkeypatch.setattr(
+        claim_verification,
+        "_analysis_status",
+        lambda *_: ("parsed", None),
+    )
+    monkeypatch.setattr(
+        claim_verification,
+        "read_file_content",
+        lambda *_: _make_source(["def real():", "    return 1"]),
+    )
+    answer = (
+        "In `src/example.py`, `fabricated_helper` handles requests. "
+        "See [src/example.py:1]."
+    )
+    report = claim_verification.verify_answer(
+        "r" * 32,
+        Path("."),
+        [file],
+        answer,
+    )
+    assert report.has_unsupported_claims is True
+    fabricated = [
+        result
+        for result in report.results
+        if result.claim_type == "symbol"
+        and result.claim_text.find("fabricated_helper") != -1
+    ]
+    assert fabricated
+    # Answer-extracted mentions are non-blocking when they cannot be scoped to
+    # a repository definition (e.g. external base classes). Structured claims
+    # with presumed presence are contradicted by test_contradicted_symbol_claim.
+    assert fabricated[0].classification == "insufficient_evidence"
+    assert fabricated[0].blocking is False
+
+
+def test_verify_answer_allows_correct_nonexistent_statement(monkeypatch):
+    file = _file("src/example.py")
+    monkeypatch.setattr(
+        claim_verification.symbol_storage,
+        "find_symbols",
+        lambda **_: [],
+    )
+    monkeypatch.setattr(
+        claim_verification,
+        "_analysis_status",
+        lambda *_: ("parsed", None),
+    )
+    monkeypatch.setattr(
+        claim_verification,
+        "read_file_content",
+        lambda *_: _make_source(["def real():", "    return 1"]),
+    )
+    answer = (
+        "In `src/example.py`, `fabricated_helper` does not exist. "
+        "See [src/example.py:1]."
+    )
+    report = claim_verification.verify_answer(
+        "r" * 32,
+        Path("."),
+        [file],
+        answer,
+    )
+    assert report.has_unsupported_claims is False
+    assert not [
+        result
+        for result in report.results
+        if result.claim_type == "symbol"
+        and "fabricated_helper" in result.claim_text
+    ]
+
+
+def test_snippet_without_path_is_insufficient(monkeypatch):
+    file = _file("src/example.py")
+    report = claim_verification.verify_claims(
+        "r" * 32,
+        Path("."),
+        [file],
+        [
+            {
+                "claim_id": "c1",
+                "type": "snippet",
+                "text": "snippet",
+                "snippet": "def foo():",
+            }
+        ],
+    )
+    assert report.results[0].classification == "insufficient_evidence"
 
 
 def test_behavior_claim_is_insufficient_evidence(monkeypatch):

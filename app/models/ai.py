@@ -60,3 +60,11 @@ class RAGResponse(BaseModel):
     retry_count: int = 0
     sufficient_evidence: bool | None = None
     abstained: bool = False
+    evidence_status: str | None = None
+    quality: float = 0.0
+    missing_entities: list[dict[str, object]] = []
+    incomplete_entities: list[dict[str, object]] = []
+    supported_entities: list[dict[str, object]] = []
+    blocking_claims: list[dict[str, object]] = []
+    retrieval_trace: list[dict[str, object]] = []
+    evidence_assessment: dict[str, object] | None = None

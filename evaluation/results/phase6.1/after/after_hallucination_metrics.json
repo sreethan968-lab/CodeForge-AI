@@ -1,0 +1,243 @@
+{
+  "benchmark_adaptive": {
+    "n": 30,
+    "rows_with_claims": 25,
+    "rows_with_unsupported_claims": 15,
+    "claims_total": 172,
+    "claims_supported": 143,
+    "claims_unsupported": 29,
+    "unsupported_claim_rate": 0.1686
+  },
+  "benchmark_hybrid": {
+    "n": 30,
+    "rows_with_claims": 0,
+    "rows_with_unsupported_claims": 0,
+    "claims_total": 0,
+    "claims_supported": 0,
+    "claims_unsupported": 0,
+    "unsupported_claim_rate": null
+  },
+  "ablation_full_adaptive": {
+    "n": 30,
+    "rows_with_claims": 25,
+    "rows_with_unsupported_claims": 14,
+    "claims_total": 175,
+    "claims_supported": 142,
+    "claims_unsupported": 33,
+    "unsupported_claim_rate": 0.1886
+  },
+  "ablation_hybrid_no_verify": {
+    "n": 30,
+    "rows_with_claims": 0,
+    "rows_with_unsupported_claims": 0,
+    "claims_total": 0,
+    "claims_supported": 0,
+    "claims_unsupported": 0,
+    "unsupported_claim_rate": null
+  },
+  "verifier_confusion_matrix": {
+    "label": "HALLUCINATION_VERIFIER_EXPANDED",
+    "n_examples": 156,
+    "generated_at": "2026-12-19T19:55:45.098596+00:00",
+    "model": {
+      "provider": "deterministic",
+      "model": null
+    },
+    "note": "Labels come from the frozen indexed snapshot/source for static claims and are manual for behavioural claims. The 20 hand-labelled examples are in dev; generated claims are split deterministically. No threshold or blocking behavior is tuned on either split.",
+    "overall": {
+      "n_examples": 156,
+      "confusion_matrix": {
+        "supported": {
+          "supported": 101,
+          "contradicted": 0,
+          "insufficient_evidence": 0
+        },
+        "contradicted": {
+          "supported": 0,
+          "contradicted": 45,
+          "insufficient_evidence": 0
+        },
+        "insufficient_evidence": {
+          "supported": 0,
+          "contradicted": 0,
+          "insufficient_evidence": 10
+        }
+      },
+      "per_class": {
+        "supported": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 101,
+          "fp": 0,
+          "fn": 0
+        },
+        "contradicted": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 45,
+          "fp": 0,
+          "fn": 0
+        },
+        "insufficient_evidence": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 10,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "macro": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "failures": [],
+      "label_distribution": {
+        "contradicted": 45,
+        "insufficient_evidence": 10,
+        "supported": 101
+      },
+      "blocking_distribution": {
+        "False": 10,
+        "True": 146
+      }
+    },
+    "by_split": {
+      "dev": {
+        "n_examples": 88,
+        "confusion_matrix": {
+          "supported": {
+            "supported": 56,
+            "contradicted": 0,
+            "insufficient_evidence": 0
+          },
+          "contradicted": {
+            "supported": 0,
+            "contradicted": 27,
+            "insufficient_evidence": 0
+          },
+          "insufficient_evidence": {
+            "supported": 0,
+            "contradicted": 0,
+            "insufficient_evidence": 5
+          }
+        },
+        "per_class": {
+          "supported": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 56,
+            "fp": 0,
+            "fn": 0
+          },
+          "contradicted": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 27,
+            "fp": 0,
+            "fn": 0
+          },
+          "insufficient_evidence": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 5,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "macro": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "failures": [],
+        "label_distribution": {
+          "contradicted": 27,
+          "insufficient_evidence": 5,
+          "supported": 56
+        },
+        "blocking_distribution": {
+          "False": 5,
+          "True": 83
+        }
+      },
+      "held_out": {
+        "n_examples": 68,
+        "confusion_matrix": {
+          "supported": {
+            "supported": 45,
+            "contradicted": 0,
+            "insufficient_evidence": 0
+          },
+          "contradicted": {
+            "supported": 0,
+            "contradicted": 18,
+            "insufficient_evidence": 0
+          },
+          "insufficient_evidence": {
+            "supported": 0,
+            "contradicted": 0,
+            "insufficient_evidence": 5
+          }
+        },
+        "per_class": {
+          "supported": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 45,
+            "fp": 0,
+            "fn": 0
+          },
+          "contradicted": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 18,
+            "fp": 0,
+            "fn": 0
+          },
+          "insufficient_evidence": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 5,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "macro": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "failures": [],
+        "label_distribution": {
+          "contradicted": 18,
+          "insufficient_evidence": 5,
+          "supported": 45
+        },
+        "blocking_distribution": {
+          "False": 5,
+          "True": 63
+        }
+      }
+    },
+    "failures": [],
+    "label_distribution": {
+      "contradicted": 45,
+      "insufficient_evidence": 10,
+      "supported": 101
+    },
+    "blocking_distribution": {
+      "False": 10,
+      "True": 146
+    }
+  }
+}

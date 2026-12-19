@@ -179,19 +179,48 @@ Phase 6 — Academic Research Evaluation (in progress on branch feature/research
   hybrid RAG, adaptive hybrid+verification) with real local Ollama qwen2.5-coder:7b /
   nomic-embed-text; incremental/resumable JSONL+CSV; per-row scoring (abstention,
   recall@K, MRR, citation precision/reference recall, unsupported-claim rate, latency,
-  retries, tokens where reported). Interim: 100 rows (25 questions x 4 arch), 0 errors.
-- Hallucination/verifier evaluation (evaluation/hallucination_eval.py): 20 labelled claims
-  (12 supported/5 contradicted/3 insufficient_evidence); deterministic verifier macro
-  P/R/F1 1.0 on this set (confusion matrix saved).
-- Ablation harness (evaluation/ablations.py): isolates semantic retrieval, lexical retrieval,
-  claim verification, and adaptive retries.
-- Analysis (evaluation/analyze.py): metrics aggregates, SVG/HTML charts, failure cases.
-- Documented limitations: Ollama client reports 0 token usage (latency/context_chars
-  measured instead); fastapi embeddings at 900 chunks during the run (semantic retrieval
-  reflects that coverage); substantive answer correctness not auto-graded (objective
-  signals + answer text recorded for separate grading).
-- Checkpoint: 78f4baa (infrastructure + interim 100-row results). Full 100-question run
-  and ablations continuing in background; final results/checkpoint pending completion.
+  retries, tokens where reported). The full 100-question run remains resumable at
+  30/100 questions (120/400 benchmark rows, 150/500 ablation rows; 630 configurations
+  untouched, 0 errors). The preliminary n=30 subset and the Phase 6.1 after n=30 subset
+  are complete on a frozen index.
+- Preliminary n=30 baseline: hybrid/adaptive reference recall 0.4778, MRR 0.3747,
+  citation precision 1.0; semantic-only/LLM-only recall 0.0; lexical-only 0.2667.
+  All four nonexistent questions were answered (4 abstention misses, 0 false abstentions).
+  Adaptive/full adaptive claims were 130/130 and 126/126 supported with 0 unsupported.
+- Phase 6.1 after n=30 (frozen index, `evaluation/results/phase6.1/after/`):
+  semantic_rag/semantic_only recall improved 0.0 -> 0.2722 after reindexing; hybrid_rag
+  0.5111 (from 0.4778); adaptive 0.4667; full adaptive 0.4556. Adaptive abstained on
+  7/30: 4 correct nonexistent abstentions, 3 false abstentions (`cu-002`, `am-001`,
+  `am-003`), 0 misses, accuracy 0.9000 (before: 0 abstentions, 4 nonexistent misses,
+  accuracy 0.8667). Adaptive claims 172 total / 143 supported / 29 unsupported
+  (0.1686), with 2 blocking-claim rows; full adaptive 175 / 142 / 33 (0.1886), 2 blocking
+  rows. `cu-002` is a dataset/snapshot mismatch: `get_path_params` is absent from the
+  pinned `fastapi/routing.py` blob (`e29b1d58...`, 6963 lines), so its abstention is
+  correct for this snapshot even though the dataset expects an answer. The after run
+  writes only to `phase6.1/after/`; the main benchmark JSONL remains at 120/150 rows.
+- Labelled verifier evaluation expanded (`evaluation/labelled_verifier_eval.py`):
+  156 examples (88 dev / 68 held-out; 101 supported, 45 contradicted, 10
+  insufficient_evidence), deterministic macro P/R/F1 1.0 on overall and both splits,
+  0 failures. The original 20-example sanity set is retained in history. Labels come
+  from the frozen snapshot/source for static claims and are manual for behavioural claims.
+- Phase 6.1 retrieval/indexing fixes: BM25 index cache with revision keys, embedding
+  availability/probe cache, batched embedding generation, NumPy matrix retrieval with a
+  pure-Python fallback, and claim extraction/verification for file/symbol/line/import/
+  snippet claims plus absence handling. fastapi reindexed to 13,891 embeddings / 4,598
+  Python chunks; codeforge_ai to 548 / 272. Frozen manifest and reindex JSON are under
+  `evaluation/results/phase6.1/`; `evaluation/run_after.py` verifies the frozen manifest
+  before each after-run.
+- Analysis/reports: `evaluation/analysis_preliminary.py` for the n=30 baseline and
+  `evaluation/analysis_after.py` for the before/after comparison, CSVs, charts, and
+  `evaluation/reports/PHASE6.1_AFTER_REPORT.md` / `AFTER_FINDINGS_SUMMARY.md`.
+  Documented limitations: Ollama reports 0 token usage (latency/context_chars measured);
+  the full 100-question benchmark is incomplete; n=30 is stratified, not proportional;
+  no significance testing; the 20-example verifier set is superseded by the 156-example
+  expansion; and `cu-002` is a dataset/snapshot mismatch.
+- Checkpoint: 2d3544c (preliminary n=30 evaluation and research artifacts). Phase 6.1
+  after-run artifacts, the expanded verifier evaluation, and the final regression/docs
+  updates are pending the local checkpoint commit. Full 100-question run and 630
+  configurations remain untouched; no push/merge/deploy.
 
 Phase 7 — Research Dashboard: actual experiment results with baseline comparisons, hallucination
 statistics, retrieval metrics, citation accuracy, latency, failed examples, experiment history,

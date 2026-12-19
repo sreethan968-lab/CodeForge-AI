@@ -2,7 +2,7 @@
 
 > **PRELIMINARY RESULTS ONLY (n=30).** This report covers a stratified 30-question subset of the 100-question benchmark. The full 100-question benchmark is incomplete (30/100 questions) and remains resumable. These numbers are descriptive preliminary evidence, not final estimates.
 
-- **Generated:** 2026-12-19T16:26:54Z
+- **Generated:** 2026-12-19T20:40:29Z
 - **Branch:** `feature/research-upgrade`
 - **Model / provider:** `qwen2.5-coder:7b` via local Ollama
 - **Questions:** 30 (25 fastapi, 5 codeforge_ai)

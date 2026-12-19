@@ -226,6 +226,138 @@ def find_snippet(
     return best_index + 1, "\n".join(lines[start:end])
 
 
+class _Bm25Index:
+    """Pre-tokenized BM25 index preserving the existing scoring formula."""
+
+    def __init__(
+        self,
+        documents: list[dict[str, str]],
+        counts: list[Counter[str]],
+        lengths: list[int],
+        average_length: float,
+        document_frequency: Counter[str],
+    ) -> None:
+        self.documents = documents
+        self.counts = counts
+        self.lengths = lengths
+        self.average_length = average_length
+        self.document_frequency = document_frequency
+
+    def search(
+        self,
+        query: str,
+        limit: int,
+        repository_path: Path,
+        indexed_files: list[RepositoryFile],
+        include_snippets: bool,
+    ) -> list[SearchResult]:
+        query_terms = set(tokenize(query))
+        if not query_terms:
+            return []
+
+        k1 = 1.5
+        b = 0.75
+        ranked: list[tuple[float, dict[str, str]]] = []
+        for doc_index, counts in enumerate(self.counts):
+            score = 0.0
+            for term in query_terms:
+                frequency = counts.get(term, 0)
+                if frequency == 0:
+                    continue
+                idf = math.log(
+                    1.0
+                    + (
+                        len(self.documents)
+                        - self.document_frequency[term]
+                        + 0.5
+                    )
+                    / (self.document_frequency[term] + 0.5)
+                )
+                denominator = frequency + k1 * (
+                    1.0
+                    - b
+                    + b * self.lengths[doc_index] / max(self.average_length, 1.0)
+                )
+                score += idf * (frequency * (k1 + 1.0)) / denominator
+            if score > 0:
+                ranked.append((score, self.documents[doc_index]))
+
+        ranked.sort(
+            key=lambda item: (-item[0], item[1]["path"].lower()),
+        )
+
+        results: list[SearchResult] = []
+        file_lookup = {file.path: file for file in indexed_files}
+        for score, document in ranked[:limit]:
+            file = file_lookup[document["path"]]
+            start_line = 1
+            snippet = ""
+            if include_snippets:
+                try:
+                    content = read_file_content(repository_path, file)
+                    start_line, snippet = find_snippet(
+                        content.content,
+                        query_terms,
+                    )
+                except (
+                    ValueError,
+                    subprocess.TimeoutExpired,
+                    subprocess.CalledProcessError,
+                ):
+                    snippet = document["search_text"][:300]
+
+            results.append(SearchResult(
+                repository_id=document["repository_id"],
+                path=document["path"],
+                object_id=document["object_id"],
+                language=document["language"],
+                score=round(score, 6),
+                start_line=start_line,
+                snippet=snippet,
+            ))
+
+        return results
+
+
+_BM25_INDEX_CACHE: dict[tuple[str, tuple[tuple[str, str], ...]], _Bm25Index] = {}
+_BM25_INDEX_CACHE_LIMIT = 4
+
+
+def _get_bm25_index(
+    repository_id: str,
+    indexed_files: list[RepositoryFile],
+) -> _Bm25Index:
+    revisions = tuple(
+        sorted((file.path, file.object_id) for file in indexed_files)
+    )
+    key = (repository_id, revisions)
+    cached = _BM25_INDEX_CACHE.get(key)
+    if cached is not None:
+        return cached
+
+    documents = get_search_documents(repository_id, indexed_files)
+    for document in documents:
+        document["repository_id"] = repository_id
+    counts = [Counter(tokenize(document["search_text"])) for document in documents]
+    lengths = [sum(counts_for_document.values()) for counts_for_document in counts]
+    average_length = sum(lengths) / len(lengths) if lengths else 0.0
+    document_frequency: Counter[str] = Counter()
+    for counts_for_document in counts:
+        document_frequency.update(counts_for_document.keys())
+
+    index = _Bm25Index(
+        documents,
+        counts,
+        lengths,
+        average_length,
+        document_frequency,
+    )
+    _BM25_INDEX_CACHE[key] = index
+    while len(_BM25_INDEX_CACHE) > _BM25_INDEX_CACHE_LIMIT:
+        _BM25_INDEX_CACHE.pop(next(iter(_BM25_INDEX_CACHE)))
+    return index
+
+
 def search_repository(
     repository_id: str,
     repository_path: Path,
@@ -234,85 +366,10 @@ def search_repository(
     limit: int = 20,
     include_snippets: bool = True,
 ) -> list[SearchResult]:
-    query_terms = set(tokenize(query))
-    if not query_terms:
-        return []
-
-    documents = get_search_documents(repository_id, indexed_files)
-    if not documents:
-        return []
-
-    tokenized_documents = [
-        tokenize(document["search_text"])
-        for document in documents
-    ]
-    document_lengths = [len(tokens) for tokens in tokenized_documents]
-    average_length = sum(document_lengths) / len(document_lengths)
-
-    document_frequency: Counter[str] = Counter()
-    for tokens in tokenized_documents:
-        document_frequency.update(set(tokens))
-
-    k1 = 1.5
-    b = 0.75
-    ranked: list[tuple[float, dict[str, str]]] = []
-
-    for document, tokens, length in zip(
-        documents,
-        tokenized_documents,
-        document_lengths,
-    ):
-        frequencies = Counter(tokens)
-        score = 0.0
-        for term in query_terms:
-            frequency = frequencies.get(term, 0)
-            if frequency == 0:
-                continue
-            idf = math.log(
-                1.0
-                + (len(documents) - document_frequency[term] + 0.5)
-                / (document_frequency[term] + 0.5)
-            )
-            denominator = frequency + k1 * (
-                1.0 - b + b * length / max(average_length, 1.0)
-            )
-            score += idf * (frequency * (k1 + 1.0)) / denominator
-
-        if score > 0:
-            ranked.append((score, document))
-
-    ranked.sort(
-        key=lambda item: (-item[0], item[1]["path"].lower()),
+    return _get_bm25_index(repository_id, indexed_files).search(
+        query,
+        limit,
+        repository_path,
+        indexed_files,
+        include_snippets,
     )
-
-    results: list[SearchResult] = []
-    file_lookup = {file.path: file for file in indexed_files}
-    for score, document in ranked[:limit]:
-        file = file_lookup[document["path"]]
-        start_line = 1
-        snippet = ""
-        if include_snippets:
-            try:
-                content = read_file_content(repository_path, file)
-                start_line, snippet = find_snippet(
-                    content.content,
-                    query_terms,
-                )
-            except (
-                ValueError,
-                subprocess.TimeoutExpired,
-                subprocess.CalledProcessError,
-            ):
-                snippet = document["search_text"][:300]
-
-        results.append(SearchResult(
-            repository_id=repository_id,
-            path=document["path"],
-            object_id=document["object_id"],
-            language=document["language"],
-            score=round(score, 6),
-            start_line=start_line,
-            snippet=snippet,
-        ))
-
-    return results

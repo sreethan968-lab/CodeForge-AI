@@ -299,7 +299,7 @@ def main() -> int:
         "ablation_hybrid_no_verify": _claim_stats(abl_hybrid),
         "verifier_confusion_matrix": None,
     }
-    verifier_path = RESULTS / "hallucination_verifier.json"
+    verifier_path = RESULTS / "hallucination_verifier_20.json"
     if verifier_path.exists():
         hallucination["verifier_confusion_matrix"] = json.loads(verifier_path.read_text(encoding="utf-8"))
 

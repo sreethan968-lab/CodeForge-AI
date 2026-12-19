@@ -1,0 +1,36 @@
+{
+  "repo": "codeforge_ai",
+  "repository_id": "44fb5f7198a247dc9795d26b993f7765",
+  "scope": "all",
+  "batch_size": 128,
+  "provider": "ollama",
+  "model": "nomic-embed-text",
+  "dimensions": 768,
+  "started_at": "2026-12-19T18:10:53.656397+00:00",
+  "elapsed_s": 21.5,
+  "batches": 5,
+  "inserted_this_run": 513,
+  "skipped_existing": 35,
+  "unreadable": 0,
+  "backup_db": "workspace\\codeforge_pre_reindex_44fb5f7198a2.db",
+  "backup_sha256": "383daa65730e19098316f2b197b36c1f8c4e14edd68815b21cb3731084cbf294",
+  "counts_before": {
+    "files": 132,
+    "search_documents": 132,
+    "embeddings": 35,
+    "symbols": 881
+  },
+  "counts_after": {
+    "files": 132,
+    "search_documents": 132,
+    "embeddings": 548,
+    "symbols": 881
+  },
+  "embedded_keys": 548,
+  "seen_keys": 548,
+  "coverage": 1.0,
+  "norm_samples": 513,
+  "norm_min": 0.999999,
+  "norm_max": 1.000001,
+  "frozen": false
+}

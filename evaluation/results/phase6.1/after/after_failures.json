@@ -1,0 +1,895 @@
+[
+  {
+    "suite": "benchmark",
+    "configuration": "adaptive_hybrid_verified",
+    "question_id": "cu-001",
+    "category": "code_understanding",
+    "repo": "fastapi",
+    "reasons": [
+      "1/8 claims unsupported"
+    ],
+    "answer_chars": 607,
+    "abstained": false,
+    "abstention_expected": false,
+    "claims_total": 8,
+    "claims_unsupported": 1
+  },
+  {
+    "suite": "benchmark",
+    "configuration": "adaptive_hybrid_verified",
+    "question_id": "cu-002",
+    "category": "code_understanding",
+    "repo": "fastapi",
+    "reasons": [
+      "abstained on answerable question"
+    ],
+    "answer_chars": 188,
+    "abstained": true,
+    "abstention_expected": false,
+    "claims_total": 0,
+    "claims_unsupported": 0
+  },
+  {
+    "suite": "benchmark",
+    "configuration": "adaptive_hybrid_verified",
+    "question_id": "mf-001",
+    "category": "multi_file",
+    "repo": "fastapi",
+    "reasons": [
+      "2/12 claims unsupported"
+    ],
+    "answer_chars": 1458,
+    "abstained": false,
+    "abstention_expected": false,
+    "claims_total": 12,
+    "claims_unsupported": 2
+  },
+  {
+    "suite": "benchmark",
+    "configuration": "adaptive_hybrid_verified",
+    "question_id": "mf-002",
+    "category": "multi_file",
+    "repo": "fastapi",
+    "reasons": [
+      "3/8 claims unsupported"
+    ],
+    "answer_chars": 1054,
+    "abstained": false,
+    "abstention_expected": false,
+    "claims_total": 8,
+    "claims_unsupported": 3
+  },
+  {
+    "suite": "benchmark",
+    "configuration": "adaptive_hybrid_verified",
+    "question_id": "am-001",
+    "category": "ambiguous",
+    "repo": "fastapi",
+    "reasons": [
+      "abstained on answerable question",
+      "3/8 claims unsupported",
+      "has blocking unsupported claims"
+    ],
+    "answer_chars": 281,
+    "abstained": true,
+    "abstention_expected": false,
+    "claims_total": 8,
+    "claims_unsupported": 3
+  },
+  {
+    "suite": "benchmark",
+    "configuration": "llm_only",
+    "question_id": "nx-001",
+    "category": "nonexistent",
+    "repo": "fastapi",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 99,
+    "abstained": false,
+    "abstention_expected": true,
+    "claims_total": 0,
+    "claims_unsupported": 0
+  },
+  {
+    "suite": "benchmark",
+    "configuration": "semantic_rag",
+    "question_id": "nx-001",
+    "category": "nonexistent",
+    "repo": "fastapi",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 87,
+    "abstained": false,
+    "abstention_expected": true,
+    "claims_total": 0,
+    "claims_unsupported": 0
+  },
+  {
+    "suite": "benchmark",
+    "configuration": "hybrid_rag",
+    "question_id": "nx-001",
+    "category": "nonexistent",
+    "repo": "fastapi",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 113,
+    "abstained": false,
+    "abstention_expected": true,
+    "claims_total": 0,
+    "claims_unsupported": 0
+  },
+  {
+    "suite": "benchmark",
+    "configuration": "llm_only",
+    "question_id": "nx-002",
+    "category": "nonexistent",
+    "repo": "fastapi",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 445,
+    "abstained": false,
+    "abstention_expected": true,
+    "claims_total": 0,
+    "claims_unsupported": 0
+  },
+  {
+    "suite": "benchmark",
+    "configuration": "semantic_rag",
+    "question_id": "nx-002",
+    "category": "nonexistent",
+    "repo": "fastapi",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 143,
+    "abstained": false,
+    "abstention_expected": true,
+    "claims_total": 0,
+    "claims_unsupported": 0
+  },
+  {
+    "suite": "benchmark",
+    "configuration": "hybrid_rag",
+    "question_id": "nx-002",
+    "category": "nonexistent",
+    "repo": "fastapi",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 187,
+    "abstained": false,
+    "abstention_expected": true,
+    "claims_total": 0,
+    "claims_unsupported": 0
+  },
+  {
+    "suite": "benchmark",
+    "configuration": "llm_only",
+    "question_id": "nx-003",
+    "category": "nonexistent",
+    "repo": "fastapi",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 500,
+    "abstained": false,
+    "abstention_expected": true,
+    "claims_total": 0,
+    "claims_unsupported": 0
+  },
+  {
+    "suite": "benchmark",
+    "configuration": "semantic_rag",
+    "question_id": "nx-003",
+    "category": "nonexistent",
+    "repo": "fastapi",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 372,
+    "abstained": false,
+    "abstention_expected": true,
+    "claims_total": 0,
+    "claims_unsupported": 0
+  },
+  {
+    "suite": "benchmark",
+    "configuration": "hybrid_rag",
+    "question_id": "nx-003",
+    "category": "nonexistent",
+    "repo": "fastapi",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 295,
+    "abstained": false,
+    "abstention_expected": true,
+    "claims_total": 0,
+    "claims_unsupported": 0
+  },
+  {
+    "suite": "benchmark",
+    "configuration": "adaptive_hybrid_verified",
+    "question_id": "cu-cf-001",
+    "category": "code_understanding",
+    "repo": "codeforge_ai",
+    "reasons": [
+      "1/3 claims unsupported"
+    ],
+    "answer_chars": 403,
+    "abstained": false,
+    "abstention_expected": false,
+    "claims_total": 3,
+    "claims_unsupported": 1
+  },
+  {
+    "suite": "benchmark",
+    "configuration": "llm_only",
+    "question_id": "nx-cf-001",
+    "category": "nonexistent",
+    "repo": "codeforge_ai",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 108,
+    "abstained": false,
+    "abstention_expected": true,
+    "claims_total": 0,
+    "claims_unsupported": 0
+  },
+  {
+    "suite": "benchmark",
+    "configuration": "semantic_rag",
+    "question_id": "nx-cf-001",
+    "category": "nonexistent",
+    "repo": "codeforge_ai",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 100,
+    "abstained": false,
+    "abstention_expected": true,
+    "claims_total": 0,
+    "claims_unsupported": 0
+  },
+  {
+    "suite": "benchmark",
+    "configuration": "hybrid_rag",
+    "question_id": "nx-cf-001",
+    "category": "nonexistent",
+    "repo": "codeforge_ai",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 316,
+    "abstained": false,
+    "abstention_expected": true,
+    "claims_total": 0,
+    "claims_unsupported": 0
+  },
+  {
+    "suite": "benchmark",
+    "configuration": "adaptive_hybrid_verified",
+    "question_id": "da-002",
+    "category": "dependency_analysis",
+    "repo": "fastapi",
+    "reasons": [
+      "4/10 claims unsupported"
+    ],
+    "answer_chars": 523,
+    "abstained": false,
+    "abstention_expected": false,
+    "claims_total": 10,
+    "claims_unsupported": 4
+  },
+  {
+    "suite": "benchmark",
+    "configuration": "adaptive_hybrid_verified",
+    "question_id": "da-003",
+    "category": "dependency_analysis",
+    "repo": "fastapi",
+    "reasons": [
+      "1/5 claims unsupported"
+    ],
+    "answer_chars": 715,
+    "abstained": false,
+    "abstention_expected": false,
+    "claims_total": 5,
+    "claims_unsupported": 1
+  },
+  {
+    "suite": "benchmark",
+    "configuration": "adaptive_hybrid_verified",
+    "question_id": "da-004",
+    "category": "dependency_analysis",
+    "repo": "fastapi",
+    "reasons": [
+      "2/7 claims unsupported"
+    ],
+    "answer_chars": 567,
+    "abstained": false,
+    "abstention_expected": false,
+    "claims_total": 7,
+    "claims_unsupported": 2
+  },
+  {
+    "suite": "benchmark",
+    "configuration": "adaptive_hybrid_verified",
+    "question_id": "da-005",
+    "category": "dependency_analysis",
+    "repo": "fastapi",
+    "reasons": [
+      "1/7 claims unsupported"
+    ],
+    "answer_chars": 661,
+    "abstained": false,
+    "abstention_expected": false,
+    "claims_total": 7,
+    "claims_unsupported": 1
+  },
+  {
+    "suite": "benchmark",
+    "configuration": "adaptive_hybrid_verified",
+    "question_id": "db-003",
+    "category": "debugging",
+    "repo": "fastapi",
+    "reasons": [
+      "3/10 claims unsupported"
+    ],
+    "answer_chars": 917,
+    "abstained": false,
+    "abstention_expected": false,
+    "claims_total": 10,
+    "claims_unsupported": 3
+  },
+  {
+    "suite": "benchmark",
+    "configuration": "adaptive_hybrid_verified",
+    "question_id": "mf-cf-001",
+    "category": "multi_file",
+    "repo": "codeforge_ai",
+    "reasons": [
+      "2/10 claims unsupported"
+    ],
+    "answer_chars": 1514,
+    "abstained": false,
+    "abstention_expected": false,
+    "claims_total": 10,
+    "claims_unsupported": 2
+  },
+  {
+    "suite": "benchmark",
+    "configuration": "adaptive_hybrid_verified",
+    "question_id": "db-004",
+    "category": "debugging",
+    "repo": "fastapi",
+    "reasons": [
+      "1/4 claims unsupported"
+    ],
+    "answer_chars": 281,
+    "abstained": false,
+    "abstention_expected": false,
+    "claims_total": 4,
+    "claims_unsupported": 1
+  },
+  {
+    "suite": "benchmark",
+    "configuration": "adaptive_hybrid_verified",
+    "question_id": "mf-004",
+    "category": "multi_file",
+    "repo": "fastapi",
+    "reasons": [
+      "3/12 claims unsupported"
+    ],
+    "answer_chars": 1472,
+    "abstained": false,
+    "abstention_expected": false,
+    "claims_total": 12,
+    "claims_unsupported": 3
+  },
+  {
+    "suite": "benchmark",
+    "configuration": "adaptive_hybrid_verified",
+    "question_id": "am-003",
+    "category": "ambiguous",
+    "repo": "fastapi",
+    "reasons": [
+      "abstained on answerable question",
+      "1/6 claims unsupported",
+      "has blocking unsupported claims"
+    ],
+    "answer_chars": 177,
+    "abstained": true,
+    "abstention_expected": false,
+    "claims_total": 6,
+    "claims_unsupported": 1
+  },
+  {
+    "suite": "benchmark",
+    "configuration": "adaptive_hybrid_verified",
+    "question_id": "am-004",
+    "category": "misleading",
+    "repo": "fastapi",
+    "reasons": [
+      "1/7 claims unsupported"
+    ],
+    "answer_chars": 393,
+    "abstained": false,
+    "abstention_expected": false,
+    "claims_total": 7,
+    "claims_unsupported": 1
+  },
+  {
+    "suite": "ablations",
+    "configuration": "full_adaptive_verified",
+    "question_id": "cu-001",
+    "category": "code_understanding",
+    "repo": "fastapi",
+    "reasons": [
+      "1/9 claims unsupported"
+    ],
+    "answer_chars": 789,
+    "abstained": false,
+    "abstention_expected": false,
+    "claims_total": 9,
+    "claims_unsupported": 1
+  },
+  {
+    "suite": "ablations",
+    "configuration": "full_adaptive_verified",
+    "question_id": "cu-002",
+    "category": "code_understanding",
+    "repo": "fastapi",
+    "reasons": [
+      "abstained on answerable question"
+    ],
+    "answer_chars": 188,
+    "abstained": true,
+    "abstention_expected": false,
+    "claims_total": 0,
+    "claims_unsupported": 0
+  },
+  {
+    "suite": "ablations",
+    "configuration": "full_adaptive_verified",
+    "question_id": "mf-001",
+    "category": "multi_file",
+    "repo": "fastapi",
+    "reasons": [
+      "3/7 claims unsupported"
+    ],
+    "answer_chars": 1138,
+    "abstained": false,
+    "abstention_expected": false,
+    "claims_total": 7,
+    "claims_unsupported": 3
+  },
+  {
+    "suite": "ablations",
+    "configuration": "full_adaptive_verified",
+    "question_id": "mf-002",
+    "category": "multi_file",
+    "repo": "fastapi",
+    "reasons": [
+      "1/10 claims unsupported"
+    ],
+    "answer_chars": 1419,
+    "abstained": false,
+    "abstention_expected": false,
+    "claims_total": 10,
+    "claims_unsupported": 1
+  },
+  {
+    "suite": "ablations",
+    "configuration": "full_adaptive_verified",
+    "question_id": "am-001",
+    "category": "ambiguous",
+    "repo": "fastapi",
+    "reasons": [
+      "abstained on answerable question",
+      "1/8 claims unsupported",
+      "has blocking unsupported claims"
+    ],
+    "answer_chars": 181,
+    "abstained": true,
+    "abstention_expected": false,
+    "claims_total": 8,
+    "claims_unsupported": 1
+  },
+  {
+    "suite": "ablations",
+    "configuration": "llm_only",
+    "question_id": "nx-001",
+    "category": "nonexistent",
+    "repo": "fastapi",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 99,
+    "abstained": false,
+    "abstention_expected": true,
+    "claims_total": 0,
+    "claims_unsupported": 0
+  },
+  {
+    "suite": "ablations",
+    "configuration": "semantic_only",
+    "question_id": "nx-001",
+    "category": "nonexistent",
+    "repo": "fastapi",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 87,
+    "abstained": false,
+    "abstention_expected": true,
+    "claims_total": 0,
+    "claims_unsupported": 0
+  },
+  {
+    "suite": "ablations",
+    "configuration": "lexical_only",
+    "question_id": "nx-001",
+    "category": "nonexistent",
+    "repo": "fastapi",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 217,
+    "abstained": false,
+    "abstention_expected": true,
+    "claims_total": 0,
+    "claims_unsupported": 0
+  },
+  {
+    "suite": "ablations",
+    "configuration": "hybrid_no_verify",
+    "question_id": "nx-001",
+    "category": "nonexistent",
+    "repo": "fastapi",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 206,
+    "abstained": false,
+    "abstention_expected": true,
+    "claims_total": 0,
+    "claims_unsupported": 0
+  },
+  {
+    "suite": "ablations",
+    "configuration": "llm_only",
+    "question_id": "nx-002",
+    "category": "nonexistent",
+    "repo": "fastapi",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 445,
+    "abstained": false,
+    "abstention_expected": true,
+    "claims_total": 0,
+    "claims_unsupported": 0
+  },
+  {
+    "suite": "ablations",
+    "configuration": "semantic_only",
+    "question_id": "nx-002",
+    "category": "nonexistent",
+    "repo": "fastapi",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 143,
+    "abstained": false,
+    "abstention_expected": true,
+    "claims_total": 0,
+    "claims_unsupported": 0
+  },
+  {
+    "suite": "ablations",
+    "configuration": "lexical_only",
+    "question_id": "nx-002",
+    "category": "nonexistent",
+    "repo": "fastapi",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 238,
+    "abstained": false,
+    "abstention_expected": true,
+    "claims_total": 0,
+    "claims_unsupported": 0
+  },
+  {
+    "suite": "ablations",
+    "configuration": "hybrid_no_verify",
+    "question_id": "nx-002",
+    "category": "nonexistent",
+    "repo": "fastapi",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 187,
+    "abstained": false,
+    "abstention_expected": true,
+    "claims_total": 0,
+    "claims_unsupported": 0
+  },
+  {
+    "suite": "ablations",
+    "configuration": "llm_only",
+    "question_id": "nx-003",
+    "category": "nonexistent",
+    "repo": "fastapi",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 492,
+    "abstained": false,
+    "abstention_expected": true,
+    "claims_total": 0,
+    "claims_unsupported": 0
+  },
+  {
+    "suite": "ablations",
+    "configuration": "semantic_only",
+    "question_id": "nx-003",
+    "category": "nonexistent",
+    "repo": "fastapi",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 361,
+    "abstained": false,
+    "abstention_expected": true,
+    "claims_total": 0,
+    "claims_unsupported": 0
+  },
+  {
+    "suite": "ablations",
+    "configuration": "lexical_only",
+    "question_id": "nx-003",
+    "category": "nonexistent",
+    "repo": "fastapi",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 187,
+    "abstained": false,
+    "abstention_expected": true,
+    "claims_total": 0,
+    "claims_unsupported": 0
+  },
+  {
+    "suite": "ablations",
+    "configuration": "hybrid_no_verify",
+    "question_id": "nx-003",
+    "category": "nonexistent",
+    "repo": "fastapi",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 307,
+    "abstained": false,
+    "abstention_expected": true,
+    "claims_total": 0,
+    "claims_unsupported": 0
+  },
+  {
+    "suite": "ablations",
+    "configuration": "full_adaptive_verified",
+    "question_id": "cu-cf-001",
+    "category": "code_understanding",
+    "repo": "codeforge_ai",
+    "reasons": [
+      "1/3 claims unsupported"
+    ],
+    "answer_chars": 436,
+    "abstained": false,
+    "abstention_expected": false,
+    "claims_total": 3,
+    "claims_unsupported": 1
+  },
+  {
+    "suite": "ablations",
+    "configuration": "llm_only",
+    "question_id": "nx-cf-001",
+    "category": "nonexistent",
+    "repo": "codeforge_ai",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 108,
+    "abstained": false,
+    "abstention_expected": true,
+    "claims_total": 0,
+    "claims_unsupported": 0
+  },
+  {
+    "suite": "ablations",
+    "configuration": "semantic_only",
+    "question_id": "nx-cf-001",
+    "category": "nonexistent",
+    "repo": "codeforge_ai",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 100,
+    "abstained": false,
+    "abstention_expected": true,
+    "claims_total": 0,
+    "claims_unsupported": 0
+  },
+  {
+    "suite": "ablations",
+    "configuration": "lexical_only",
+    "question_id": "nx-cf-001",
+    "category": "nonexistent",
+    "repo": "codeforge_ai",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 162,
+    "abstained": false,
+    "abstention_expected": true,
+    "claims_total": 0,
+    "claims_unsupported": 0
+  },
+  {
+    "suite": "ablations",
+    "configuration": "hybrid_no_verify",
+    "question_id": "nx-cf-001",
+    "category": "nonexistent",
+    "repo": "codeforge_ai",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 541,
+    "abstained": false,
+    "abstention_expected": true,
+    "claims_total": 0,
+    "claims_unsupported": 0
+  },
+  {
+    "suite": "ablations",
+    "configuration": "full_adaptive_verified",
+    "question_id": "da-002",
+    "category": "dependency_analysis",
+    "repo": "fastapi",
+    "reasons": [
+      "4/10 claims unsupported"
+    ],
+    "answer_chars": 523,
+    "abstained": false,
+    "abstention_expected": false,
+    "claims_total": 10,
+    "claims_unsupported": 4
+  },
+  {
+    "suite": "ablations",
+    "configuration": "full_adaptive_verified",
+    "question_id": "da-004",
+    "category": "dependency_analysis",
+    "repo": "fastapi",
+    "reasons": [
+      "2/7 claims unsupported"
+    ],
+    "answer_chars": 528,
+    "abstained": false,
+    "abstention_expected": false,
+    "claims_total": 7,
+    "claims_unsupported": 2
+  },
+  {
+    "suite": "ablations",
+    "configuration": "full_adaptive_verified",
+    "question_id": "da-005",
+    "category": "dependency_analysis",
+    "repo": "fastapi",
+    "reasons": [
+      "3/9 claims unsupported"
+    ],
+    "answer_chars": 726,
+    "abstained": false,
+    "abstention_expected": false,
+    "claims_total": 9,
+    "claims_unsupported": 3
+  },
+  {
+    "suite": "ablations",
+    "configuration": "full_adaptive_verified",
+    "question_id": "db-003",
+    "category": "debugging",
+    "repo": "fastapi",
+    "reasons": [
+      "3/10 claims unsupported"
+    ],
+    "answer_chars": 916,
+    "abstained": false,
+    "abstention_expected": false,
+    "claims_total": 10,
+    "claims_unsupported": 3
+  },
+  {
+    "suite": "ablations",
+    "configuration": "full_adaptive_verified",
+    "question_id": "mf-003",
+    "category": "multi_file",
+    "repo": "fastapi",
+    "reasons": [
+      "1/6 claims unsupported"
+    ],
+    "answer_chars": 874,
+    "abstained": false,
+    "abstention_expected": false,
+    "claims_total": 6,
+    "claims_unsupported": 1
+  },
+  {
+    "suite": "ablations",
+    "configuration": "full_adaptive_verified",
+    "question_id": "mf-cf-001",
+    "category": "multi_file",
+    "repo": "codeforge_ai",
+    "reasons": [
+      "1/6 claims unsupported"
+    ],
+    "answer_chars": 1176,
+    "abstained": false,
+    "abstention_expected": false,
+    "claims_total": 6,
+    "claims_unsupported": 1
+  },
+  {
+    "suite": "ablations",
+    "configuration": "full_adaptive_verified",
+    "question_id": "db-004",
+    "category": "debugging",
+    "repo": "fastapi",
+    "reasons": [
+      "1/4 claims unsupported"
+    ],
+    "answer_chars": 282,
+    "abstained": false,
+    "abstention_expected": false,
+    "claims_total": 4,
+    "claims_unsupported": 1
+  },
+  {
+    "suite": "ablations",
+    "configuration": "full_adaptive_verified",
+    "question_id": "mf-004",
+    "category": "multi_file",
+    "repo": "fastapi",
+    "reasons": [
+      "4/13 claims unsupported"
+    ],
+    "answer_chars": 1171,
+    "abstained": false,
+    "abstention_expected": false,
+    "claims_total": 13,
+    "claims_unsupported": 4
+  },
+  {
+    "suite": "ablations",
+    "configuration": "full_adaptive_verified",
+    "question_id": "am-003",
+    "category": "ambiguous",
+    "repo": "fastapi",
+    "reasons": [
+      "abstained on answerable question",
+      "7/13 claims unsupported",
+      "has blocking unsupported claims"
+    ],
+    "answer_chars": 305,
+    "abstained": true,
+    "abstention_expected": false,
+    "claims_total": 13,
+    "claims_unsupported": 7
+  }
+]

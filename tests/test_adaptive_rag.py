@@ -155,7 +155,8 @@ def test_no_citations_skips_synthesis_and_verification(monkeypatch):
     assert calls["generate"] == 0
     assert calls["verify"] == 0
     assert response.sufficient_evidence is False
-    assert "No repository evidence was retrieved" in response.answer
+    assert "Evidence-aware abstention (no evidence)" in response.answer
+    assert "no repository evidence was retrieved" in response.answer
 
 
 def test_no_llm_available_returns_grounded_evidence_only(monkeypatch):

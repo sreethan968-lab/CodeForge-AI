@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from ipaddress import ip_address
 from math import sqrt
+import time
 from time import perf_counter, sleep
 from typing import Sequence
 from urllib.parse import urlsplit
@@ -160,27 +161,49 @@ def _provider_available(provider: str) -> bool:
     return False
 
 
+_PROBE_CACHE: dict[str, tuple[float, bool]] = {}
+_PROBE_TTL_SECONDS = 15.0
+
+
+def _cached_probe(key: str, probe, ttl: float = _PROBE_TTL_SECONDS) -> bool:
+    now = time.monotonic()
+    cached = _PROBE_CACHE.get(key)
+    if cached is not None and now - cached[0] < ttl:
+        return cached[1]
+    value = probe()
+    _PROBE_CACHE[key] = (now, value)
+    return value
+
+
 def embedding_available() -> bool:
     if settings.embedding_provider == "ollama":
-        return probe_http(f"{settings.embedding_base_url}/api/tags")
-    if settings.embedding_provider in {"openai", "openai_compatible"}:
-        return bool(
-            settings.embedding_model
-            and probe_http(
-                f"{settings.embedding_base_url}/v1/models",
-                provider_headers(settings.embedding_api_key),
-            )
+        return _cached_probe(
+            "embedding_ollama",
+            lambda: probe_http(f"{settings.embedding_base_url}/api/tags"),
         )
+    if settings.embedding_provider in {"openai", "openai_compatible"}:
+        def probe() -> bool:
+            return bool(
+                settings.embedding_model
+                and probe_http(
+                    f"{settings.embedding_base_url}/v1/models",
+                    provider_headers(settings.embedding_api_key),
+                )
+            )
+        return _cached_probe("embedding_openai", probe)
     return False
 
 
 def qdrant_available() -> bool:
     if not settings.qdrant_url:
         return False
-    return probe_http(
-        f"{settings.qdrant_url}/collections",
-        provider_headers(settings.qdrant_api_key),
-        timeout_seconds=0.75,
+    return _cached_probe(
+        "qdrant",
+        lambda: probe_http(
+            f"{settings.qdrant_url}/collections",
+            provider_headers(settings.qdrant_api_key),
+            timeout_seconds=0.75,
+        ),
     )
 
 
@@ -275,6 +298,81 @@ def generate_embedding(text: str) -> list[float]:
     if not all(isinstance(value, (int, float)) for value in vector):
         raise RuntimeError("Embedding provider returned invalid vector values.")
     return [float(value) for value in vector]
+
+
+def _validate_embedding_vectors(raw: list[object], expected_count: int) -> list[list[float]]:
+    if not isinstance(raw, list) or len(raw) != expected_count:
+        raise AIProviderError("Embedding provider returned an unexpected number of vectors.")
+    vectors: list[list[float]] = []
+    dimension: int | None = None
+    for item in raw:
+        if not isinstance(item, list) or not item:
+            raise AIProviderError("Embedding provider returned an invalid vector.")
+        if dimension is None:
+            dimension = len(item)
+        elif len(item) != dimension:
+            raise AIProviderError("Embedding provider returned inconsistent vector dimensions.")
+        vector: list[float] = []
+        for value in item:
+            if (
+                not isinstance(value, (int, float))
+                or value != value
+                or abs(value) == float("inf")
+            ):
+                raise AIProviderError("Embedding provider returned a non-finite value.")
+            vector.append(float(value))
+        vectors.append(vector)
+    return vectors
+
+
+def generate_embeddings(texts: Sequence[str]) -> list[list[float]]:
+    values = list(texts)
+    if not values:
+        return []
+    provider = settings.embedding_provider
+    if provider == "ollama":
+        validate_service_url(settings.embedding_base_url)
+        with httpx.Client(timeout=httpx.Timeout(120.0)) as client:
+            data = _post_provider_json(
+                client,
+                f"{settings.embedding_base_url}/api/embed",
+                {"model": settings.embedding_model, "input": values},
+            )
+        embeddings = data.get("embeddings")
+        if (
+            isinstance(embeddings, list)
+            and len(embeddings) == len(values)
+            and all(isinstance(item, list) and item for item in embeddings)
+        ):
+            return _validate_embedding_vectors(embeddings, len(values))
+        return [generate_embedding(text) for text in values]
+    if provider in {"openai", "openai_compatible"}:
+        validate_service_url(settings.embedding_base_url)
+        with httpx.Client(timeout=httpx.Timeout(120.0)) as client:
+            data = _post_provider_json(
+                client,
+                f"{settings.embedding_base_url}/v1/embeddings",
+                {"model": settings.embedding_model, "input": values},
+            )
+        items = data.get("data")
+        if isinstance(items, list) and len(items) == len(values):
+            def order(item: object) -> int:
+                if isinstance(item, dict):
+                    index = item.get("index")
+                    return index if isinstance(index, int) else 0
+                return 0
+
+            ordered = sorted(items, key=order)
+            vectors = [
+                item.get("embedding")
+                if isinstance(item, dict)
+                else None
+                for item in ordered
+            ]
+            if all(isinstance(item, list) and item for item in vectors):
+                return _validate_embedding_vectors(vectors, len(values))
+        return [generate_embedding(text) for text in values]
+    raise RuntimeError("No embedding provider is configured.")
 
 
 def generate_answer(

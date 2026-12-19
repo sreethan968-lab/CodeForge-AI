@@ -145,10 +145,11 @@ def _row_is_complete(row: dict) -> bool:
     return bool((row.get("answer") or "").strip())
 
 
-def _load_done() -> set[tuple[str, str]]:
+def _load_done(results_path: Path | None = None) -> set[tuple[str, str]]:
     done: set[tuple[str, str]] = set()
-    if RESULTS_JSONL.exists():
-        for line in RESULTS_JSONL.read_text(encoding="utf-8").splitlines():
+    path = results_path or RESULTS_JSONL
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
             line = line.strip()
             if line:
                 try:
@@ -168,6 +169,7 @@ def run_ablations(
     limit: int | None = None,
     offset: int = 0,
     question_ids: set[str] | None = None,
+    results_jsonl: Path | None = None,
 ) -> dict:
     questions = load_questions()
     if repository_id:
@@ -180,7 +182,9 @@ def run_ablations(
         wanted = set(question_ids)
         questions = [q for q in questions if q["id"] in wanted]
     questions = questions[offset: (offset + limit) if limit else None]
-    done = _load_done()
+    results_path = Path(results_jsonl) if results_jsonl else RESULTS_JSONL
+    csv_path = results_path.with_suffix(".csv")
+    done = _load_done(results_path)
 
     files_cache: dict[str, list] = {}
 
@@ -213,24 +217,24 @@ def run_ablations(
             new_rows.append(scored)
             total += 1
             if total % 20 == 0:
-                RESULTS_JSONL.parent.mkdir(parents=True, exist_ok=True)
-                with RESULTS_JSONL.open("a", encoding="utf-8") as fh:
+                results_path.parent.mkdir(parents=True, exist_ok=True)
+                with results_path.open("a", encoding="utf-8") as fh:
                     for r in new_rows:
                         fh.write(json.dumps(r, default=str) + "\n")
                 new_rows = []
                 print(f"  ablation progress: {total} new rows...", flush=True)
     if new_rows:
-        RESULTS_JSONL.parent.mkdir(parents=True, exist_ok=True)
-        with RESULTS_JSONL.open("a", encoding="utf-8") as fh:
+        results_path.parent.mkdir(parents=True, exist_ok=True)
+        with results_path.open("a", encoding="utf-8") as fh:
             for r in new_rows:
                 fh.write(json.dumps(r, default=str) + "\n")
     # rewrite CSV
-    if RESULTS_JSONL.exists():
-        rows = [json.loads(l) for l in RESULTS_JSONL.read_text(encoding="utf-8").splitlines() if l.strip()]
+    if results_path.exists():
+        rows = [json.loads(l) for l in results_path.read_text(encoding="utf-8").splitlines() if l.strip()]
         if rows:
             fields = sorted({k for r in rows for k in r})
             import csv
-            with RESULTS_CSV.open("w", encoding="utf-8", newline="") as fh:
+            with csv_path.open("w", encoding="utf-8", newline="") as fh:
                 w = csv.DictWriter(fh, fieldnames=fields, extrasaction="ignore")
                 w.writeheader()
                 for r in rows:
@@ -246,14 +250,24 @@ def main() -> int:
                        help="comma-separated question IDs (default: all)")
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--offset", type=int, default=0)
+    parser.add_argument("--results-jsonl", default=None,
+                        help="append results to this JSONL instead of evaluation/results/ablations.jsonl")
     args = parser.parse_args()
     print(f"Ablations on repository {args.repository or 'all'}")
     question_ids = (
         {item.strip() for item in args.question_ids.split(",") if item.strip()}
         if args.question_ids else None
     )
-    summary = run_ablations(args.repository, args.limit, args.offset, question_ids)
+    summary = run_ablations(
+        args.repository,
+        args.limit,
+        args.offset,
+        question_ids,
+        Path(args.results_jsonl) if args.results_jsonl else None,
+    )
     print(f"Done. new rows: {summary['new_rows']}")
+    results_path = Path(args.results_jsonl) if args.results_jsonl else RESULTS_JSONL
+    print(f"Results: {results_path} and {results_path.with_suffix('.csv')}")
     return 0
 
 

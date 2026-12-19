@@ -432,6 +432,90 @@ def list_embeddings(
     return [dict(row) for row in rows]
 
 
+def score_embeddings(
+    repository_id: str,
+    embeddings: list[dict[str, object]],
+    current_revisions: dict[str, str],
+    query_vector: list[float],
+) -> list[tuple[float, dict[str, object]]]:
+    """Score embeddings against a query, using NumPy when available.
+
+    The matrix is cached per repository/revision set. This keeps the pure-Python
+    fallback available but avoids O(chunks * dimensions) Python loops for the
+    fully indexed repositories.
+    """
+    filtered = [
+        row for row in embeddings
+        if current_revisions.get(str(row["path"])) == str(row["object_id"])
+    ]
+    if not filtered:
+        return []
+
+    try:
+        import numpy as np
+    except ImportError:
+        np = None
+
+    if np is not None:
+        key = (
+            repository_id,
+            len(filtered),
+            tuple(sorted(current_revisions.items())),
+        )
+        cached = _EMBEDDING_SCORE_CACHE.get(key)
+        if cached is None:
+            try:
+                matrix = np.asarray(
+                    [json.loads(str(row["embedding"])) for row in filtered],
+                    dtype=np.float32,
+                )
+                query = np.asarray(query_vector, dtype=np.float32)
+                if matrix.ndim != 2 or matrix.shape[1] != query.shape[0]:
+                    raise ValueError("embedding dimension mismatch")
+                norms = np.linalg.norm(matrix, axis=1)
+                query_norm = float(np.linalg.norm(query))
+                if np.any(norms == 0) or query_norm == 0:
+                    raise ValueError("zero embedding norm")
+                cached = (filtered, matrix, norms)
+                _EMBEDDING_SCORE_CACHE[key] = cached
+                while len(_EMBEDDING_SCORE_CACHE) > _EMBEDDING_SCORE_CACHE_LIMIT:
+                    _EMBEDDING_SCORE_CACHE.pop(next(iter(_EMBEDDING_SCORE_CACHE)))
+            except Exception:
+                cached = None
+        if cached is not None:
+            rows, matrix, norms = cached
+            query = np.asarray(query_vector, dtype=np.float32)
+            scores = (matrix @ query) / (norms * float(np.linalg.norm(query)))
+            return sorted(
+                (
+                    (float(scores[index]), rows[index])
+                    for index in range(len(rows))
+                ),
+                key=lambda item: (
+                    -item[0],
+                    str(item[1].get("path", "")).casefold(),
+                    int(item[1].get("start_line", 1)),
+                ),
+            )
+
+    scored: list[tuple[float, dict[str, object]]] = []
+    for row in filtered:
+        vector = json.loads(str(row["embedding"]))
+        scored.append((cosine_similarity(query_vector, vector), row))
+    scored.sort(
+        key=lambda item: (
+            -item[0],
+            str(item[1].get("path", "")).casefold(),
+            int(item[1].get("start_line", 1)),
+        )
+    )
+    return scored
+
+
+_EMBEDDING_SCORE_CACHE: dict[tuple, tuple[list[dict[str, object]], object, object]] = {}
+_EMBEDDING_SCORE_CACHE_LIMIT = 2
+
+
 def retrieve_hybrid(
     repository_id: str,
     repository_path: Path,
@@ -476,16 +560,9 @@ def retrieve_hybrid(
                 semantic.append((float(result.get("score", 0.0)), payload))
 
         if not any(score > 0 for score, _ in semantic):
-            semantic = []
-            for row in embeddings:
-                path = str(row["path"])
-                if current_revisions.get(path) != row["object_id"]:
-                    continue
-                vector = json.loads(str(row["embedding"]))
-                semantic.append((
-                    cosine_similarity(query_vector, vector),
-                    row,
-                ))
+            semantic = score_embeddings(
+                repository_id, embeddings, current_revisions, query_vector
+            )
         semantic.sort(
             key=lambda item: (
                 -item[0],

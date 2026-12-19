@@ -1,0 +1,10 @@
+abstained,abstention_accuracy,citation_precision_mean,claims_supported,claims_total,claims_unsupported,configuration,configuration_type,context_chars_mean,errors,generation_ms_mean,generation_ms_median,generation_ms_p95,label,mrr_mean,n,n_questions,recall_at_k_mean,reference_recall_mean,retrieval_ms_mean,retrieval_ms_median,retrieval_ms_p95,retry_count_mean,rows_with_blocking_unsupported_claims,unsupported_claim_rate,wall_ms_mean,wall_ms_median,wall_ms_p95
+0,0.8667,0.0,0,0,0,llm_only,benchmark,0.0,0,5162.917,4054.1575,12717.924,PHASE6.1_AFTER,0.0,30,30,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,5932.174,4819.7965,13075.139
+0,0.8667,1.0,0,0,0,semantic_rag,benchmark,8329.667,0,7235.215,6870.7455,15011.311,PHASE6.1_AFTER,0.1212,30,30,0.2722,0.2722,4523.059,4736.217,8129.423,0.0,0,0.0,12548.024,13016.2435,21223.215
+0,0.8667,1.0,0,0,0,hybrid_rag,benchmark,9058.367,0,7330.116,6172.023,13105.869,PHASE6.1_AFTER,0.4242,30,30,0.5111,0.5111,5817.848,5946.289,10081.115,0.0,0,0.0,13809.808,13569.1305,22736.573
+7,0.9,1.0,143,172,29,adaptive_hybrid_verified,benchmark,7373.433,0,5776.626,5585.4945,12457.133,PHASE6.1_AFTER,0.317,30,30,0.4667,0.4667,4643.068,4113.2095,10364.753,0.6333,2,0.1686,18879.165,14351.1055,51953.475
+0,0.8667,0.0,0,0,0,llm_only,ablation,0.0,0,7266.259,4021.971,22130.899,PHASE6.1_AFTER,0.0,30,30,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,8109.479,5291.44,22501.205
+0,0.8667,1.0,0,0,0,semantic_only,ablation,8329.667,0,8379.926,5291.6065,25240.97,PHASE6.1_AFTER,0.1212,30,30,0.2722,0.2722,0.0,0.0,0.0,0.0,0,0.0,13107.564,11357.85,27794.998
+0,0.8667,1.0,0,0,0,lexical_only,ablation,359.767,0,5535.332,3926.2545,21291.673,PHASE6.1_AFTER,0.1233,30,30,0.2667,0.2667,0.0,0.0,0.0,0.0,0,0.0,7508.385,6454.134,22384.329
+0,0.8667,1.0,0,0,0,hybrid_no_verify,ablation,9058.367,0,10287.699,6264.773,30878.908,PHASE6.1_AFTER,0.4242,30,30,0.5111,0.5111,0.0,0.0,0.0,0.0,0,0.0,15761.596,13840.443,45485.809
+7,0.9,1.0,142,175,33,full_adaptive_verified,ablation,7573.333,0,8116.609,5211.4,26568.735,PHASE6.1_AFTER,0.2836,30,30,0.4556,0.4556,4092.541,2974.6685,10998.626,0.6667,2,0.1886,23631.675,15378.362,80633.564

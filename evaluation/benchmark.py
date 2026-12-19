@@ -36,16 +36,16 @@ from app.models.repository_file import RepositoryFile  # noqa: E402
 from app.services.ai_provider import generate_answer, llm_available  # noqa: E402
 from app.services.claim_verification import verify_answer  # noqa: E402
 from app.services.embedding_indexer import (  # noqa: E402
-    cosine_similarity,
     embedding_available,
     generate_embedding,
     list_embeddings,
     retrieve_hybrid,
+    score_embeddings,
 )
 from app.services.file_storage import list_files  # noqa: E402
 from app.services.file_reader import read_file_content  # noqa: E402
 from app.services.repository_service import WORKSPACE  # noqa: E402
-from app.services.search_indexer import search_repository  # noqa: E402
+from app.services.search_indexer import find_snippet, search_repository, tokenize  # noqa: E402
 
 from evaluation.dataset import REPOSITORIES, load_questions  # noqa: E402
 
@@ -60,6 +60,29 @@ ARCH_LABEL = {
 
 def _repo_files(repository_id: str) -> list[RepositoryFile]:
     return list_files(repository_id)
+
+
+def _resolve_snippet(
+    repository_path: Path,
+    file: RepositoryFile,
+    start_line: int,
+    end_line: int,
+    query_terms: set[str] | None = None,
+) -> tuple[int, int, str]:
+    try:
+        content = read_file_content(repository_path, file).content
+    except Exception:
+        return max(1, start_line), max(1, end_line), ""
+    lines = content.splitlines()
+    if not lines:
+        return 1, 1, ""
+    start = max(1, min(int(start_line), len(lines)))
+    end = max(start, min(int(end_line), len(lines)))
+    snippet = "\n".join(lines[start - 1:end])
+    if not snippet and query_terms:
+        start, snippet = find_snippet(content, query_terms)
+        end = start + len(snippet.splitlines()) - 1
+    return start, end, snippet
 
 
 def _semantic_only_retrieval(
@@ -79,14 +102,10 @@ def _semantic_only_retrieval(
 
     current_revisions = {f.path: f.object_id for f in files}
     query_vector = generate_embedding(query)
-    scored: list[tuple[float, dict[str, object]]] = []
-    for row in embeddings:
-        path = str(row["path"])
-        if current_revisions.get(path) != row["object_id"]:
-            continue
-        vector = json.loads(str(row["embedding"]))
-        scored.append((cosine_similarity(query_vector, vector), row))
-    scored.sort(key=lambda item: (-item[0], str(item[1].get("path", "")), int(item[1].get("start_line", 1))))
+    query_terms = set(tokenize(query))
+    scored = score_embeddings(
+        repository_id, embeddings, current_revisions, query_vector
+    )
 
     file_lookup = {f.path: f for f in files}
     citations = []
@@ -97,6 +116,13 @@ def _semantic_only_retrieval(
             continue
         start_line = max(1, int(row["start_line"]))
         end_line = max(start_line, int(row["end_line"]))
+        start_line, end_line, snippet = _resolve_snippet(
+            repository_path,
+            file,
+            start_line,
+            end_line,
+            query_terms,
+        )
         citations.append(
             {
                 "repository_id": repository_id,
@@ -105,7 +131,7 @@ def _semantic_only_retrieval(
                 "language": file.language,
                 "start_line": start_line,
                 "end_line": end_line,
-                "snippet": str(row.get("snippet", "")),
+                "snippet": snippet,
                 "_score": score,
             }
         )
@@ -136,6 +162,7 @@ def _lexical_only_retrieval(
         repository_id, repository_path, files, query, max(limit * 3, 24), include_snippets=False
     )
     file_lookup = {f.path: f for f in files}
+    query_terms = set(tokenize(query))
     citations = []
     for candidate in lexical[:limit]:
         # search_repository returns SearchResult (pydantic) objects; normalize.
@@ -144,22 +171,21 @@ def _lexical_only_retrieval(
             object_id = str(candidate["object_id"])
             start_line = int(candidate["start_line"])
             end_line = max(start_line, int(candidate.get("end_line", start_line)))
-            snippet = str(candidate.get("snippet") or "")
         else:
             path = str(candidate.path)
             object_id = str(candidate.object_id)
             start_line = max(1, int(candidate.start_line))
             end_line = max(start_line, int(getattr(candidate, "end_line", start_line) or start_line))
-            snippet = str(getattr(candidate, "snippet", "") or "")
         file = file_lookup.get(path)
         if file is None:
             continue
-        if not snippet:
-            try:
-                content = read_file_content(repository_path, file)
-                snippet = str(getattr(candidate, "snippet", "") or "")
-            except Exception:
-                snippet = ""
+        start_line, end_line, snippet = _resolve_snippet(
+            repository_path,
+            file,
+            start_line,
+            end_line,
+            query_terms,
+        )
         citations.append({
             "repository_id": repository_id,
             "path": path,
@@ -323,6 +349,14 @@ def run_architecture(
                 "sufficient_evidence": response.sufficient_evidence,
                 "abstained": response.abstained,
                 "verification_report": response.verification_report,
+                "evidence_status": response.evidence_status,
+                "quality": response.quality,
+                "missing_entities": response.missing_entities,
+                "incomplete_entities": response.incomplete_entities,
+                "supported_entities": response.supported_entities,
+                "blocking_claims": response.blocking_claims,
+                "retrieval_trace": response.retrieval_trace,
+                "evidence_assessment": response.evidence_assessment,
             })
         else:
             raise ValueError(f"unknown architecture: {architecture}")
@@ -356,11 +390,17 @@ def _retrieval_metrics(
     return {"recall_at_k": round(recall, 4), "mrr": round(rr, 4), "retrieved_count": len(retrieved)}
 
 
-def _verification_metrics(result: dict) -> dict[str, float]:
+def _verification_metrics(result: dict) -> dict[str, object]:
     """From the claim-verification report (architecture D)."""
     report = result.get("verification_report")
     if not report:
-        return {"claims_total": 0, "claims_supported": 0, "claims_unsupported": 0}
+        return {
+            "claims_total": 0,
+            "claims_supported": 0,
+            "claims_unsupported": 0,
+            "blocking_unsupported_claims": 0,
+            "has_blocking_unsupported_claims": False,
+        }
     summary = report.get("summary", {}) if isinstance(report, dict) else {}
     total = summary.get("total_claims", report.get("total_claims", 0)) if isinstance(report, dict) else 0
     supported = summary.get("supported", 0) if isinstance(summary, dict) else 0
@@ -374,6 +414,12 @@ def _verification_metrics(result: dict) -> dict[str, float]:
         "claims_total": total,
         "claims_supported": supported,
         "claims_unsupported": unsupported,
+        "blocking_unsupported_claims": int(
+            report.get("blocking_unsupported_claims", 0)
+        ) if isinstance(report, dict) else 0,
+        "has_blocking_unsupported_claims": bool(
+            report.get("has_blocking_unsupported_claims", False)
+        ) if isinstance(report, dict) else False,
     }
 
 
@@ -447,6 +493,20 @@ def _score_row(result: dict, question: dict) -> dict:
         "mrr": retrieval["mrr"],
         "retrieved_count": retrieval["retrieved_count"],
         "sufficient_evidence": result.get("sufficient_evidence"),
+        "evidence_status": result.get("evidence_status"),
+        "quality": result.get("quality"),
+        "missing_entities": result.get("missing_entities", []),
+        "incomplete_entities": result.get("incomplete_entities", []),
+        "supported_entities": result.get("supported_entities", []),
+        "blocking_claims": result.get("blocking_claims", []),
+        "blocking_unsupported_claims": verification.get(
+            "blocking_unsupported_claims", 0
+        ),
+        "has_blocking_unsupported_claims": verification.get(
+            "has_blocking_unsupported_claims", False
+        ),
+        "retrieval_trace": result.get("retrieval_trace", []),
+        "evidence_assessment": result.get("evidence_assessment"),
         "citations": [
             {"path": c.get("path"), "start_line": c.get("start_line"), "end_line": c.get("end_line")}
             for c in citations
@@ -501,10 +561,11 @@ def _row_is_complete(row: dict) -> bool:
     return bool((row.get("answer") or "").strip())
 
 
-def _load_done() -> set[tuple[str, str]]:
+def _load_done(results_path: Path | None = None) -> set[tuple[str, str]]:
     done: set[tuple[str, str]] = set()
-    if RESULTS_JSONL.exists():
-        with RESULTS_JSONL.open("r", encoding="utf-8") as fh:
+    path = results_path or RESULTS_JSONL
+    if path.exists():
+        with path.open("r", encoding="utf-8") as fh:
             for line in fh:
                 line = line.strip()
                 if not line:
@@ -521,18 +582,23 @@ def _load_done() -> set[tuple[str, str]]:
     return done
 
 
-def _append_results(rows: list[dict]) -> None:
-    RESULTS_JSONL.parent.mkdir(parents=True, exist_ok=True)
-    with RESULTS_JSONL.open("a", encoding="utf-8") as fh:
+def _append_results(
+    rows: list[dict],
+    results_path: Path | None = None,
+) -> None:
+    path = results_path or RESULTS_JSONL
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as fh:
         for row in rows:
             fh.write(json.dumps(row, default=str) + "\n")
 
 
-def _rewrite_csv() -> None:
-    if not RESULTS_JSONL.exists():
+def _rewrite_csv(results_path: Path | None = None) -> None:
+    path = results_path or RESULTS_JSONL
+    if not path.exists():
         return
     rows: list[dict] = []
-    with RESULTS_JSONL.open("r", encoding="utf-8") as fh:
+    with path.open("r", encoding="utf-8") as fh:
         for line in fh:
             line = line.strip()
             if line:
@@ -540,7 +606,8 @@ def _rewrite_csv() -> None:
     if not rows:
         return
     fieldnames = sorted({k for r in rows for k in r})
-    with RESULTS_CSV.open("w", encoding="utf-8", newline="") as fh:
+    csv_path = path.with_suffix(".csv")
+    with csv_path.open("w", encoding="utf-8", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=fieldnames, extrasaction="ignore")
         writer.writeheader()
         for row in rows:
@@ -563,6 +630,7 @@ def run_benchmark(
     limit: int | None = None,
     offset: int = 0,
     question_ids: set[str] | None = None,
+    results_jsonl: Path | None = None,
 ) -> dict:
     """Run benchmark rows, optionally filtered by repository/question IDs.
 
@@ -586,6 +654,7 @@ def run_benchmark(
     else:
         questions = questions[offset:]
 
+    results_path = Path(results_jsonl) if results_jsonl else RESULTS_JSONL
     files_cache: dict[str, list[RepositoryFile]] = {}
 
     def files_for(repo_id: str) -> list[RepositoryFile]:
@@ -596,7 +665,7 @@ def run_benchmark(
             files_cache[repo_id] = _repo_files(repo_id)
         return files_cache[repo_id]
 
-    done = _load_done()
+    done = _load_done(results_path)
 
     # Determine which model is actually available for generation.
     llm_up = llm_available()
@@ -633,13 +702,13 @@ def run_benchmark(
             new_rows.append(scored)
             total += 1
             if total % 10 == 0:
-                _append_results(new_rows)
-                _rewrite_csv()
+                _append_results(new_rows, results_path)
+                _rewrite_csv(results_path)
                 new_rows = []
                 print(f"  progress: {total} new rows...", flush=True)
     if new_rows:
-        _append_results(new_rows)
-        _rewrite_csv()
+        _append_results(new_rows, results_path)
+        _rewrite_csv(results_path)
 
     return {"questions": len(questions), "architectures": architectures, "new_rows": total}
 
@@ -653,6 +722,8 @@ def main() -> int:
     parser.add_argument("--architectures", default=",".join(ARCHITECTURES))
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--offset", type=int, default=0)
+    parser.add_argument("--results-jsonl", default=None,
+                        help="append results to this JSONL instead of evaluation/results/benchmark.jsonl")
     args = parser.parse_args()
 
     architectures = [a for a in args.architectures.split(",") if a]
@@ -668,10 +739,16 @@ def main() -> int:
     print(f"Architectures: {architectures}")
     print(f"Model: {settings.llm_model} (provider: {settings.llm_provider})")
     summary = run_benchmark(
-        args.repository, architectures, args.limit, args.offset, question_ids
+        args.repository,
+        architectures,
+        args.limit,
+        args.offset,
+        question_ids,
+        Path(args.results_jsonl) if args.results_jsonl else None,
     )
     print(f"Done. new rows: {summary['new_rows']}")
-    print(f"Results: {RESULTS_JSONL} and {RESULTS_CSV}")
+    results_path = Path(args.results_jsonl) if args.results_jsonl else RESULTS_JSONL
+    print(f"Results: {results_path} and {results_path.with_suffix('.csv')}")
     return 0
 
 
