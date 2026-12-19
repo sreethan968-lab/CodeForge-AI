@@ -462,9 +462,8 @@ def _repo_key_to_id(repo_key: str | None) -> str | None:
     for repo in REPOSITORIES.values():
         if repo["id"] == repo_key:
             return repo["id"]
-    # match by key name
     for key, repo in REPOSITORIES.items():
-        if key == repo_key or repo["name"] == repo_key:
+        if key == repo_key:
             return repo["id"]
     return None
 
@@ -494,6 +493,14 @@ RESULTS_JSONL = Path(__file__).resolve().parent / "results" / "benchmark.jsonl"
 RESULTS_CSV = Path(__file__).resolve().parent / "results" / "benchmark.csv"
 
 
+def _row_is_complete(row: dict) -> bool:
+    if row.get("error"):
+        return False
+    if row.get("abstained"):
+        return True
+    return bool((row.get("answer") or "").strip())
+
+
 def _load_done() -> set[tuple[str, str]]:
     done: set[tuple[str, str]] = set()
     if RESULTS_JSONL.exists():
@@ -504,6 +511,10 @@ def _load_done() -> set[tuple[str, str]]:
                     continue
                 try:
                     row = json.loads(line)
+                    # Errored or empty non-abstained rows are not valid
+                    # completions; leave them out so a resumable run retries them.
+                    if not _row_is_complete(row):
+                        continue
                     done.add((row["question_id"], row["architecture"]))
                 except (json.JSONDecodeError, KeyError):
                     continue
@@ -536,26 +547,55 @@ def _rewrite_csv() -> None:
             writer.writerow(row)
 
 
+def _resolve_repository(repo_key: str) -> dict:
+    """Resolve a dataset repo key ('fastapi'/'codeforge_ai') to its metadata."""
+    if repo_key in REPOSITORIES:
+        return REPOSITORIES[repo_key]
+    for repo in REPOSITORIES.values():
+        if repo["id"] == repo_key:
+            return repo
+    raise SystemExit(f"Unknown repository key: {repo_key}")
+
+
 def run_benchmark(
-    repository_id: str,
-    architectures: list[str],
+    repository_id: str | None = None,
+    architectures: list[str] | None = None,
     limit: int | None = None,
     offset: int = 0,
+    question_ids: set[str] | None = None,
 ) -> dict:
-    repository = REPOSITORIES.get("fastapi") if repository_id == REPOSITORIES["fastapi"]["id"] else REPOSITORIES["codeforge_ai"]
-    if repository is None:
-        raise SystemExit(f"Unknown repository id: {repository_id}")
-    repository_path = WORKSPACE / repository_id
-    if not repository_path.is_dir():
-        raise SystemExit(f"Repository snapshot not available: {repository_path}")
+    """Run benchmark rows, optionally filtered by repository/question IDs.
 
+    Each question is executed against its own repository snapshot. Omitting
+    ``repository_id`` runs both repositories; this keeps the full 100-question
+    benchmark resumable without requiring per-repository invocations.
+    """
+    architectures = list(architectures or ARCHITECTURES)
     questions = load_questions()
+    if repository_id:
+        repo = _resolve_repository(repository_id)
+        questions = [
+            q for q in questions
+            if q["repo"] in (repository_id, repo["id"])
+        ]
+    if question_ids is not None:
+        wanted = set(question_ids)
+        questions = [q for q in questions if q["id"] in wanted]
     if limit:
         questions = questions[offset: offset + limit]
     else:
         questions = questions[offset:]
 
-    files = _repo_files(repository_id)
+    files_cache: dict[str, list[RepositoryFile]] = {}
+
+    def files_for(repo_id: str) -> list[RepositoryFile]:
+        if repo_id not in files_cache:
+            repository_path = WORKSPACE / repo_id
+            if not repository_path.is_dir():
+                raise SystemExit(f"Repository snapshot not available: {repository_path}")
+            files_cache[repo_id] = _repo_files(repo_id)
+        return files_cache[repo_id]
+
     done = _load_done()
 
     # Determine which model is actually available for generation.
@@ -564,6 +604,10 @@ def run_benchmark(
     new_rows: list[dict] = []
     total = 0
     for q in questions:
+        repo = _resolve_repository(q["repo"])
+        repo_id = repo["id"]
+        repository_path = WORKSPACE / repo_id
+        files = files_for(repo_id)
         for arch in architectures:
             key = (q["id"], arch)
             if key in done:
@@ -571,8 +615,16 @@ def run_benchmark(
             if not llm_up and arch != "llm_only":
                 # Without an LLM, retrieval-only architectures cannot synthesize;
                 # record an explicit error rather than a fake answer.
-                pass
-            result = run_architecture(arch, q, repository_id, repository_path, files)
+                result = {
+                    "question_id": q["id"],
+                    "category": q["category"],
+                    "repo": q["repo"],
+                    "architecture": arch,
+                    "architecture_label": ARCH_LABEL[arch],
+                    "error": "LLM unavailable: retrieval-only architectures cannot synthesize without a model",
+                }
+            else:
+                result = run_architecture(arch, q, repo_id, repository_path, files)
             scored = _score_row(result, q)
             scored["question"] = q["question"]
             scored["expected_answer"] = q["expected_answer"]
@@ -594,8 +646,10 @@ def run_benchmark(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--repository", default=REPOSITORIES["fastapi"]["id"],
-                       help="fastapi repo id or codeforge_ai repo id")
+    parser.add_argument("--repository", default=None,
+                       help="fastapi repo id or codeforge_ai repo id (default: all)")
+    parser.add_argument("--question-ids", default=None,
+                       help="comma-separated question IDs (default: all)")
     parser.add_argument("--architectures", default=",".join(ARCHITECTURES))
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--offset", type=int, default=0)
@@ -605,11 +659,17 @@ def main() -> int:
     unknown = set(architectures) - set(ARCHITECTURES)
     if unknown:
         parser.error(f"unknown architectures: {unknown}")
+    question_ids = (
+        {item.strip() for item in args.question_ids.split(",") if item.strip()}
+        if args.question_ids else None
+    )
 
-    print(f"Repository: {args.repository}")
+    print(f"Repository: {args.repository or 'all'}")
     print(f"Architectures: {architectures}")
     print(f"Model: {settings.llm_model} (provider: {settings.llm_provider})")
-    summary = run_benchmark(args.repository, architectures, args.limit, args.offset)
+    summary = run_benchmark(
+        args.repository, architectures, args.limit, args.offset, question_ids
+    )
     print(f"Done. new rows: {summary['new_rows']}")
     print(f"Results: {RESULTS_JSONL} and {RESULTS_CSV}")
     return 0

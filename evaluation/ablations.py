@@ -31,6 +31,7 @@ from evaluation.benchmark import (  # noqa: E402
     _citation_dict,
     _indexed_paths,
     _lexical_only_retrieval,
+    _resolve_repository,
     _retrieval_metrics,
     _score_row,
     _synthesize,
@@ -136,6 +137,14 @@ def _run_variant(
     return result
 
 
+def _row_is_complete(row: dict) -> bool:
+    if row.get("error"):
+        return False
+    if row.get("abstained"):
+        return True
+    return bool((row.get("answer") or "").strip())
+
+
 def _load_done() -> set[tuple[str, str]]:
     done: set[tuple[str, str]] = set()
     if RESULTS_JSONL.exists():
@@ -144,27 +153,56 @@ def _load_done() -> set[tuple[str, str]]:
             if line:
                 try:
                     r = json.loads(line)
+                    # Errored or empty non-abstained rows are not valid
+                    # completions; retry them.
+                    if not _row_is_complete(r):
+                        continue
                     done.add((r["question_id"], r["variant"]))
                 except (json.JSONDecodeError, KeyError):
                     continue
     return done
 
 
-def run_ablations(repository_id: str, limit: int | None = None, offset: int = 0) -> dict:
-    repository = REPOSITORIES["codeforge_ai"] if repository_id == REPOSITORIES["codeforge_ai"]["id"] else REPOSITORIES["fastapi"]
-    repository_path = WORKSPACE / repository_id
-    files = list_files(repository_id)
+def run_ablations(
+    repository_id: str | None = None,
+    limit: int | None = None,
+    offset: int = 0,
+    question_ids: set[str] | None = None,
+) -> dict:
     questions = load_questions()
+    if repository_id:
+        repo = _resolve_repository(repository_id)
+        questions = [
+            q for q in questions
+            if q["repo"] in (repository_id, repo["id"])
+        ]
+    if question_ids is not None:
+        wanted = set(question_ids)
+        questions = [q for q in questions if q["id"] in wanted]
     questions = questions[offset: (offset + limit) if limit else None]
     done = _load_done()
+
+    files_cache: dict[str, list] = {}
+
+    def files_for(repo_id: str) -> list:
+        if repo_id not in files_cache:
+            repository_path = WORKSPACE / repo_id
+            if not repository_path.is_dir():
+                raise SystemExit(f"Repository snapshot not available: {repository_path}")
+            files_cache[repo_id] = list_files(repo_id)
+        return files_cache[repo_id]
 
     new_rows: list[dict] = []
     total = 0
     for q in questions:
+        repo = _resolve_repository(q["repo"])
+        repo_id = repo["id"]
+        repository_path = WORKSPACE / repo_id
+        files = files_for(repo_id)
         for variant in ABLATIONS:
             if (q["id"], variant) in done:
                 continue
-            result = _run_variant(variant, q, repository_id, repository_path, files)
+            result = _run_variant(variant, q, repo_id, repository_path, files)
             scored = _score_row(result, q)
             scored["variant"] = variant
             scored["variant_label"] = ABL_LABEL[variant]
@@ -202,12 +240,19 @@ def run_ablations(repository_id: str, limit: int | None = None, offset: int = 0)
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--repository", default=REPOSITORIES["fastapi"]["id"])
+    parser.add_argument("--repository", default=None,
+                       help="fastapi repo id or codeforge_ai repo id (default: all)")
+    parser.add_argument("--question-ids", default=None,
+                       help="comma-separated question IDs (default: all)")
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--offset", type=int, default=0)
     args = parser.parse_args()
-    print(f"Ablations on repository {args.repository}")
-    summary = run_ablations(args.repository, args.limit, args.offset)
+    print(f"Ablations on repository {args.repository or 'all'}")
+    question_ids = (
+        {item.strip() for item in args.question_ids.split(",") if item.strip()}
+        if args.question_ids else None
+    )
+    summary = run_ablations(args.repository, args.limit, args.offset, question_ids)
     print(f"Done. new rows: {summary['new_rows']}")
     return 0
 

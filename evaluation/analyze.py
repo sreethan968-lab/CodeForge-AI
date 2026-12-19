@@ -101,48 +101,104 @@ def _write_csv(path: Path, rows: list[dict]) -> None:
             w.writerow(r)
 
 
-def _html_chart(title: str, subtitles: list[str], values: list[list[float]], xlabel: str, ylabel: str, ylabels: list[str]) -> str:
-    """Minimal self-contained bar chart as inline SVG (no external deps)."""
+def _html_chart(
+    title: str,
+    subtitles: list[str],
+    values: list[list[float]],
+    xlabel: str,
+    ylabel: str,
+    ylabels: list[str],
+    subtitle_text: str | None = None,
+) -> str:
+    """Minimal self-contained grouped bar chart as inline SVG (no external deps)."""
     import html as _html
 
-    w, h = 720, 360
-    pad = 60
+    w, h = 760, 420
+    left, right, top, bottom = 80, 20, 30, 70
+    plot_w = w - left - right
+    plot_h = h - top - bottom
     n_groups = len(subtitles)
-    n_bars = len(values[0]) if values else 0
-    group_w = (w - pad * 2) / max(n_groups, 1)
-    bar_w = group_w / max(n_bars, 1) * 0.7
+    n_series = len(values)
+    group_w = plot_w / n_groups if n_groups else plot_w
+    bar_w = group_w / n_series * 0.7 if n_series else 0
     max_val = max((max(v) for v in values if v), default=1) or 1
-    bars_svg = []
-    for gi, sub in enumerate(subtitles):
-        for bi, vals in enumerate(values):
-            if bi >= len(vals):
-                continue
-            v = vals[bi] if bi < len(vals) else 0
-            bh = (v / max_val) * (h - pad * 2)
-            x = pad + gi * group_w + bi * bar_w + bar_w * 0.15
-            y = h - pad - bh
-            bars_svg.append(
-                f'<rect x="{x:.1f}" y="{y:.1f}" width="{bar_w*0.7:.1f}" height="{bh:.1f}" '
-                f'fill="hsl({(bi*180/max(n_bars,1)):.0f} 70% 55%)" />'
-            )
-    legend = "".join(
-        f'<span style="display:inline-block;margin:0 10px 0 0">'
-        f'<span style="display:inline-block;width:12px;height:12px;background:hsl({bi*180/max(n_bars,1)} 70% 55%);vertical-align:middle"></span>'
-        f' { _html.escape(ylabels[bi] if bi < len(ylabels) else str(bi))}</span>'
-        for bi in range(n_bars)
+
+    def esc(value: object) -> str:
+        return _html.escape(str(value))
+
+    parts: list[str] = []
+    for tick in range(6):
+        y = top + plot_h - (plot_h * tick / 5)
+        parts.append(
+            f'<line x1="{left}" y1="{y:.1f}" x2="{w - right}" y2="{y:.1f}" stroke="#e5e5e5"/>'
+        )
+        parts.append(
+            f'<text x="{left - 8}" y="{y + 4:.1f}" text-anchor="end" font-size="11" fill="#555">'
+            f'{max_val * (1 - tick / 5):.3g}</text>'
+        )
+    parts.append(
+        f'<line x1="{left}" y1="{top}" x2="{left}" y2="{top + plot_h}" stroke="#888"/>'
     )
+    parts.append(
+        f'<line x1="{left}" y1="{top + plot_h}" x2="{w - right}" y2="{top + plot_h}" stroke="#888"/>'
+    )
+
+    for gi, group in enumerate(subtitles):
+        for bi, values_for_series in enumerate(values):
+            value = values_for_series[gi] if gi < len(values_for_series) else 0
+            bar_height = (value / max_val) * plot_h if max_val else 0
+            x = left + gi * group_w + bi * bar_w + bar_w * 0.15
+            y = top + plot_h - bar_height
+            hue = (bi * 180 / max(n_series, 1)) % 360
+            parts.append(
+                f'<rect x="{x:.1f}" y="{y:.1f}" width="{bar_w * 0.7:.1f}" '
+                f'height="{bar_height:.1f}" fill="hsl({hue:.0f} 70% 55%)" />'
+            )
+            if bar_height > 0:
+                parts.append(
+                    f'<text x="{x + bar_w * 0.35:.1f}" y="{y - 4:.1f}" text-anchor="middle" '
+                    f'font-size="10" fill="#333">{value:.3g}</text>'
+                )
+        center = left + gi * group_w + group_w / 2
+        label = f'<text x="{center:.1f}" y="{top + plot_h + 18}" text-anchor="middle" font-size="11" fill="#333">{esc(group)}</text>'
+        if n_groups > 6:
+            label = (
+                f'<text x="{center:.1f}" y="{top + plot_h + 18}" text-anchor="end" '
+                f'font-size="11" fill="#333" '
+                f'transform="rotate(-35 {center:.1f} {top + plot_h + 18})">{esc(group)}</text>'
+            )
+        parts.append(label)
+
+    parts.append(
+        f'<text x="{left + plot_w / 2:.1f}" y="{h - 20}" text-anchor="middle" '
+        f'font-size="12" fill="#333">{esc(xlabel)}</text>'
+    )
+    parts.append(
+        f'<text x="18" y="{top + plot_h / 2:.1f}" text-anchor="middle" font-size="12" '
+        f'fill="#333" transform="rotate(-90 18 {top + plot_h / 2:.1f})">{esc(ylabel)}</text>'
+    )
+
+    legend_items = []
+    for bi, label in enumerate(ylabels[:n_series]):
+        hue = (bi * 180 / max(n_series, 1)) % 360
+        legend_items.append(
+            f'<span style="display:inline-block;margin:0 10px 0 0">'
+            f'<span style="display:inline-block;width:12px;height:12px;'
+            f'background:hsl({hue:.0f} 70% 55%);vertical-align:middle"></span> '
+            f'{esc(label)}</span>'
+        )
+    legend = f'<div style="margin-top:10px">{"".join(legend_items)}</div>'
+
     return f"""<!doctype html><html><head><meta charset="utf-8">
 <style>body{{font-family:system-ui,sans-serif;margin:20px;color:#111}}
 svg{{max-width:100%}}</style></head><body>
-<h1>{_html.escape(title)}</h1>
-<p style="color:#555">{_html.escape(' · '.join(subtitles))}</p>
+<h1>{esc(title)}</h1>
+<p style="color:#555">{' · '.join(esc(item) for item in subtitles)}{(' — ' + esc(subtitle_text)) if subtitle_text else ''}</p>
 <svg viewBox="0 0 {w} {h}" xmlns="http://www.w3.org/2000/svg">
-  <line x1="{pad}" y1="{h-pad}" x2="{w-pad}" y2="{h-pad}" stroke="#888"/>
-  <line x1="{pad}" y1="{pad}" x2="{pad}" y2="{h-pad}" stroke="#888"/>
-  {''.join(bars_svg)}
+{''.join(parts)}
 </svg>
-<div>{legend}</div>
-<p style="color:#888;font-size:12px">{ _html.escape(xlabel) } → ; { _html.escape(ylabel) } (scaled)</p>
+{legend}
+<p style="color:#888;font-size:12px">{esc(xlabel)} → {esc(ylabel)}</p>
 </body></html>"""
 
 

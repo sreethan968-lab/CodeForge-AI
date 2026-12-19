@@ -1,0 +1,82 @@
+{
+  "label": "PRELIMINARY",
+  "n": 30,
+  "generated_by": "evaluation/analysis_preliminary.py",
+  "raw_results_preserved": true,
+  "deletions": "none",
+  "backups": "evaluation/results/backups/",
+  "first20_canonical_coverage": {
+    "benchmark": "80/80 (20 questions x 4 architectures)",
+    "ablations": "100/100 (20 questions x 5 variants)"
+  },
+  "preliminary30_canonical_coverage": {
+    "benchmark": "120/120 (30 questions x 4 architectures)",
+    "ablations": "150/150 (30 questions x 5 variants)"
+  },
+  "superseded_rows": [
+    {
+      "file": "evaluation/results/ablations.jsonl",
+      "question_id": "mf-002",
+      "variant": "llm_only",
+      "timestamp": "2026-12-19T15:44:12Z",
+      "answer_chars": 0,
+      "reason": "empty non-abstained answer",
+      "superseded_by_timestamp": "2026-12-19T16:17:51Z",
+      "superseded_by_answer_chars": 1062,
+      "status": "retained for audit; canonical analysis uses the latest valid row"
+    }
+  ],
+  "archived_invalid_head_rows": {
+    "file": "evaluation/results/backups/*/benchmark.head.jsonl",
+    "question_ids": [
+      "am-001",
+      "am-002",
+      "cu-001",
+      "cu-002",
+      "cu-003",
+      "cu-004",
+      "cu-005",
+      "cu-cf-001",
+      "cu-cf-002",
+      "da-001",
+      "da-002",
+      "da-003",
+      "da-004",
+      "da-005",
+      "da-cf-001",
+      "db-001",
+      "db-002",
+      "db-003",
+      "mf-001",
+      "mf-002",
+      "mf-003",
+      "nx-001",
+      "nx-002",
+      "nx-003",
+      "nx-cf-001"
+    ],
+    "question_ids_rerun_with_corrected_routing": [
+      "cu-cf-001",
+      "cu-cf-002",
+      "da-cf-001",
+      "nx-003",
+      "nx-cf-001"
+    ],
+    "reason": "old single-repository routing and/or old schema without citations; superseded by corrected rows, not used in preliminary metrics"
+  },
+  "full_benchmark_status": {
+    "questions_complete": 30,
+    "questions_total": 100,
+    "benchmark_rows_complete": 120,
+    "benchmark_rows_expected": 400,
+    "ablation_rows_complete": 150,
+    "ablation_rows_expected": 500,
+    "remaining_configurations": 630,
+    "resumable": true,
+    "note": "No full-benchmark process was started or left running; the remaining 70 questions are untouched."
+  },
+  "raw_row_counts": {
+    "benchmark_jsonl": 120,
+    "ablations_jsonl": 151
+  }
+}

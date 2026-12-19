@@ -1,0 +1,72 @@
+{
+  "label": "PRELIMINARY",
+  "n": 30,
+  "question_ids": [
+    "cu-001",
+    "cu-002",
+    "cu-003",
+    "cu-004",
+    "cu-005",
+    "da-001",
+    "da-002",
+    "da-003",
+    "da-004",
+    "da-005",
+    "db-001",
+    "db-002",
+    "db-003",
+    "mf-001",
+    "mf-002",
+    "mf-003",
+    "am-001",
+    "am-002",
+    "nx-001",
+    "nx-002",
+    "nx-003",
+    "cu-cf-001",
+    "cu-cf-002",
+    "da-cf-001",
+    "nx-cf-001",
+    "mf-cf-001",
+    "db-004",
+    "am-003",
+    "am-004",
+    "mf-004"
+  ],
+  "category_counts": {
+    "code_understanding": 7,
+    "dependency_analysis": 6,
+    "debugging": 4,
+    "multi_file": 5,
+    "ambiguous": 2,
+    "nonexistent": 4,
+    "misleading": 2
+  },
+  "repo_counts": {
+    "fastapi": 25,
+    "codeforge_ai": 5
+  },
+  "abstain_expected_ids": [
+    "nx-001",
+    "nx-002",
+    "nx-003",
+    "nx-cf-001"
+  ],
+  "rationale": "Stratified coverage sample of 30/100 questions: all 7 categories, both repositories, 4/14 nonexistent abstention items, 2/4 ambiguous and 2/4 misleading items, and 5/19 codeforge_ai items. The first 20 completed fastapi questions are reused; the remaining 10 fill repository/category coverage. This is a preliminary coverage sample, not a proportional estimate of the full 100-question set.",
+  "resume_policy": "Existing valid rows are reused. Only missing (question_id, configuration) pairs are executed. The full 100-question benchmark remains resumable and is not advanced beyond this 30-question subset.",
+  "configurations": {
+    "benchmark": [
+      "llm_only",
+      "semantic_rag",
+      "hybrid_rag",
+      "adaptive_hybrid_verified"
+    ],
+    "ablations": [
+      "llm_only",
+      "semantic_only",
+      "lexical_only",
+      "hybrid_no_verify",
+      "full_adaptive_verified"
+    ]
+  }
+}

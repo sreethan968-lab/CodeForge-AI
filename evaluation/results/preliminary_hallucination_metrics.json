@@ -1,0 +1,96 @@
+{
+  "benchmark_adaptive": {
+    "n": 30,
+    "rows_with_claims": 30,
+    "rows_with_unsupported_claims": 0,
+    "claims_total": 130,
+    "claims_supported": 130,
+    "claims_unsupported": 0,
+    "unsupported_claim_rate": 0.0
+  },
+  "benchmark_hybrid": {
+    "n": 30,
+    "rows_with_claims": 0,
+    "rows_with_unsupported_claims": 0,
+    "claims_total": 0,
+    "claims_supported": 0,
+    "claims_unsupported": 0,
+    "unsupported_claim_rate": null
+  },
+  "ablation_full_adaptive": {
+    "n": 30,
+    "rows_with_claims": 30,
+    "rows_with_unsupported_claims": 0,
+    "claims_total": 126,
+    "claims_supported": 126,
+    "claims_unsupported": 0,
+    "unsupported_claim_rate": 0.0
+  },
+  "ablation_hybrid_no_verify": {
+    "n": 30,
+    "rows_with_claims": 0,
+    "rows_with_unsupported_claims": 0,
+    "claims_total": 0,
+    "claims_supported": 0,
+    "claims_unsupported": 0,
+    "unsupported_claim_rate": null
+  },
+  "verifier_confusion_matrix": {
+    "repository_id": "e3cb8f5e78934ac38940244bf0d4020f",
+    "n_examples": 20,
+    "confusion_matrix": {
+      "supported": {
+        "supported": 12,
+        "contradicted": 0,
+        "insufficient_evidence": 0
+      },
+      "contradicted": {
+        "supported": 0,
+        "contradicted": 5,
+        "insufficient_evidence": 0
+      },
+      "insufficient_evidence": {
+        "supported": 0,
+        "contradicted": 0,
+        "insufficient_evidence": 3
+      }
+    },
+    "per_class": {
+      "supported": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 12,
+        "fp": 0,
+        "fn": 0
+      },
+      "contradicted": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 5,
+        "fp": 0,
+        "fn": 0
+      },
+      "insufficient_evidence": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    "macro": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "failures": [],
+    "label_distribution": {
+      "supported": 12,
+      "contradicted": 5,
+      "insufficient_evidence": 3
+    }
+  }
+}
