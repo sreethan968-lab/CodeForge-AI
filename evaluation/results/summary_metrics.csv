@@ -1,0 +1,5 @@
+abstained,abstention_accuracy,architecture,citation_precision_mean,claims_supported,claims_total,claims_unsupported,context_chars_mean,errors,generation_ms_mean,mrr_mean,n,recall_at_k_mean,reference_recall_mean,retrieval_ms_mean,retry_count_mean,total_tokens_mean,unsupported_claim_rate,wall_ms_mean
+0,0.9444,llm_only,0.0,0,0,0,0.0,0,253333.2604,0.0,18,0.0,0.0,0.0,0.0,0.0,0.0,253858.4165
+0,0.9444,semantic_rag,0.0,0,0,0,0.0,0,4389.6704,0.0,18,0.0,0.0,3065.3741,0.0,0.0,0.0,7970.2961
+0,1.0,hybrid_rag,0.0,0,0,0,6767.9412,0,6609.1102,0.4358,17,0.598,0.598,12968.8428,0.0,0.0,0.0,20051.8049
+0,1.0,adaptive_hybrid_verified,0.0,65,65,0,7119.5882,0,6981.5875,0.4358,17,0.598,0.598,12590.2586,0.0,0.0,0.0,21207.0208

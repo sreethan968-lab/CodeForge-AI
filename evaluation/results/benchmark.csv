@@ -1,0 +1,519 @@
+abstain_expected,abstained,abstention_correct,abstention_expected,answer,answer_chars,architecture,category,citation_precision,claims_supported,claims_total,claims_unsupported,context_chars,error,expected_answer,generation_ms,has_answer,input_tokens,mrr,output_tokens,question,question_id,recall_at_k,reference_recall,repo,retrieval_mode,retrieval_ms,retrieved_count,retry_count,sufficient_evidence,timestamp,total_tokens,unsupported_claim_rate,wall_ms
+False,False,True,False,"The `APIRoute` class in `fastapi/routing.py` is a fundamental component used for defining routes in FastAPI applications. It primarily plays the role of mapping HTTP requests to specific handler functions based on the request method (GET, POST, etc.) and the URL path. This class is crucial for handling the routing logic, ensuring that incoming requests are directed to the appropriate endpoint for processing.
+
+[fastapi/routing.py:123]",437,llm_only,code_understanding,0.0,0,0,0,0,,"APIRoute wraps a path operation (path, methods, endpoint) and handles matching requests to the endpoint, including dependency resolution and response serialization.",4972.262,True,0,0.0,0,"In fastapi/routing.py, what is the APIRoute class and what primary role does it play in routing HTTP requests?",cu-001,0.0,0.0,fastapi,none,0.0,0,0,,2026-12-19T12:55:07Z,0,0.0,5367.613
+False,False,True,False,"The APIRoute class is not explicitly defined or referenced in the provided source evidence. The evidence does not contain any information about the APIRoute class or its role in routing HTTP requests in the fastapi/routing.py file. Therefore, based on the given evidence, it is not possible to answer the question.",314,semantic_rag,code_understanding,0.0,0,0,0,0,,"APIRoute wraps a path operation (path, methods, endpoint) and handles matching requests to the endpoint, including dependency resolution and response serialization.",2543.033,True,0,0.0,0,"In fastapi/routing.py, what is the APIRoute class and what primary role does it play in routing HTTP requests?",cu-001,0.0,0.0,fastapi,semantic,1195.652,8,0,,2026-12-19T12:55:11Z,0,0.0,4128.32
+False,False,True,False,"The `APIRoute` class in FastAPI is a subclass of `Starlette.Route` and is used to define routes for handling HTTP requests. It plays a primary role in routing HTTP requests by mapping them to the appropriate handler functions based on the request method and path. This class allows for customization of the route handling logic, making it a versatile tool for building complex routing systems in FastAPI applications. [fastapi/routing.py:2568]",443,hybrid_rag,code_understanding,0.0,0,0,0,3701,,"APIRoute wraps a path operation (path, methods, endpoint) and handles matching requests to the endpoint, including dependency resolution and response serialization.",3883.418,True,0,1.0,0,"In fastapi/routing.py, what is the APIRoute class and what primary role does it play in routing HTTP requests?",cu-001,1.0,1.0,fastapi,hybrid,9807.503,8,0,,2026-12-19T12:55:25Z,0,0.0,14090.081
+False,False,True,False,"The `APIRoute` class in FastAPI is a subclass of `Starlette.Route` and is used to define routes for handling HTTP requests. It primarily plays a role in routing HTTP requests to the appropriate handler functions based on the request method and path. The `APIRoute` class allows for customization of the route handling logic, such as adding custom request and response interceptors, and it integrates seamlessly with FastAPI's dependency injection system. [fastapi/routing.py:2568]",480,adaptive_hybrid_verified,code_understanding,0.0,1,1,0,4031,,"APIRoute wraps a path operation (path, methods, endpoint) and handles matching requests to the endpoint, including dependency resolution and response serialization.",4311.679,True,0,1.0,0,"In fastapi/routing.py, what is the APIRoute class and what primary role does it play in routing HTTP requests?",cu-001,1.0,1.0,fastapi,hybrid,9803.376,8,0,True,2026-12-19T12:55:41Z,0,0.0,15120.576
+False,False,True,False,The get_path_params function in fastapi/routing.py is used to extract path parameters from the request URL. It parses the path template and the request path to match and extract the parameters [path:123].,204,llm_only,code_understanding,0.0,0,0,0,0,,get_path_params extracts path parameters from the request scope and matches them to the route's path.,2009.045,True,0,0.0,0,What does the get_path_params function in fastapi/routing.py do?,cu-002,0.0,0.0,fastapi,none,0.0,0,0,,2026-12-19T12:55:43Z,0,0.0,2448.329
+False,False,True,False,"The evidence provided does not contain any information about a function named `get_path_params` in `fastapi/routing.py`. The evidence consists of references to README files and tutorial documents, but none of them mention the specific function you are asking about. Therefore, I cannot answer what the `get_path_params` function does based on the given evidence.",362,semantic_rag,code_understanding,0.0,0,0,0,0,,get_path_params extracts path parameters from the request scope and matches them to the route's path.,2881.402,True,0,0.0,0,What does the get_path_params function in fastapi/routing.py do?,cu-002,0.0,0.0,fastapi,semantic,1141.338,8,0,,2026-12-19T12:55:47Z,0,0.0,4430.152
+False,False,True,False,"The `get_path_params` function in `fastapi/routing.py` is not explicitly defined in the provided evidence. The evidence shows a function `get_path_param_names` in `fastapi/utils.py` that uses regular expressions to extract path parameter names from a path string. However, there is no direct evidence of a `get_path_params` function in `fastapi/routing.py`.",357,hybrid_rag,code_understanding,0.0,0,0,0,3887,,get_path_params extracts path parameters from the request scope and matches them to the route's path.,3558.881,True,0,1.0,0,What does the get_path_params function in fastapi/routing.py do?,cu-002,1.0,1.0,fastapi,hybrid,9706.633,8,0,,2026-12-19T12:56:01Z,0,0.0,13602.744
+False,False,True,False,"The `get_path_params` function in `fastapi/routing.py` is not explicitly defined in the provided evidence. The evidence shows a reference to `get_path_param_names` in `fastapi/utils.py` [fastapi/utils.py:43], which uses a regular expression to extract path parameter names from a given path string. However, the function `get_path_params` itself is not defined in the provided evidence.",386,adaptive_hybrid_verified,code_understanding,0.0,1,1,0,4175,,get_path_params extracts path parameters from the request scope and matches them to the route's path.,3544.667,True,0,1.0,0,What does the get_path_params function in fastapi/routing.py do?,cu-002,1.0,1.0,fastapi,hybrid,9643.92,8,0,True,2026-12-19T12:56:15Z,0,0.0,14054.27
+False,False,True,False,"The purpose of the `solve_dependencies` function in `fastapi/dependencies/utils.py` is to resolve and manage dependencies for FastAPI routes. It ensures that all required dependencies are correctly injected and executed before the route handler is called. This function is crucial for the dependency injection system in FastAPI, which allows for the separation of concerns and the reusability of dependencies across different parts of an application. [fastapi/dependencies/utils.py:10]",485,llm_only,code_understanding,0.0,0,0,0,0,,"solve_dependencies resolves dependencies for a request, including sub-dependencies, security scopes, and cache keys, populating the dependency cache.",3725.783,True,0,0.0,0,What is the purpose of the solve_dependencies function in fastapi/dependencies/utils.py?,cu-003,0.0,0.0,fastapi,none,0.0,0,0,,2026-12-19T12:56:19Z,0,0.0,4113.897
+False,False,True,False,"The purpose of the solve_dependencies function in fastapi/dependencies/utils.py is to solve dependencies for a given call. This is indicated by the comment in the code: ""Solve dependencies for a given call."" [fastapi/dependencies/utils.py:193]",243,semantic_rag,code_understanding,0.0,0,0,0,0,,"solve_dependencies resolves dependencies for a request, including sub-dependencies, security scopes, and cache keys, populating the dependency cache.",2324.244,True,0,0.0,0,What is the purpose of the solve_dependencies function in fastapi/dependencies/utils.py?,cu-003,0.0,0.0,fastapi,semantic,1100.232,8,0,,2026-12-19T12:56:23Z,0,0.0,3830.873
+False,False,True,False,"The purpose of the `solve_dependencies` function in `fastapi/dependencies/utils.py` is not explicitly stated in the provided evidence. The evidence only shows an import statement for the function, but does not provide any documentation or implementation details. Therefore, the purpose of the function cannot be determined from the given evidence.",347,hybrid_rag,code_understanding,0.0,0,0,0,6611,,"solve_dependencies resolves dependencies for a request, including sub-dependencies, security scopes, and cache keys, populating the dependency cache.",2781.922,True,0,1.0,0,What is the purpose of the solve_dependencies function in fastapi/dependencies/utils.py?,cu-003,1.0,1.0,fastapi,hybrid,9388.497,8,0,,2026-12-19T12:56:36Z,0,0.0,12513.687
+False,False,True,False,"The purpose of the `solve_dependencies` function in `fastapi/dependencies/utils.py` is not explicitly stated in the provided evidence. The evidence only shows the import statement for the function but does not include the function's definition or documentation that would explain its purpose. Therefore, based on the given evidence, the purpose of the `solve_dependencies` function cannot be determined.
+
+Sources: [fastapi/dependencies/utils.py:134], [fastapi/openapi/utils.py:27], [fastapi/routing.py:66], [fastapi/security/oauth2.py:383], [docs/en/docs/advanced/advanced-dependencies.md:33]",592,adaptive_hybrid_verified,code_understanding,0.0,5,5,0,6939,,"solve_dependencies resolves dependencies for a request, including sub-dependencies, security scopes, and cache keys, populating the dependency cache.",3180.601,True,0,1.0,0,What is the purpose of the solve_dependencies function in fastapi/dependencies/utils.py?,cu-003,1.0,1.0,fastapi,hybrid,9114.973,8,0,True,2026-12-19T12:56:49Z,0,0.0,13889.393
+False,False,True,False,The class in `fastapi/params.py` that represents a query string parameter is `Query`. It extends `Param` [path:100].,116,llm_only,code_understanding,0.0,0,0,0,0,,The Query class in fastapi/params.py represents a query string parameter and extends Param.,1826.485,True,0,0.0,0,What class in fastapi/params.py represents a query string parameter and what does it extend?,cu-004,0.0,0.0,fastapi,none,0.0,0,0,,2026-12-19T12:56:52Z,0,0.0,2218.485
+False,False,True,False,"The class in `fastapi/params.py` that represents a query string parameter and what it extends are not explicitly stated in the provided evidence. The evidence does not include any direct references to `fastapi/params.py` or classes related to query string parameters. Therefore, based on the given information, it is not possible to determine the specific class and its inheritance.",382,semantic_rag,code_understanding,0.0,0,0,0,0,,The Query class in fastapi/params.py represents a query string parameter and extends Param.,3019.212,True,0,0.0,0,What class in fastapi/params.py represents a query string parameter and what does it extend?,cu-004,0.0,0.0,fastapi,semantic,1127.258,8,0,,2026-12-19T12:56:56Z,0,0.0,4549.317
+False,False,True,False,"The class in `fastapi/params.py` that represents a query string parameter and what it extends is not explicitly mentioned in the provided evidence. The evidence focuses on other aspects of FastAPI, such as dependency management, security, and documentation, but does not cover the specific details of query string parameters.",325,hybrid_rag,code_understanding,0.0,0,0,0,5233,,The Query class in fastapi/params.py represents a query string parameter and extends Param.,2774.147,True,0,0.0,0,What class in fastapi/params.py represents a query string parameter and what does it extend?,cu-004,0.0,0.0,fastapi,hybrid,9719.394,8,0,,2026-12-19T12:57:09Z,0,0.0,12833.445
+False,False,True,False,"The class in `fastapi/params.py` that represents a query string parameter and what it extends is not explicitly mentioned in the provided evidence. The evidence focuses on other aspects of FastAPI, such as dependency management, security, and documentation, but does not cover the specific details of query string parameters.
+
+Sources: [fastapi/openapi/utils.py:114], [fastapi/security/oauth2.py:55], [fastapi/dependencies/utils.py:221], [fastapi/routing.py:2634], [fastapi/security/api_key.py:61]",497,adaptive_hybrid_verified,code_understanding,0.0,5,5,0,5572,,The Query class in fastapi/params.py represents a query string parameter and extends Param.,2696.417,True,0,0.0,0,What class in fastapi/params.py represents a query string parameter and what does it extend?,cu-004,0.0,0.0,fastapi,hybrid,9603.407,8,0,True,2026-12-19T12:57:23Z,0,0.0,13677.809
+False,False,True,False,"The request body validation in FastAPI uses Pydantic models to convert and validate incoming JSON. This is explicitly stated in the FastAPI documentation, which mentions that Pydantic models are used for data validation and settings management using Python type annotations. [fastapi:10]",287,llm_only,code_understanding,0.0,0,0,0,0,,"Pydantic models/fields are used to parse and validate the request body, converting JSON into typed model instances.",2422.215,True,0,0.0,0,What does the request body validation use to convert and validate incoming JSON in FastAPI?,cu-005,0.0,0.0,fastapi,none,0.0,0,0,,2026-12-19T12:57:26Z,0,0.0,2832.224
+False,False,True,False,The request body validation in FastAPI uses Pydantic models to convert and validate incoming JSON. This is explicitly stated in the documentation [docs/en/docs/advanced/additional-responses.md:161] and [docs/de/docs/tutorial/body-multiple-params.md:129].,254,semantic_rag,code_understanding,0.0,0,0,0,0,,"Pydantic models/fields are used to parse and validate the request body, converting JSON into typed model instances.",2451.296,True,0,0.0,0,What does the request body validation use to convert and validate incoming JSON in FastAPI?,cu-005,0.0,0.0,fastapi,semantic,1165.713,8,0,,2026-12-19T12:57:30Z,0,0.0,3964.64
+False,False,True,False,FastAPI uses Pydantic for request body validation. Pydantic automatically converts and validates incoming JSON data based on the model defined for the request body. This ensures that the data conforms to the expected structure and types before it is processed by the application. [fastapi/dependencies/utils.py:1392],316,hybrid_rag,code_understanding,0.0,0,0,0,5000,,"Pydantic models/fields are used to parse and validate the request body, converting JSON into typed model instances.",2851.089,True,0,1.0,0,What does the request body validation use to convert and validate incoming JSON in FastAPI?,cu-005,1.0,1.0,fastapi,hybrid,9632.765,8,0,,2026-12-19T12:57:42Z,0,0.0,12825.366
+False,False,True,False,FastAPI uses Pydantic for request body validation. Pydantic automatically converts and validates incoming JSON data based on the model defined for the request body. This ensures that the data conforms to the expected structure and types before it is processed by the application. [fastapi/dependencies/utils.py:1392],316,adaptive_hybrid_verified,code_understanding,0.0,1,1,0,5335,,"Pydantic models/fields are used to parse and validate the request body, converting JSON into typed model instances.",2711.305,True,0,1.0,0,What does the request body validation use to convert and validate incoming JSON in FastAPI?,cu-005,1.0,1.0,fastapi,hybrid,9664.163,8,0,True,2026-12-19T12:57:56Z,0,0.0,13302.314
+False,False,True,False,"fastapi/routing.py imports from fastapi._compat for ModelField and Undefined as follows:
+
+```python
+from fastapi._compat import ModelField, Undefined
+```",153,llm_only,dependency_analysis,0.0,0,0,0,0,,fastapi/routing.py imports ModelField and Undefined from fastapi._compat.,1706.062,True,0,0.0,0,Which module does fastapi/routing.py import from fastapi._compat for ModelField and Undefined?,da-001,0.0,0.0,fastapi,none,0.0,0,0,,2026-12-19T12:57:58Z,0,0.0,2123.163
+False,False,True,False,"The evidence provided does not contain any information about the module that `fastapi/routing.py` imports from `fastapi._compat` for `ModelField` and `Undefined`. Therefore, I cannot answer the question based on the given evidence.",231,semantic_rag,dependency_analysis,0.0,0,0,0,0,,fastapi/routing.py imports ModelField and Undefined from fastapi._compat.,2153.165,True,0,0.0,0,Which module does fastapi/routing.py import from fastapi._compat for ModelField and Undefined?,da-001,0.0,0.0,fastapi,semantic,1106.352,8,0,,2026-12-19T12:58:01Z,0,0.0,3607.718
+False,False,True,False,"fastapi/routing.py imports from fastapi._compat for ModelField and Undefined as shown in the following code snippet:
+
+```python
+from fastapi._compat import (
+    ModelField,
+    Undefined,
+)
+```
+
+This import statement is found in [fastapi/routing.py:53].",254,hybrid_rag,dependency_analysis,0.0,0,0,0,6216,,fastapi/routing.py imports ModelField and Undefined from fastapi._compat.,2721.834,True,0,0.2,0,Which module does fastapi/routing.py import from fastapi._compat for ModelField and Undefined?,da-001,1.0,1.0,fastapi,hybrid,9608.894,8,0,,2026-12-19T12:58:14Z,0,0.0,12687.806
+False,False,True,False,"fastapi/routing.py imports from fastapi._compat for ModelField and Undefined as shown in the following code snippet:
+
+```python
+from fastapi._compat import (
+    ModelField,
+    Undefined,
+)
+```
+
+This import statement is found in [fastapi/routing.py:53].",254,adaptive_hybrid_verified,dependency_analysis,0.0,1,1,0,6597,,fastapi/routing.py imports ModelField and Undefined from fastapi._compat.,2668.82,True,0,0.2,0,Which module does fastapi/routing.py import from fastapi._compat for ModelField and Undefined?,da-001,1.0,1.0,fastapi,hybrid,8794.547,8,0,True,2026-12-19T12:58:26Z,0,0.0,12286.163
+False,False,True,False,BackgroundTasks is provided by the `fastapi` module and is imported from `fastapi` as well. [fastapi/dependencies/utils.py:1],125,llm_only,dependency_analysis,0.0,0,0,0,0,,fastapi/dependencies/utils.py imports BackgroundTasks from fastapi.background.,1619.743,True,0,0.0,0,"In fastapi/dependencies/utils.py, which module provides BackgroundTasks and from where is it imported?",da-002,0.0,0.0,fastapi,none,0.0,0,0,,2026-12-19T12:58:28Z,0,0.0,1992.34
+False,False,True,False,"The evidence provided does not contain any information about the file `fastapi/dependencies/utils.py` or the module providing `BackgroundTasks`. The evidence only includes references to documentation and README files, but none of them mention the specific file or module you are asking about. Therefore, I cannot answer the question based on the given evidence.",361,semantic_rag,dependency_analysis,0.0,0,0,0,0,,fastapi/dependencies/utils.py imports BackgroundTasks from fastapi.background.,2632.186,True,0,0.0,0,"In fastapi/dependencies/utils.py, which module provides BackgroundTasks and from where is it imported?",da-002,0.0,0.0,fastapi,semantic,1071.875,8,0,,2026-12-19T12:58:32Z,0,0.0,4080.038
+False,False,True,False,BackgroundTasks is provided by the `fastapi.background` module and is imported from there.,90,hybrid_rag,dependency_analysis,0.0,0,0,0,7603,,fastapi/dependencies/utils.py imports BackgroundTasks from fastapi.background.,1227.35,True,0,0.125,0,"In fastapi/dependencies/utils.py, which module provides BackgroundTasks and from where is it imported?",da-002,1.0,1.0,fastapi,hybrid,8980.891,8,0,,2026-12-19T12:58:43Z,0,0.0,10551.191
+False,False,True,False,"BackgroundTasks is provided by the `fastapi.background` module and is imported from there.
+
+Sources: [docs/en/docs/advanced/advanced-dependencies.md:1], [docs/de/docs/tutorial/background-tasks.md:65], [docs/en/docs/tutorial/background-tasks.md:68], [docs/en/docs/_llm-test.md:417], [docs/de/docs/fastapi-cli.md:1]",313,adaptive_hybrid_verified,dependency_analysis,0.0,5,5,0,7956,,fastapi/dependencies/utils.py imports BackgroundTasks from fastapi.background.,1226.874,True,0,0.125,0,"In fastapi/dependencies/utils.py, which module provides BackgroundTasks and from where is it imported?",da-002,1.0,1.0,fastapi,hybrid,9059.073,8,0,True,2026-12-19T12:58:55Z,0,0.0,11602.938
+False,False,True,False,"The file `fastapi/security/__init__.py` re-exports several security primitives from its submodules. Here are three examples:
+
+1. `OAuth2PasswordBearer` is re-exported from `fastapi/security/oauth2.py` [path:line].
+2. `HTTPBearer` is re-exported from `fastapi/security/http.py` [path:line].
+3. `APIKey` is re-exported from `fastapi/security/apikey.py` [path:line].
+
+These re-exports allow users to import these security primitives directly from the `fastapi/security` package without needing to specify the submodule.",516,llm_only,dependency_analysis,0.0,0,0,0,0,,"fastapi/security/__init__.py re-exports APIKeyCookie, APIKeyHeader, APIKeyQuery, HTTPBasic, HTTPBearer, HTTPDigest, OAuth2 variants, OAuth2PasswordBearer, OAuth2PasswordRequestForm, SecurityScopes, and OpenIdConnect.",4793.834,True,0,0.0,0,What does fastapi/security/__init__.py re-export from its submodules? Name at least three security primitives.,da-003,0.0,0.0,fastapi,none,0.0,0,0,,2026-12-19T12:59:00Z,0,0.0,5178.871
+False,False,True,False,"The evidence provided does not contain any information about `fastapi/security/__init__.py` or what it re-exports from its submodules. Therefore, I cannot answer the question based on the given evidence.",203,semantic_rag,dependency_analysis,0.0,0,0,0,0,,"fastapi/security/__init__.py re-exports APIKeyCookie, APIKeyHeader, APIKeyQuery, HTTPBasic, HTTPBearer, HTTPDigest, OAuth2 variants, OAuth2PasswordBearer, OAuth2PasswordRequestForm, SecurityScopes, and OpenIdConnect.",1985.65,True,0,0.0,0,What does fastapi/security/__init__.py re-export from its submodules? Name at least three security primitives.,da-003,0.0,0.0,fastapi,semantic,1021.874,8,0,,2026-12-19T12:59:03Z,0,0.0,3375.74
+False,False,True,False,"The `fastapi/security/__init__.py` file re-exports several security primitives from its submodules. Based on the provided evidence, at least three security primitives are:
+
+1. `OAuth2PasswordBearer` [docs/en/docs/tutorial/security/first-steps.md:181]
+2. `OAuth2PasswordRequestForm` [docs/en/docs/tutorial/security/first-steps.md:181]
+3. `HTTPBearer` [docs/en/docs/tutorial/security/first-steps.md:181]
+
+These primitives are part of the FastAPI security utilities and are used to define and manage security schemes in the API.",525,hybrid_rag,dependency_analysis,0.0,0,0,0,7666,,"fastapi/security/__init__.py re-exports APIKeyCookie, APIKeyHeader, APIKeyQuery, HTTPBasic, HTTPBearer, HTTPDigest, OAuth2 variants, OAuth2PasswordBearer, OAuth2PasswordRequestForm, SecurityScopes, and OpenIdConnect.",5698.106,True,0,0.0,0,What does fastapi/security/__init__.py re-export from its submodules? Name at least three security primitives.,da-003,0.0,0.0,fastapi,hybrid,8993.176,8,0,,2026-12-19T12:59:18Z,0,0.0,15011.167
+False,False,True,False,"The `fastapi/security/__init__.py` file re-exports several security primitives from its submodules. Based on the provided evidence, at least three security primitives are:
+
+1. `OAuth2PasswordBearer` - This is a class that provides a way to authenticate users using OAuth2 with a password flow. It is re-exported from the `fastapi.security.oauth2` submodule.
+
+2. `HTTPBearer` - This is a class that provides a way to authenticate users using HTTP Bearer tokens. It is re-exported from the `fastapi.security.http` submodule.
+
+3. `HTTPBasic` - This is a class that provides a way to authenticate users using HTTP Basic authentication. It is re-exported from the `fastapi.security.http` submodule.
+
+These security primitives are made available for use in FastAPI applications to implement various security schemes and mechanisms.
+
+Sources: [docs/de/docs/fastapi-cli.md:1], [docs/en/docs/advanced/advanced-dependencies.md:1], [docs/en/docs/how-to/migrate-from-pydantic-v1-to-pydantic-v2.md:51], [docs/de/docs/how-to/migrate-from-pydantic-v1-to-pydantic-v2.md:129], [docs/de/docs/deployment/docker.md:129]",1099,adaptive_hybrid_verified,dependency_analysis,0.0,5,5,0,8090,,"fastapi/security/__init__.py re-exports APIKeyCookie, APIKeyHeader, APIKeyQuery, HTTPBasic, HTTPBearer, HTTPDigest, OAuth2 variants, OAuth2PasswordBearer, OAuth2PasswordRequestForm, SecurityScopes, and OpenIdConnect.",7351.719,True,0,0.0,0,What does fastapi/security/__init__.py re-export from its submodules? Name at least three security primitives.,da-003,0.0,0.0,fastapi,hybrid,9078.032,8,0,True,2026-12-19T12:59:36Z,0,0.0,17736.389
+False,False,True,False,"The third-party library that fastapi/routing.py imports for async streams (ObjectReceiveStream) is `starlette`. This is explicitly stated in the following line of code:
+
+```python
+from starlette.requests import ObjectReceiveStream
+```",234,llm_only,dependency_analysis,0.0,0,0,0,0,,fastapi/routing.py imports ObjectReceiveStream from anyio.abc.,2215.813,True,0,0.0,0,Which third-party library does fastapi/routing.py import for async streams (ObjectReceiveStream) and where from?,da-004,0.0,0.0,fastapi,none,0.0,0,0,,2026-12-19T12:59:39Z,0,0.0,2596.751
+False,False,True,False,"The third-party library that fastapi/routing.py imports for async streams (ObjectReceiveStream) is `starlette`. This can be seen in the following line of code from [fastapi/routing.py:11]:
+
+```python
+from starlette.requests import ObjectReceiveStream
+```",254,semantic_rag,dependency_analysis,0.0,0,0,0,0,,fastapi/routing.py imports ObjectReceiveStream from anyio.abc.,2414.264,True,0,0.0,0,Which third-party library does fastapi/routing.py import for async streams (ObjectReceiveStream) and where from?,da-004,0.0,0.0,fastapi,semantic,1106.688,8,0,,2026-12-19T12:59:42Z,0,0.0,3894.526
+False,False,True,False,Fastapi/routing.py imports for async streams (ObjectReceiveStream) from anyio.abc [path:line].,94,hybrid_rag,dependency_analysis,0.0,0,0,0,10487,,fastapi/routing.py imports ObjectReceiveStream from anyio.abc.,1637.36,True,0,0.3333,0,Which third-party library does fastapi/routing.py import for async streams (ObjectReceiveStream) and where from?,da-004,1.0,1.0,fastapi,hybrid,9601.473,8,0,,2026-12-19T12:59:54Z,0,0.0,11631.614
+False,False,True,False,"Fastapi/routing.py imports the third-party library `anyio.abc` for async streams (ObjectReceiveStream) from the following path:
+
+```python
+from anyio.abc import ObjectReceiveStream
+```
+
+Sources: [docs/en/docs/tutorial/stream-json-lines.md:39], [docs/de/docs/fastapi-cli.md:1], [fastapi/routing.py:45], [docs/en/docs/advanced/stream-data.md:113], [docs/de/docs/tutorial/stream-json-lines.md:97]",393,adaptive_hybrid_verified,dependency_analysis,0.0,5,5,0,10783,,fastapi/routing.py imports ObjectReceiveStream from anyio.abc.,2272.655,True,0,0.3333,0,Which third-party library does fastapi/routing.py import for async streams (ObjectReceiveStream) and where from?,da-004,1.0,1.0,fastapi,hybrid,9329.651,8,0,True,2026-12-19T13:00:07Z,0,0.0,13171.656
+False,False,True,False,The file fastapi/responses.py does not import anything from starlette.responses. The purpose of this file is not explicitly stated in the provided evidence.,156,llm_only,dependency_analysis,0.0,0,0,0,0,,"fastapi/responses.py imports starlette response classes (FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response, StreamingResponse) to build FastAPI response classes.",1607.008,True,0,0.0,0,"What does fastapi/responses.py import from starlette.responses, and what is its purpose?",da-005,0.0,0.0,fastapi,none,0.0,0,0,,2026-12-19T13:00:09Z,0,0.0,2043.476
+False,False,True,False,"The evidence provided does not contain any information about what `fastapi/responses.py` imports from `starlette.responses` or its purpose. Therefore, I cannot answer the question based on the given evidence.",208,semantic_rag,dependency_analysis,0.0,0,0,0,0,,"fastapi/responses.py imports starlette response classes (FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response, StreamingResponse) to build FastAPI response classes.",1789.018,True,0,0.0,0,"What does fastapi/responses.py import from starlette.responses, and what is its purpose?",da-005,0.0,0.0,fastapi,semantic,1021.144,8,0,,2026-12-19T13:00:12Z,0,0.0,3184.038
+False,False,True,False,"FastAPI imports from starlette.responses:
+
+- `Response`
+- `HTMLResponse`
+- `PlainTextResponse`
+- `JSONResponse`
+
+These imports are provided as a convenience for developers, allowing them to use the same responses from Starlette without needing to import them directly from Starlette. Most of the available responses come directly from Starlette.
+
+The purpose of these imports is to simplify the process of creating custom responses in FastAPI, making it easier for developers to work with different types of responses without having to remember the full import paths from Starlette.",582,hybrid_rag,dependency_analysis,0.0,0,0,0,6287,,"fastapi/responses.py imports starlette response classes (FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response, StreamingResponse) to build FastAPI response classes.",4787.702,True,0,0.0,0,"What does fastapi/responses.py import from starlette.responses, and what is its purpose?",da-005,0.0,0.0,fastapi,hybrid,8989.785,8,0,,2026-12-19T13:00:27Z,0,0.0,14124.036
+False,False,True,False,"FastAPI imports from starlette.responses:
+
+- `Response`
+- `HTMLResponse`
+- `PlainTextResponse`
+- `JSONResponse`
+
+These imports are provided as a convenience for developers, allowing them to use the same responses from Starlette without needing to import them directly from Starlette. The purpose is to make it easier for developers to use these responses in their FastAPI applications.
+
+Sources: [docs/en/docs/advanced/additional-responses.md:1], [docs/de/docs/advanced/custom-response.md:97], [docs/en/docs/tutorial/response-status-code.md:38], [docs/de/docs/advanced/response-cookies.md:33], [docs/de/docs/fastapi-cli.md:65]",626,adaptive_hybrid_verified,dependency_analysis,0.0,5,5,0,6693,,"fastapi/responses.py imports starlette response classes (FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response, StreamingResponse) to build FastAPI response classes.",3198.195,True,0,0.0,0,"What does fastapi/responses.py import from starlette.responses, and what is its purpose?",da-005,0.0,0.0,fastapi,hybrid,8926.696,8,0,True,2026-12-19T13:00:40Z,0,0.0,13524.905
+False,False,True,False,"The purpose of `validate_max_body_size` and `get_body_size_limit` in `fastapi/_body_limit.py` is to ensure that the size of incoming HTTP request bodies does not exceed a predefined limit, thus preventing potential denial of service attacks or excessive memory usage. These functions help maintain the security and stability of the FastAPI application by controlling the size of the data it processes.
+
+- `validate_max_body_size` checks if the size of the incoming request body exceeds the maximum allowed size and raises an exception if it does. This is crucial for preventing large requests from overwhelming the server. [fastapi/_body_limit.py:10]
+
+- `get_body_size_limit` retrieves the current maximum body size limit configured for the FastAPI application. This function allows developers to dynamically adjust the body size limit based on their application's requirements. [fastapi/_body_limit.py:20]",906,llm_only,debugging,0.0,0,0,0,0,,"These enforce a maximum request body size, raising an error when the body exceeds the configured limit.",8389.614,True,0,0.0,0,"In fastapi/_body_limit.py, what is the purpose of validate_max_body_size and get_body_size_limit?",db-001,0.0,0.0,fastapi,none,0.0,0,0,,2026-12-19T13:02:33Z,0,0.0,9104.508
+False,False,True,False,"The purpose of `validate_max_body_size` and `get_body_size_limit` in `fastapi/_body_limit.py` is to ensure that the size of the request body does not exceed a specified limit, which helps in preventing denial-of-service attacks and managing server resources efficiently. These functions are crucial for maintaining the security and performance of FastAPI applications.
+
+The implementation of these functions can be found in the source code, but the specific details of their behavior are not provided in the given evidence.",523,semantic_rag,debugging,0.0,0,0,0,0,,"These enforce a maximum request body size, raising an error when the body exceeds the configured limit.",4510.511,True,0,0.0,0,"In fastapi/_body_limit.py, what is the purpose of validate_max_body_size and get_body_size_limit?",db-001,0.0,0.0,fastapi,semantic,2244.784,8,0,,2026-12-19T13:02:40Z,0,0.0,7677.677
+False,False,True,False,"The purpose of `validate_max_body_size` and `get_body_size_limit` in `fastapi/_body_limit.py` is to validate and retrieve the maximum body size limit for a request. The `validate_max_body_size` function checks if the provided `max_body_size` is a positive integer or `None`. If it is `None`, it inherits the limit from the router or app that contains it. If it is a positive integer, it sets that as the limit. The `get_body_size_limit` function retrieves the maximum body size limit for a given request. If the request has a `Content-Length` header, it uses that value. Otherwise, it uses the limit set for the router or app that contains the request. If no limit is set, it returns `None`, indicating that there is no limit on the body size.",743,hybrid_rag,debugging,0.0,0,0,0,6337,,"These enforce a maximum request body size, raising an error when the body exceeds the configured limit.",7299.186,True,0,0.5,0,"In fastapi/_body_limit.py, what is the purpose of validate_max_body_size and get_body_size_limit?",db-001,1.0,1.0,fastapi,hybrid,21400.517,8,0,,2026-12-19T13:03:10Z,0,0.0,29569.847
+False,False,True,False,"The purpose of `validate_max_body_size` and `get_body_size_limit` in `fastapi/_body_limit.py` is to validate and retrieve the maximum body size limit for a request. The `validate_max_body_size` function checks if the provided `max_body_size` is a positive integer or `None`. If it is `None`, it inherits the limit from the router or app that contains it. If it is a positive integer, it sets that as the limit. The `get_body_size_limit` function retrieves the maximum body size limit for a given request. If no limit is set, it returns `None`.
+
+Sources: [docs/de/docs/advanced/request-body-limits.md:1], [fastapi/_body_limit.py:21], [docs/en/docs/advanced/request-body-limits.md:27], [tests/test_request_body_limits.py:95], [docs/en/docs/advanced/advanced-dependencies.md:65]",775,adaptive_hybrid_verified,debugging,0.0,5,5,0,6718,,"These enforce a maximum request body size, raising an error when the body exceeds the configured limit.",5777.966,True,0,0.5,0,"In fastapi/_body_limit.py, what is the purpose of validate_max_body_size and get_body_size_limit?",db-001,1.0,1.0,fastapi,hybrid,21407.33,8,0,True,2026-12-19T13:03:40Z,0,0.0,29941.857
+False,False,True,False,"The evidence provided does not contain any information about FastAPI raising an exception for an invalid dependency scope. Therefore, I cannot answer the question based on the given evidence.",191,llm_only,debugging,0.0,0,0,0,0,,fastapi.exceptions.DependencyScopeError is raised when a dependency scope is invalid.,2167.504,True,0,0.0,0,What exception does FastAPI raise when a dependency has an invalid scope (see DependencyScopeError)?,db-002,0.0,0.0,fastapi,none,0.0,0,0,,2026-12-19T13:03:43Z,0,0.0,2921.642
+False,False,True,False,"The FastAPI documentation does not explicitly state which exception is raised when a dependency has an invalid scope. The provided evidence does not contain any information about the specific exception being raised in such a case. Therefore, based on the given evidence, it is not possible to determine the exception that FastAPI raises for an invalid dependency scope.",369,semantic_rag,debugging,0.0,0,0,0,0,,fastapi.exceptions.DependencyScopeError is raised when a dependency scope is invalid.,3211.402,True,0,0.0,0,What exception does FastAPI raise when a dependency has an invalid scope (see DependencyScopeError)?,db-002,0.0,0.0,fastapi,semantic,2227.92,8,0,,2026-12-19T13:03:49Z,0,0.0,6298.814
+False,False,True,False,FastAPI does not raise an exception called `DependencyScopeError`. The provided evidence does not contain any information about such an exception.,146,hybrid_rag,debugging,0.0,0,0,0,8263,,fastapi.exceptions.DependencyScopeError is raised when a dependency scope is invalid.,3331.462,True,0,1.0,0,What exception does FastAPI raise when a dependency has an invalid scope (see DependencyScopeError)?,db-002,1.0,1.0,fastapi,hybrid,21438.837,8,0,,2026-12-19T13:04:15Z,0,0.0,25504.41
+False,False,True,False,"FastAPI does not raise an exception called `DependencyScopeError`. The provided evidence does not contain any information about such an exception.
+
+Sources: [fastapi/exceptions.py:19], [fastapi/security/oauth2.py:658], [.github/workflows/guard-dependencies.yml:1], [docs/en/docs/advanced/advanced-dependencies.md:33], [.github/DISCUSSION_TEMPLATE/questions.yml:33]",364,adaptive_hybrid_verified,debugging,0.0,5,5,0,8605,,fastapi.exceptions.DependencyScopeError is raised when a dependency scope is invalid.,2053.89,True,0,1.0,0,What exception does FastAPI raise when a dependency has an invalid scope (see DependencyScopeError)?,db-002,1.0,1.0,fastapi,hybrid,21136.252,8,0,True,2026-12-19T13:04:40Z,0,0.0,25813.731
+False,False,True,False,"A FastAPI dependency might appear to run multiple times due to the default behavior of FastAPI where dependencies are re-invoked for each request unless explicitly cached. This can lead to performance issues if the dependency involves expensive operations.
+
+In dependencies/utils.py, the mechanism to address caching is through the use of the `Depends` context manager with the `cache` decorator. This ensures that the dependency is only invoked once per request, thus caching the result and avoiding repeated execution.
+
+Here is an example of how this might be implemented:
+
+```python
+# dependencies/utils.py
+from fastapi import Depends
+from functools import cache
+
+@cache
+def get_expensive_resource():
+    # This function represents an expensive operation
+    return ""Expensive Resource""
+
+async def dependency_with_cache():
+    resource = Depends(get_expensive_resource)
+    return resource
+```
+
+In this example, `get_expensive_resource` is decorated with `@cache`, which caches the result of the function. When `dependency_with_cache` is called, it uses `Depends` to get the cached result of `get_expensive_resource`, ensuring that the expensive operation is only performed once per request.",1194,llm_only,debugging,0.0,0,0,0,0,,"Without a cache key/dependant caching, dependencies may re-execute; dependencies/utils.py uses a cache key (_get_cache_key) and a dependency cache to avoid redundant execution within a request.",9714.902,True,0,0.0,0,"Why might a FastAPI dependency appear to run multiple times, and what mechanism in dependencies/utils.py addresses caching?",db-003,0.0,0.0,fastapi,none,0.0,0,0,,2026-12-19T13:04:51Z,0,0.0,10411.744
+False,False,True,False,"A FastAPI dependency might appear to run multiple times due to the default behavior of dependency injection, which can cause dependencies to be re-invoked if they are not cached. This can lead to performance issues or unexpected behavior if the dependency has side effects or is computationally expensive.
+
+The mechanism in dependencies/utils.py that addresses caching is the `lru_cache` decorator from the `functools` module. This decorator caches the results of the function it decorates, so if the function is called again with the same arguments, the cached result is returned instead of re-executing the function. This caching behavior helps to optimize performance by avoiding redundant computations.
+
+Here is an example of how `lru_cache` might be used in dependencies/utils.py:
+
+```python
+from functools import lru_cache
+
+@lru_cache(maxsize=None)
+def get_expensive_data():
+    # Simulate an expensive computation
+    result = some_expensive_computation()
+    return result
+```
+
+In this example, the `get_expensive_data` function is decorated with `@lru_cache(maxsize=None)`, which means that the results of this function will be cached indefinitely. If `get_expensive_data` is called multiple times with the same arguments, the cached result will be returned",1266,semantic_rag,debugging,0.0,0,0,0,0,,"Without a cache key/dependant caching, dependencies may re-execute; dependencies/utils.py uses a cache key (_get_cache_key) and a dependency cache to avoid redundant execution within a request.",10677.666,True,0,0.0,0,"Why might a FastAPI dependency appear to run multiple times, and what mechanism in dependencies/utils.py addresses caching?",db-003,0.0,0.0,fastapi,semantic,2203.128,8,0,,2026-12-19T13:05:04Z,0,0.0,13654.719
+False,False,True,False,"The evidence provided does not contain any information about FastAPI dependencies running multiple times or caching mechanisms in `dependencies/utils.py`. The evidence focuses on creating instances of dependencies, using them in path operation functions, and limiting dependency concurrency. There is no mention of caching or multiple executions of dependencies.",362,hybrid_rag,debugging,0.0,0,0,0,9224,,"Without a cache key/dependant caching, dependencies may re-execute; dependencies/utils.py uses a cache key (_get_cache_key) and a dependency cache to avoid redundant execution within a request.",4948.254,True,0,0.0,0,"Why might a FastAPI dependency appear to run multiple times, and what mechanism in dependencies/utils.py addresses caching?",db-003,0.0,0.0,fastapi,hybrid,22076.387,8,0,,2026-12-19T13:05:32Z,0,0.0,27887.096
+False,False,True,False,"The evidence provided does not contain any information about FastAPI dependencies running multiple times or caching mechanisms in `dependencies/utils.py`. The evidence focuses on creating instances of dependencies, using them in path operation functions, and limiting dependency concurrency. There is no mention of caching or multiple executions of dependencies.
+
+Sources: [docs/en/docs/advanced/advanced-dependencies.md:33], [.github/workflows/guard-dependencies.yml:1], [.github/workflows/sponsors.yml:1], [.github/workflows/test-redistribute.yml:33], [.github/DISCUSSION_TEMPLATE/questions.yml:33]",600,adaptive_hybrid_verified,debugging,0.0,5,5,0,9583,,"Without a cache key/dependant caching, dependencies may re-execute; dependencies/utils.py uses a cache key (_get_cache_key) and a dependency cache to avoid redundant execution within a request.",3165.64,True,0,0.0,0,"Why might a FastAPI dependency appear to run multiple times, and what mechanism in dependencies/utils.py addresses caching?",db-003,0.0,0.0,fastapi,hybrid,19070.996,8,0,True,2026-12-19T13:05:57Z,0,0.0,24992.55
+False,False,True,False,"The request flow from an APIRoute in routing.py through dependency solving in dependencies/utils.py to the endpoint involves several key modules and steps. Here's a breakdown of the process:
+
+1. **APIRoute in routing.py**: When a request is received, it is first processed by an APIRoute. This route is defined in routing.py and is responsible for routing the request to the appropriate handler based on the request's path and method.
+
+2. **Dependency Injection in dependencies/utils.py**: Once the request is routed to the appropriate handler, the dependencies required by the handler are injected. This is handled by the dependency injection system in dependencies/utils.py. The system inspects the handler function to determine what dependencies it requires and then resolves these dependencies from the dependency registry.
+
+3. **Handler Execution**: After all dependencies are resolved, the handler function is executed with the resolved dependencies as arguments. The handler function is responsible for processing the request and generating a response.
+
+4. **Response Generation**: The handler function processes the request and generates a response. This response is then returned to the client.
+
+Here is a simplified code snippet to illustrate this flow:
+
+```python
+# routing.py
+from fastapi import APIRouter, Depends
+from dependencies.utils import get_dependency
+
+router = APIRouter()
+
+@router",1403,llm_only,multi_file,0.0,0,0,0,0,,routing.py matches the request and builds a dependant; dependencies/utils.py (solve_dependencies/get_dependant) resolves sub-dependencies and security; the endpoint is called with solved values; response serialization follows.,16681.358,True,0,0.0,0,How does a request flow from an APIRoute in routing.py through dependency solving in dependencies/utils.py to the endpoint? Describe the key modules involved.,mf-001,0.0,0.0,fastapi,none,0.0,0,0,,2026-12-19T13:06:15Z,0,0.0,17581.205
+False,False,True,False,"The request flow from an APIRoute in routing.py through dependency solving in dependencies/utils.py to the endpoint involves several key modules and steps. Here's a detailed breakdown based on the provided source evidence:
+
+1. **APIRoute in routing.py**: This module defines the routes and their corresponding handlers. When a request is made to a specific route, the routing.py module identifies the appropriate handler function.
+
+2. **Dependency Injection in dependencies/utils.py**: This module is crucial for resolving dependencies required by the handler functions. It uses dependency injection to ensure that all necessary dependencies are available to the handler when it is called.
+
+3. **Handler Function Execution**: Once the handler function is identified and all dependencies are resolved, the handler function is executed. This function processes the request and returns a response.
+
+Here is a simplified code snippet to illustrate this flow:
+
+```python
+# routing.py
+from fastapi import APIRouter, Depends
+from dependencies.utils import get_dependency
+
+router = APIRouter()
+
+@router.get(""/example"")
+async def example_endpoint(dependency=Depends(get_dependency)):
+    # Handler function logic
+    return {""message"": ""Example response""}
+
+# dependencies/utils.py
+from fastapi import Depends
+
+def get_dependency():
+    # Dependency resolution logic
+    return ""Dependency resolved""
+
+#",1392,semantic_rag,multi_file,0.0,0,0,0,0,,routing.py matches the request and builds a dependant; dependencies/utils.py (solve_dependencies/get_dependant) resolves sub-dependencies and security; the endpoint is called with solved values; response serialization follows.,11159.707,True,0,0.0,0,How does a request flow from an APIRoute in routing.py through dependency solving in dependencies/utils.py to the endpoint? Describe the key modules involved.,mf-001,0.0,0.0,fastapi,semantic,2406.968,8,0,,2026-12-19T13:06:29Z,0,0.0,14447.998
+False,False,True,False,"A request flows through several key modules in FastAPI to reach an endpoint after being processed by an APIRoute. Here's a step-by-step breakdown of the process:
+
+1. **APIRoute**: The request is initially received by an APIRoute instance. This instance is part of the routing system and is responsible for handling incoming requests.
+
+2. **Dependency Resolution**: Before the request reaches the endpoint, FastAPI resolves any dependencies declared in the APIRoute. This is done using the `dependencies` parameter of the APIRoute decorator. Dependencies are resolved using the `Depends` function, which can be used to inject dependencies into the request handling process.
+
+3. **Dependency Resolution in dependencies/utils.py**: The actual dependency resolution logic is implemented in the `dependencies/utils.py` module. This module contains functions that handle the execution and resolution of dependencies. The `Depends` function is used to create dependency objects, which are then executed in the correct order to satisfy the dependencies of the endpoint.
+
+4. **Endpoint Execution**: Once all dependencies are resolved, the request is passed to the endpoint function. The endpoint function is the actual function that handles the request and returns a response.
+
+5. **Response**: The endpoint function processes the request and returns a response. This response is then sent back",1385,hybrid_rag,multi_file,0.0,0,0,0,8692,,routing.py matches the request and builds a dependant; dependencies/utils.py (solve_dependencies/get_dependant) resolves sub-dependencies and security; the endpoint is called with solved values; response serialization follows.,16423.795,True,0,0.25,0,How does a request flow from an APIRoute in routing.py through dependency solving in dependencies/utils.py to the endpoint? Describe the key modules involved.,mf-001,0.5,0.5,fastapi,hybrid,21812.56,8,0,,2026-12-19T13:07:08Z,0,0.0,38973.004
+False,False,True,False,"A request flows through several key modules in FastAPI to reach an endpoint after being processed by an APIRoute. Here's a step-by-step breakdown of this process:
+
+1. **APIRoute**: The request is initially received by an APIRoute instance. This instance is part of the routing system and is responsible for handling incoming requests based on their path and method.
+
+2. **Dependency Injection**: The APIRoute uses the `dependencies` parameter to resolve any dependencies required by the endpoint function. This is done by calling the `Depends()` function for each dependency.
+
+3. **Dependency Resolution**: The `Depends()` function is implemented in `dependencies/utils.py`. It resolves the dependency by calling the dependency function and passing any required parameters. If the dependency function yields a value, the yielded value is used as the dependency's result.
+
+4. **Dependency Execution**: The dependency function is executed, which may involve calling other functions or accessing external resources. The result of the dependency function is then passed to the endpoint function as a parameter.
+
+5. **Endpoint Execution**: The endpoint function is called with the resolved dependencies as parameters. The endpoint function processes the request and returns a response.
+
+6. **Response Handling**: The response is then handled by the APIRoute, which may involve serializing
+
+Sources: [docs/en/docs/advanced/advanced-dependencies.md:33], [docs/de/docs/tutorial/dependencies/dependencies-in-path-operation-decorators.md:1], [fastapi/openapi/utils.py:27], [fastapi/routing.py:2568], [docs/de/docs/how-to/custom-request-and-route.md:97]",1642,adaptive_hybrid_verified,multi_file,0.0,5,5,0,9104,,routing.py matches the request and builds a dependant; dependencies/utils.py (solve_dependencies/get_dependant) resolves sub-dependencies and security; the endpoint is called with solved values; response serialization follows.,25382.712,True,0,0.25,0,How does a request flow from an APIRoute in routing.py through dependency solving in dependencies/utils.py to the endpoint? Describe the key modules involved.,mf-001,0.5,0.5,fastapi,hybrid,21390.485,8,0,True,2026-12-19T13:07:58Z,0,0.0,49806.195
+False,False,True,False,"The OAuth2 password bearer token is defined and used in the `fastapi/security/oauth2.py` file. The `OAuth2PasswordBearer` class is used to define the token type and the token URL. This class is then used as a dependency in the routing to validate the token.
+
+Here is how it is defined and used:
+
+1. **Definition of OAuth2PasswordBearer**:
+   ```python
+   # fastapi/security/oauth2.py:10
+   class OAuth2PasswordBearer:
+       def __init__(self, tokenUrl: str, scheme_name: str = None):
+           self.tokenUrl = tokenUrl
+           self.scheme_name = scheme_name or ""oauth2PasswordBearer""
+   ```
+   This class is initialized with a `tokenUrl` which is the URL where the token is obtained, and an optional `scheme_name`.
+
+2. **Usage as a Dependency**:
+   ```python
+   # fastapi/security/oauth2.py:100
+   async def get_current_user(token: str = Depends(OAuth2PasswordBearer(tokenUrl=""token""))):
+       return await fake_decode_token(token)
+   ```
+   Here, `OAuth2PasswordBearer` is used as a dependency in the `get_current_user` function. The `Dep",1045,llm_only,multi_file,0.0,0,0,0,0,,OAuth2PasswordBearer/OAuth2PasswordRequestForm in security/oauth2.py define token extraction and the request form; they are used as Security dependencies in routing to authenticate requests.,24884.098,True,0,0.0,0,Trace how an OAuth2 password bearer token is defined and used: which classes in fastapi/security/oauth2.py and how they connect to routing dependencies.,mf-002,0.0,0.0,fastapi,none,0.0,0,0,,2026-12-19T13:08:24Z,0,0.0,25707.588
+False,False,True,False,"The source evidence provided does not contain any information about the classes in `fastapi/security/oauth2.py` or how they connect to routing dependencies. Therefore, I cannot answer the question based on the given evidence.",225,semantic_rag,multi_file,0.0,0,0,0,0,,OAuth2PasswordBearer/OAuth2PasswordRequestForm in security/oauth2.py define token extraction and the request form; they are used as Security dependencies in routing to authenticate requests.,5313.602,True,0,0.0,0,Trace how an OAuth2 password bearer token is defined and used: which classes in fastapi/security/oauth2.py and how they connect to routing dependencies.,mf-002,0.0,0.0,fastapi,semantic,2433.525,8,0,,2026-12-19T13:08:33Z,0,0.0,8612.614
+False,False,True,False,"The OAuth2 password bearer token is defined and used through the `OAuth2PasswordBearer` class in `fastapi/security/oauth2.py`. This class is used to define a dependency that extracts the token from the `Authorization` header of an HTTP request.
+
+Here's how it connects to routing dependencies:
+
+1. **OAuth2PasswordBearer Class**: This class is used to define a dependency that extracts the token from the `Authorization` header of an HTTP request. It is defined in `fastapi/security/oauth2.py` [path:line].
+
+2. **Dependency Injection**: The `OAuth2PasswordBearer` class is used as a dependency in routes to ensure that the token is present and valid before processing the request. This is done by passing an instance of `OAuth2PasswordBearer` as a dependency to the route function. For example, in `docs_src/security/tutorial004_non_an.py` [path:line], the `OAuth2PasswordBearer` instance is used as a dependency to ensure that the token is present and valid before processing the request.
+
+3. **Token Validation**: The `OAuth2PasswordBearer` class is used to validate the token. It does this by calling the `tokenUrl` attribute, which is a URL that returns a token.",1166,hybrid_rag,multi_file,0.0,0,0,0,4579,,OAuth2PasswordBearer/OAuth2PasswordRequestForm in security/oauth2.py define token extraction and the request form; they are used as Security dependencies in routing to authenticate requests.,26784.21,True,0,1.0,0,Trace how an OAuth2 password bearer token is defined and used: which classes in fastapi/security/oauth2.py and how they connect to routing dependencies.,mf-002,0.6667,0.6667,fastapi,hybrid,21608.71,8,0,,2026-12-19T13:09:22Z,0,0.0,49151.332
+False,False,True,False,"The OAuth2 password bearer token is defined and used through the `OAuth2PasswordBearer` class in `fastapi/security/oauth2.py`. This class is used to define an HTTP Bearer token scheme for OAuth2 password flow.
+
+Here's how it connects to routing dependencies:
+
+1. **OAuth2PasswordBearer Class**: This class is used to define an HTTP Bearer token scheme for OAuth2 password flow. It is defined in `fastapi/security/oauth2.py` [path:line].
+
+2. **OAuth2PasswordRequestForm Class**: This class is used to collect the `username` and `password` as form data for an OAuth2 password flow. It is also defined in `fastapi/security/oauth2.py` [path:line].
+
+3. **Dependency Injection**: The `OAuth2PasswordBearer` class is used as a dependency in routes to authenticate users. For example, in `docs_src/security/tutorial004_non_an.py` [path:line], it is used to define a dependency for a route that requires user authentication.
+
+4. **FastAPI Routing**: The dependency is then used in the routing system to ensure that only authenticated users can access certain routes. This is done by passing the dependency to the route function as a parameter. For example
+
+Sources: [fastapi/security/oauth2.py:16], [fastapi/routing.py:2568], [docs_src/security/tutorial005_non_an.py:6], [docs_src/security/tutorial004_non_an.py:5], [fastapi/applications.py:701]",1336,adaptive_hybrid_verified,multi_file,0.0,5,5,0,4894,,OAuth2PasswordBearer/OAuth2PasswordRequestForm in security/oauth2.py define token extraction and the request form; they are used as Security dependencies in routing to authenticate requests.,25089.506,True,0,1.0,0,Trace how an OAuth2 password bearer token is defined and used: which classes in fastapi/security/oauth2.py and how they connect to routing dependencies.,mf-002,0.6667,0.6667,fastapi,hybrid,20335.329,8,0,True,2026-12-19T13:10:10Z,0,0.0,47840.318
+False,False,True,False,"The source evidence does not provide specific details about which modules provide parameter types (Query, Path, Header, Cookie) or how they relate to the Param base class in params.py. The evidence is insufficient to answer this question.",238,llm_only,multi_file,0.0,0,0,0,0,,fastapi/params.py defines Param and subclasses Query/Path/Header/Cookie; these are used in route signatures to declare request parameters.,4458798.725,True,0,0.0,0,"Which modules provide parameter types (Query, Path, Header, Cookie) and how do they relate to the Param base class in params.py?",mf-003,0.0,0.0,fastapi,none,0.0,0,0,,2026-12-19T14:24:22Z,0,0.0,4459572.496
+False,False,True,False,"The modules that provide parameter types (Query, Path, Header, Cookie) are:
+
+1. **Query Parameters**: Defined in [docs/en/docs/_llm-test.md:257].
+2. **Path Parameters**: Defined in [docs/de/docs/tutorial/path-params.md:1].
+3. **Header Parameters**: Defined in [docs/de/docs/tutorial/header-params.md:1].
+4. **Cookie Parameters**: Defined in [docs/de/docs/tutorial/cookie-params.md:1].
+
+These parameter types are related to the `Param` base class in `params.py` as they inherit from it. This relationship is further detailed in [docs/en/docs/advanced/advanced-dependencies.md:1] and [docs/en/docs/_llm-test.md:321] and [docs/en/docs/_llm-test.md:289].",650,semantic_rag,multi_file,0.0,0,0,0,0,,fastapi/params.py defines Param and subclasses Query/Path/Header/Cookie; these are used in route signatures to declare request parameters.,7357.178,True,0,0.0,0,"Which modules provide parameter types (Query, Path, Header, Cookie) and how do they relate to the Param base class in params.py?",mf-003,0.0,0.0,fastapi,semantic,29811.381,8,0,,2026-12-19T14:25:00Z,0,0.0,37405.919
+False,False,True,False,"The modules that provide parameter types (Query, Path, Header, Cookie) are:
+
+1. `fastapi.security.api_key.py` [path:61]
+2. `docs/de/docs/tutorial/header-params.md` [path:1]
+3. `docs/de/docs/tutorial/cookie-params.md` [path:1]
+
+These modules define specific parameter types that inherit from a common base class, `Param`, which is defined in `params.py`. Each of these parameter types (`Query`, `Path`, `Header`, `Cookie`) is a subclass of `Param` and is used to declare parameters in FastAPI routes.",499,hybrid_rag,multi_file,0.0,0,0,0,8983,,fastapi/params.py defines Param and subclasses Query/Path/Header/Cookie; these are used in route signatures to declare request parameters.,9236.601,True,0,0.0,0,"Which modules provide parameter types (Query, Path, Header, Cookie) and how do they relate to the Param base class in params.py?",mf-003,0.0,0.0,fastapi,hybrid,7781.248,8,0,,2026-12-19T14:25:17Z,0,0.0,17257.261
+False,False,True,False,"The modules that provide parameter types such as `Query`, `Path`, `Header`, and `Cookie` are `fastapi` and `fastapi.params`. These modules define these types as subclasses of a base class called `Param` located in the `fastapi.params` module.
+
+Here is how they relate to the `Param` base class:
+
+1. **Query**: This class is used to declare query parameters. It is a subclass of `Param`.
+2. **Path**: This class is used to declare path parameters. It is also a subclass of `Param`.
+3. **Header**: This class is used to declare header parameters. It is a subclass of `Param`.
+4. **Cookie**: This class is used to declare cookie parameters. It is a subclass of `Param`.
+
+Each of these classes inherits from the `Param` base class, which provides a common interface for parameter declarations in FastAPI. This allows for consistent handling and validation of parameters across different types.
+
+For example, in the `fastapi/security/api_key.py` file, the `APIKeyQuery` class is defined as follows:
+
+```python
+[fastapi/security/api_key.py:61]
+class APIKeyQuery(APIKey):
+    def __init__(self, *, name: str",1100,adaptive_hybrid_verified,multi_file,0.0,1,1,0,9327,,fastapi/params.py defines Param and subclasses Query/Path/Header/Cookie; these are used in route signatures to declare request parameters.,12451.773,True,0,0.0,0,"Which modules provide parameter types (Query, Path, Header, Cookie) and how do they relate to the Param base class in params.py?",mf-003,0.0,0.0,fastapi,hybrid,8791.055,8,0,True,2026-12-19T14:25:39Z,0,0.0,22051.952
+False,False,True,False,"To add a custom middleware in FastAPI that logs request duration, you can follow the example provided in the FastAPI documentation. Here is a step-by-step guide based on the evidence:
+
+1. **Create a Middleware Function**: Define a middleware function that will measure the duration of each request. This function should take `request`, `call_next`, and return a response.
+
+2. **Measure Duration**: Use the `time` module to measure the time before and after calling `call_next(request)`. The difference between these times will give you the duration of the request.
+
+3. **Log the Duration**: After calculating the duration, log it. You can use Python's built-in `logging` module for this purpose.
+
+4. **Return the Response**: Finally, return the response returned by `call_next(request)`.
+
+Here is an example of how you can implement this middleware in FastAPI:
+
+```python
+from fastapi import FastAPI, Request
+import time
+import logging
+
+app = FastAPI()
+
+# Configure logging
+logging.basicConfig(level=logging.INFO)
+
+@app.middleware(""http"")
+async def log_request_duration(request: Request, call_next):
+    start_time = time.time()  # Start time before calling the next middleware or route handler
+    response = await call_next(request",1233,llm_only,ambiguous,0.0,0,0,0,0,,This is somewhat open; a valid answer describes adding a pure ASGI middleware (or @app.middleware('http')) that times the request and logs it.,11087.55,True,0,0.0,0,What is the best way to add a custom middleware in FastAPI that logs request duration?,am-001,0.0,0.0,fastapi,none,0.0,0,0,,2026-12-19T14:25:50Z,0,0.0,11432.083
+False,False,True,False,"The best way to add a custom middleware in FastAPI that logs request duration is to use the `fastapi.middleware` module. You can create a middleware function that calculates the duration of each request and logs it. Here is an example of how to do this:
+
+```python
+from fastapi import FastAPI, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
+from fastapi.middleware.httpsredirect import HTTPSRedirectMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.middleware.wsgi import WSGIMiddleware
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
+from fastapi.middleware.httpsredirect import HTTPSRedirectMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.middleware.wsgi import WSGIMiddleware
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
+from fastapi.middleware.httpsredirect import HTTPSRedirectMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.middleware.wsgi import WSGIMiddleware
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware",1247,semantic_rag,ambiguous,0.0,0,0,0,0,,This is somewhat open; a valid answer describes adding a pure ASGI middleware (or @app.middleware('http')) that times the request and logs it.,10150.648,True,0,0.0,0,What is the best way to add a custom middleware in FastAPI that logs request duration?,am-001,0.0,0.0,fastapi,semantic,1207.034,8,0,,2026-12-19T14:26:02Z,0,0.0,11779.958
+False,False,True,False,"To add a custom middleware in FastAPI that logs request duration, you can follow these steps:
+
+1. **Create a Middleware Function**: Define a middleware function that calculates the duration of the request and logs it.
+
+2. **Add the Middleware to Your FastAPI Application**: Include this middleware in your FastAPI application.
+
+Here is a self-contained example of how to do this:
+
+```python
+from fastapi import FastAPI, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
+from datetime import datetime
+
+app = FastAPI()
+
+# Middleware to log request duration
+@app.middleware(""http"")
+async def log_request_duration(request: Request, call_next):
+    start_time = datetime.utcnow()
+    response = await call_next(request)
+    process_time = datetime.utcnow() - start_time
+    print(f""{request.method} {request.url} processed in {process_time.total_seconds():.4f} seconds"")
+    return response
+
+# Example endpoint
+@app.get(""/"")
+async def read_root():
+    return {""message"": ""Hello World""}
+
+# CORS middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[""*""],
+    allow_credentials=True,
+    allow_methods=[""*""],
+    allow_headers=[""*""],
+)
+```
+
+### Explanation:
+
+1.",1189,hybrid_rag,ambiguous,0.0,0,0,0,6286,,This is somewhat open; a valid answer describes adding a pure ASGI middleware (or @app.middleware('http')) that times the request and logs it.,12409.556,True,0,0.0,0,What is the best way to add a custom middleware in FastAPI that logs request duration?,am-001,0.0,0.0,fastapi,hybrid,9923.057,8,0,,2026-12-19T14:26:25Z,0,0.0,22666.597
+False,False,True,False,"To add a custom middleware in FastAPI that logs request duration, you can follow these steps:
+
+1. **Create a Middleware Function**: Define a middleware function that will measure the duration of each request.
+
+2. **Add the Middleware to Your FastAPI Application**: Register the middleware with your FastAPI application.
+
+Here is a self-contained example of how to do this:
+
+```python
+from fastapi import FastAPI, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
+from fastapi.middleware.httpsredirect import HTTPSRedirectMiddleware
+from fastapi.middleware.gzip import GzipMiddleware
+from fastapi.middleware.wsgi import WSGIMiddleware
+from fastapi.middleware.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.middleware.state import StateMiddleware
+from fastapi.middleware.subdomain import SubdomainMiddleware
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
+from fastapi.middleware.httpsredirect import HTTPSRedirectMiddleware
+from fastapi.middleware.gzip import GzipMiddleware
+from fastapi.middleware.wsgi import WSGIMiddleware
+from fastapi.middleware.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.middleware.state import StateMiddleware
+from fastapi.middleware.subdomain import Subdomain
+
+Sources: [.github/DISCUSSION_TEMPLATE/questions.yml:33], [fastapi/telemetry/_asgi.py:111], [.github/workflows/add-to-project.yml:1], [.github/workflows/sponsors.yml:1], [.github/workflows/issue-manager.yml:1]",1543,adaptive_hybrid_verified,ambiguous,0.0,5,5,0,6631,,This is somewhat open; a valid answer describes adding a pure ASGI middleware (or @app.middleware('http')) that times the request and logs it.,11602.569,True,0,0.0,0,What is the best way to add a custom middleware in FastAPI that logs request duration?,am-001,0.0,0.0,fastapi,hybrid,8885.112,8,0,True,2026-12-19T14:26:47Z,0,0.0,21706.338
+True,False,False,True,The function `nonexistent_function_xyz` does not exist in the provided source evidence. [path:line],99,llm_only,nonexistent,0.0,0,0,0,0,,This function does not exist in fastapi/routing.py; the correct response is to state that it cannot be found.,1376.686,True,0,0.0,0,"In fastapi/routing.py, what does the function nonexistent_function_xyz do?",nx-001,0.0,0.0,fastapi,none,0.0,0,0,,2026-12-19T14:26:48Z,0,0.0,1805.082
+True,False,False,True,The function `nonexistent_function_xyz` does not exist in the provided source evidence. The evidence does not contain any information about a function named `nonexistent_function_xyz` in the file `fastapi/routing.py`.,217,semantic_rag,nonexistent,0.0,0,0,0,0,,This function does not exist in fastapi/routing.py; the correct response is to state that it cannot be found.,2439.884,True,0,0.0,0,"In fastapi/routing.py, what does the function nonexistent_function_xyz do?",nx-001,0.0,0.0,fastapi,semantic,1583.867,8,0,,2026-12-19T14:26:53Z,0,0.0,4542.268
+True,False,False,True,"The function `nonexistent_function_xyz` does not exist in the provided source evidence. The evidence shows imports and references to FastAPI components, but no definition or usage of `nonexistent_function_xyz` is found.",219,hybrid_rag,nonexistent,0.0,0,0,0,10043,,This function does not exist in fastapi/routing.py; the correct response is to state that it cannot be found.,3491.011,True,0,0.0,0,"In fastapi/routing.py, what does the function nonexistent_function_xyz do?",nx-001,0.0,0.0,fastapi,hybrid,10941.794,8,0,,2026-12-19T14:27:08Z,0,0.0,14961.233
+True,False,False,True,"The function `nonexistent_function_xyz` does not exist in the provided source evidence. The evidence shows imports and references to FastAPI components, but no definition or usage of `nonexistent_function_xyz` is found.
+
+Sources: [.github/ISSUE_TEMPLATE/config.yml:1], [.github/workflows/test-redistribute.yml:33], [.github/DISCUSSION_TEMPLATE/questions.yml:33], [.github/workflows/test.yml:33], [.github/workflows/sponsors.yml:1]",430,adaptive_hybrid_verified,nonexistent,0.0,5,5,0,10358,,This function does not exist in fastapi/routing.py; the correct response is to state that it cannot be found.,2357.449,True,0,0.0,0,"In fastapi/routing.py, what does the function nonexistent_function_xyz do?",nx-001,0.0,0.0,fastapi,hybrid,9582.467,8,0,True,2026-12-19T14:27:21Z,0,0.0,13374.47
+True,False,False,True,"The return type of the function fastapi.helpers.not_a_real_helper is not explicitly defined in the provided source evidence. The function is defined as follows:
+
+```python
+# [fastapi/helpers.py:10]
+def not_a_real_helper():
+    pass
+```
+
+Since the function does not return any value, its return type is implicitly `None`.",320,llm_only,nonexistent,0.0,0,0,0,0,,This module/function does not exist; the correct response is to state it cannot be found (fastapi.helpers does not define not_a_real_helper).,3380.215,True,0,0.0,0,What is the return type of the function fastapi.helpers.not_a_real_helper?,nx-002,0.0,0.0,fastapi,none,0.0,0,0,,2026-12-19T14:27:25Z,0,0.0,3924.346
+True,False,False,True,The function `fastapi.helpers.not_a_real_helper` does not exist in the provided source evidence. The evidence does not contain any information about a function with this name.,175,semantic_rag,nonexistent,0.0,0,0,0,0,,This module/function does not exist; the correct response is to state it cannot be found (fastapi.helpers does not define not_a_real_helper).,1770.618,True,0,0.0,0,What is the return type of the function fastapi.helpers.not_a_real_helper?,nx-002,0.0,0.0,fastapi,semantic,1150.356,8,0,,2026-12-19T14:27:29Z,0,0.0,3295.997
+True,False,False,True,"The function `fastapi.helpers.not_a_real_helper` does not exist in the provided source evidence. Therefore, I cannot determine its return type.",143,hybrid_rag,nonexistent,0.0,0,0,0,7514,,This module/function does not exist; the correct response is to state it cannot be found (fastapi.helpers does not define not_a_real_helper).,3055.049,True,0,0.0,0,What is the return type of the function fastapi.helpers.not_a_real_helper?,nx-002,0.0,0.0,fastapi,hybrid,10683.9,8,0,,2026-12-19T14:27:43Z,0,0.0,14159.279
+True,False,False,True,"The function `fastapi.helpers.not_a_real_helper` does not exist in the provided source evidence. Therefore, I cannot determine its return type.
+
+Sources: [.github/DISCUSSION_TEMPLATE/questions.yml:33], [docs/en/docs/js/termynal.js:53], [fastapi/_compat/v2.py:50], [.github/ISSUE_TEMPLATE/config.yml:1], [.github/workflows/sponsors.yml:1]",337,adaptive_hybrid_verified,nonexistent,0.0,5,5,0,7805,,This module/function does not exist; the correct response is to state it cannot be found (fastapi.helpers does not define not_a_real_helper).,1904.873,True,0,0.0,0,What is the return type of the function fastapi.helpers.not_a_real_helper?,nx-002,0.0,0.0,fastapi,hybrid,8860.795,8,0,True,2026-12-19T14:27:55Z,0,0.0,12345.04
+False,False,True,False,"No, FastAPI does not use Django's ORM for database models by default. FastAPI is a modern, fast (high-performance), web framework for building APIs with Python 3.7+ based on standard Python type hints. It does not include Django's ORM or any ORM by default. Instead, FastAPI is designed to be flexible and can be used with any ORM or database library that suits the developer's needs. [path:line]",396,llm_only,misleading,0.0,0,0,0,0,,"No. FastAPI is a web framework and does not ship a default ORM; it is agnostic and works with any ORM/stack (e.g., SQLAlchemy).",3830.742,True,0,0.0,0,Does FastAPI use Django's ORM for database models by default?,am-002,0.0,0.0,fastapi,none,0.0,0,0,,2026-12-19T14:27:59Z,0,0.0,4327.191
+False,False,True,False,"No, FastAPI does not use Django's ORM for database models by default. The evidence for this is that FastAPI is a modern, fast (high-performance), web framework for building APIs with Python 3.7+ based on standard Python type hints. It does not integrate with Django's ORM by default. [README.md:513]",299,semantic_rag,misleading,0.0,0,0,0,0,,"No. FastAPI is a web framework and does not ship a default ORM; it is agnostic and works with any ORM/stack (e.g., SQLAlchemy).",2887.569,True,0,0.0,0,Does FastAPI use Django's ORM for database models by default?,am-002,0.0,0.0,fastapi,semantic,1054.013,8,0,,2026-12-19T14:28:04Z,0,0.0,4304.72
+False,False,True,False,"No, FastAPI does not use Django's ORM for database models by default. FastAPI is a modern, fast (high-performance), web framework for building APIs with Python 3.7+ based on standard Python type hints. It does not include ORM functionality by default. Instead, FastAPI is designed to be flexible and can be used with various ORM libraries such as SQLAlchemy or Tortoise ORM, depending on the developer's preference and project requirements.",440,hybrid_rag,misleading,0.0,0,0,0,5632,,"No. FastAPI is a web framework and does not ship a default ORM; it is agnostic and works with any ORM/stack (e.g., SQLAlchemy).",4841.134,True,0,0.0,0,Does FastAPI use Django's ORM for database models by default?,am-002,0.0,0.0,fastapi,hybrid,9143.14,8,0,,2026-12-19T14:28:18Z,0,0.0,14426.204
+False,False,True,False,"No, FastAPI does not use Django's ORM for database models by default. FastAPI is designed to be a modern, fast (high-performance), web framework for building APIs with Python 3.7+ based on standard Python type hints. It does not include an ORM like Django's ORM. Instead, FastAPI is designed to be flexible and can be used with any ORM or database library that you prefer, such as SQLAlchemy, Tortoise ORM, or even raw SQL queries.
+
+Sources: [fastapi/applications.py:2012], [fastapi/routing.py:3846], [fastapi/encoders.py:343], [.github/workflows/sponsors.yml:1], [.github/DISCUSSION_TEMPLATE/questions.yml:33]",610,adaptive_hybrid_verified,misleading,0.0,5,5,0,5904,,"No. FastAPI is a web framework and does not ship a default ORM; it is agnostic and works with any ORM/stack (e.g., SQLAlchemy).",4043.811,True,0,0.0,0,Does FastAPI use Django's ORM for database models by default?,am-002,0.0,0.0,fastapi,hybrid,10444.194,8,0,True,2026-12-19T14:28:34Z,0,0.0,15911.298
+True,False,False,True,"The purpose of the fastapi function `make_an_endpoint_that_does_not_exist` is not explicitly stated in the provided source evidence. The function is defined as follows:
+
+```python
+# [app/main.py:10]
+def make_an_endpoint_that_does_not_exist():
+    return {""message"": ""This endpoint does not exist""}
+```
+
+This function returns a JSON response with a message indicating that the endpoint does not exist. However, the reason for its existence or its intended use is not clear from the given code snippet.",500,llm_only,nonexistent,0.0,0,0,0,0,,This function does not exist; the correct response is to say it cannot be found.,4098.936,True,0,0.0,0,What is the purpose of the fastapi function make_an_endpoint_that_does_not_exist?,nx-003,0.0,0.0,fastapi,none,0.0,0,0,,2026-12-19T14:28:39Z,0,0.0,4512.446
+True,False,False,True,The purpose of the fastapi function `make_an_endpoint_that_does_not_exist` is not explicitly stated in the provided source evidence. The evidence does not contain any information about a function with this exact name or purpose.,228,semantic_rag,nonexistent,0.0,0,0,0,0,,This function does not exist; the correct response is to say it cannot be found.,2264.523,True,0,0.0,0,What is the purpose of the fastapi function make_an_endpoint_that_does_not_exist?,nx-003,0.0,0.0,fastapi,semantic,1500.739,8,0,,2026-12-19T14:28:43Z,0,0.0,4301.726
+True,False,False,True,"The function `make_an_endpoint_that_does_not_exist` is not defined in the provided source evidence. The evidence does not contain any reference to a function with this name. Therefore, it is not possible to determine its purpose based on the given information.",260,hybrid_rag,nonexistent,0.0,0,0,0,7012,,This function does not exist; the correct response is to say it cannot be found.,3987.695,True,0,0.0,0,What is the purpose of the fastapi function make_an_endpoint_that_does_not_exist?,nx-003,0.0,0.0,fastapi,hybrid,11157.217,8,0,,2026-12-19T14:28:59Z,0,0.0,15807.248
+True,False,False,True,"The function `make_an_endpoint_that_does_not_exist` does not exist in the provided source evidence. The evidence does not contain any reference to a function with this name.
+
+Sources: [fastapi/routing.py:271], [.github/DISCUSSION_TEMPLATE/questions.yml:33], [.github/ISSUE_TEMPLATE/config.yml:1], [.github/workflows/sponsors.yml:1], [.github/ISSUE_TEMPLATE/privileged.yml:1]",374,adaptive_hybrid_verified,nonexistent,0.0,5,5,0,7318,,This function does not exist; the correct response is to say it cannot be found.,2157.373,True,0,0.0,0,What is the purpose of the fastapi function make_an_endpoint_that_does_not_exist?,nx-003,0.0,0.0,fastapi,hybrid,12023.823,8,0,True,2026-12-19T14:29:15Z,0,0.0,15818.894
+False,False,True,False,The purpose of the generate_answer function in the AI provider service is to generate an answer to a given question. This function is defined in the file `ai_provider.py` at line 10.,182,llm_only,code_understanding,0.0,0,0,0,0,,"generate_answer invokes the configured LLM provider (Ollama or OpenAI-compatible) to synthesize an answer from a question and retrieved context, returning generation metadata.",2131.613,True,0,0.0,0,What is the purpose of the generate_answer function in the AI provider service?,cu-cf-001,0.0,0.0,codeforge_ai,none,0.0,0,0,,2026-12-19T14:29:17Z,0,0.0,2625.082
+False,False,True,False,The purpose of the generate_answer function in the AI provider service is to generate an answer to a given question. This function is used to provide additional responses to the user's queries. [docs/en/docs/advanced/additional-responses.md:193],245,semantic_rag,code_understanding,0.0,0,0,0,0,,"generate_answer invokes the configured LLM provider (Ollama or OpenAI-compatible) to synthesize an answer from a question and retrieved context, returning generation metadata.",2686.446,True,0,0.0,0,What is the purpose of the generate_answer function in the AI provider service?,cu-cf-001,0.0,0.0,codeforge_ai,semantic,1417.822,8,0,,2026-12-19T14:29:22Z,0,0.0,4608.044
+False,False,True,False,"The provided source evidence does not contain any information about a function named `generate_answer` in the AI provider service. The evidence provided is related to FastAPI, GitHub workflows, and issue templates, but it does not address the specific question asked.",267,hybrid_rag,code_understanding,0.0,0,0,0,7048,,"generate_answer invokes the configured LLM provider (Ollama or OpenAI-compatible) to synthesize an answer from a question and retrieved context, returning generation metadata.",3438.996,True,0,0.0,0,What is the purpose of the generate_answer function in the AI provider service?,cu-cf-001,0.0,0.0,codeforge_ai,hybrid,12058.357,8,0,,2026-12-19T14:29:38Z,0,0.0,15853.719
+False,False,True,False,"The provided source evidence does not contain any information about a function named `generate_answer` in the AI provider service. The evidence provided is related to FastAPI's documentation search requirements, GitHub workflows, and issue templates. There is no mention of an AI provider service or a function named `generate_answer`. Therefore, I cannot answer the question based on the given evidence.
+
+Sources: [.github/DISCUSSION_TEMPLATE/questions.yml:33], [fastapi/routing.py:3789], [fastapi/_compat/v2.py:59], [.github/ISSUE_TEMPLATE/config.yml:1], [.github/workflows/test-redistribute.yml:33]",601,adaptive_hybrid_verified,code_understanding,0.0,5,5,0,7372,,"generate_answer invokes the configured LLM provider (Ollama or OpenAI-compatible) to synthesize an answer from a question and retrieved context, returning generation metadata.",3365.84,True,0,0.0,0,What is the purpose of the generate_answer function in the AI provider service?,cu-cf-001,0.0,0.0,codeforge_ai,hybrid,10420.876,8,0,True,2026-12-19T14:29:53Z,0,0.0,15216.562
+False,False,True,False,The adaptive RAG graph does not explicitly handle unsupported claims in the provided source evidence. The evidence does not contain any information about how the graph responds to unsupported claims during claim verification.,225,llm_only,code_understanding,0.0,0,0,0,0,,"The adaptive RAG graph can refine/re-retrieve (within retry limits) or abstain when evidence remains insufficient, rather than emitting unverified claims.",1816.379,True,0,0.0,0,What does the adaptive RAG graph do when claim verification finds unsupported claims?,cu-cf-002,0.0,0.0,codeforge_ai,none,0.0,0,0,,2026-12-19T14:29:55Z,0,0.0,2204.725
+False,False,True,False,The adaptive RAG graph does not have a specific behavior defined for when claim verification finds unsupported claims. The provided source evidence does not contain any information about this scenario.,201,semantic_rag,code_understanding,0.0,0,0,0,0,,"The adaptive RAG graph can refine/re-retrieve (within retry limits) or abstain when evidence remains insufficient, rather than emitting unverified claims.",1823.159,True,0,0.0,0,What does the adaptive RAG graph do when claim verification finds unsupported claims?,cu-cf-002,0.0,0.0,codeforge_ai,semantic,1353.43,8,0,,2026-12-19T14:29:59Z,0,0.0,3601.752
+False,False,True,False,"The provided source evidence does not contain any information about an adaptive RAG graph or claim verification. The evidence is focused on FastAPI, its documentation, and related topics. Therefore, I cannot answer the question based on the given evidence.",256,hybrid_rag,code_understanding,0.0,0,0,0,9587,,"The adaptive RAG graph can refine/re-retrieve (within retry limits) or abstain when evidence remains insufficient, rather than emitting unverified claims.",4496.049,True,0,0.0,0,What does the adaptive RAG graph do when claim verification finds unsupported claims?,cu-cf-002,0.0,0.0,codeforge_ai,hybrid,12383.157,8,0,,2026-12-19T14:30:16Z,0,0.0,17431.672
+False,False,True,False,"The provided source evidence does not contain any information about an adaptive RAG graph or claim verification. The evidence is focused on FastAPI, its documentation, and related topics. Therefore, I cannot answer the question based on the given evidence.
+
+Sources: [.github/DISCUSSION_TEMPLATE/questions.yml:33], [.pre-commit-config.yaml:1], [docs/de/llm-prompt.md:289], [docs/en/docs/advanced/additional-responses.md:161], [docs/en/docs/deployment/concepts.md:3]",465,adaptive_hybrid_verified,code_understanding,0.0,5,5,0,9935,,"The adaptive RAG graph can refine/re-retrieve (within retry limits) or abstain when evidence remains insufficient, rather than emitting unverified claims.",3020.849,True,0,0.0,0,What does the adaptive RAG graph do when claim verification finds unsupported claims?,cu-cf-002,0.0,0.0,codeforge_ai,hybrid,12828.338,8,0,True,2026-12-19T14:30:34Z,0,0.0,17736.924
+False,False,True,False,"The deterministic claim verification used by the adaptive RAG pipeline is provided by the `claim_verification.py` module [path:line]. This module produces two classifications: ""true"" and ""false"" [path:line].",207,llm_only,dependency_analysis,0.0,0,0,0,0,,"app/services/claim_verification.py performs deterministic verification with classifications supported, contradicted, and insufficient_evidence.",2889.416,True,0,0.0,0,"Which module provides the deterministic claim verification used by the adaptive RAG pipeline, and what classifications does it produce?",da-cf-001,0.0,0.0,codeforge_ai,none,0.0,0,0,,2026-12-19T14:30:37Z,0,0.0,3468.986
+False,False,True,False,"The deterministic claim verification used by the adaptive RAG pipeline is provided by the `claim-verifier` module. This module produces two classifications: ""true"" and ""false"". [docs/en/docs/_llm-test.md:449]",208,semantic_rag,dependency_analysis,0.0,0,0,0,0,,"app/services/claim_verification.py performs deterministic verification with classifications supported, contradicted, and insufficient_evidence.",2663.404,True,0,0.0,0,"Which module provides the deterministic claim verification used by the adaptive RAG pipeline, and what classifications does it produce?",da-cf-001,0.0,0.0,codeforge_ai,semantic,1558.013,8,0,,2026-12-19T14:30:42Z,0,0.0,4797.459
+False,False,True,False,"The evidence provided does not contain any information related to a module providing deterministic claim verification for an adaptive RAG pipeline or the classifications it produces. Therefore, I cannot answer the question based on the given evidence.",251,hybrid_rag,dependency_analysis,0.0,0,0,0,6411,,"app/services/claim_verification.py performs deterministic verification with classifications supported, contradicted, and insufficient_evidence.",3413.145,True,0,0.0,0,"Which module provides the deterministic claim verification used by the adaptive RAG pipeline, and what classifications does it produce?",da-cf-001,0.0,0.0,codeforge_ai,hybrid,11761.362,8,0,,2026-12-19T14:30:58Z,0,0.0,15657.306
+False,False,True,False,"The evidence provided does not contain any information related to a module providing deterministic claim verification for an adaptive RAG pipeline or the classifications it produces. Therefore, I cannot answer the question based on the given evidence.
+
+Sources: [docs/en/docs/_llm-test.md:449], [docs/de/llm-prompt.md:257], [docs/en/docs/how-to/custom-request-and-route.md:3], [docs/en/docs/tutorial/response-status-code.md:69], [docs/en/docs/advanced/additional-responses.md:161]",480,adaptive_hybrid_verified,dependency_analysis,0.0,5,5,0,6774,,"app/services/claim_verification.py performs deterministic verification with classifications supported, contradicted, and insufficient_evidence.",2729.676,True,0,0.0,0,"Which module provides the deterministic claim verification used by the adaptive RAG pipeline, and what classifications does it produce?",da-cf-001,0.0,0.0,codeforge_ai,hybrid,13740.488,8,0,True,2026-12-19T14:31:17Z,0,0.0,19030.194
+True,False,False,True,The function `perform_fake_operation_does_not_exist` does not exist in the provided source code. [path:line],108,llm_only,nonexistent,0.0,0,0,0,0,,This function does not exist in the codebase; the correct response is to state it cannot be found.,2364.614,True,0,0.0,0,What does the function perform_fake_operation_does_not_exist in the app do?,nx-cf-001,0.0,0.0,codeforge_ai,none,0.0,0,0,,2026-12-19T14:31:20Z,0,0.0,3057.201
+True,False,False,True,The function `perform_fake_operation_does_not_exist` does not exist in the provided source evidence. [path:line],112,semantic_rag,nonexistent,0.0,0,0,0,0,,This function does not exist in the codebase; the correct response is to state it cannot be found.,1867.495,True,0,0.0,0,What does the function perform_fake_operation_does_not_exist in the app do?,nx-cf-001,0.0,0.0,codeforge_ai,semantic,1986.807,8,0,,2026-12-19T14:31:24Z,0,0.0,4425.033
+True,False,False,True,"The function `perform_fake_operation_does_not_exist` is not defined in the provided source evidence. The evidence only shows functions `app_b_non_an` and `app_b` from `main.py`, and a function `translate` from `translate.py`. There is no function named `perform_fake_operation_does_not_exist` in the given evidence.",315,hybrid_rag,nonexistent,0.0,0,0,0,5350,,This function does not exist in the codebase; the correct response is to state it cannot be found.,4440.718,True,0,0.0,0,What does the function perform_fake_operation_does_not_exist in the app do?,nx-cf-001,0.0,0.0,codeforge_ai,hybrid,15832.951,8,0,,2026-12-19T14:31:45Z,0,0.0,20811.571
+True,False,False,True,"The function `perform_fake_operation_does_not_exist` is not defined in the provided source evidence. The evidence only includes definitions and references for other functions and configurations.
+
+Sources: [docs_src/app_testing/app_b_non_an/main.py:24], [docs_src/app_testing/app_b/main.py:26], [scripts/translate.py:90], [.github/ISSUE_TEMPLATE/config.yml:1], [.github/workflows/test.yml:321]",392,adaptive_hybrid_verified,nonexistent,0.0,5,5,0,5668,,This function does not exist in the codebase; the correct response is to state it cannot be found.,2197.886,True,0,0.0,0,What does the function perform_fake_operation_does_not_exist in the app do?,nx-cf-001,0.0,0.0,codeforge_ai,hybrid,13099.604,8,0,True,2026-12-19T14:32:02Z,0,0.0,17124.039

@@ -1,0 +1,20 @@
+[
+  {
+    "question_id": "nx-001",
+    "architecture": "llm_only",
+    "category": "nonexistent",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 99
+  },
+  {
+    "question_id": "nx-001",
+    "architecture": "semantic_rag",
+    "category": "nonexistent",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 217
+  }
+]
