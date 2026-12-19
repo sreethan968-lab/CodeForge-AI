@@ -396,8 +396,10 @@ def _score_row(result: dict, question: dict) -> dict:
     ref_paths = _relevant_paths(question)
     citations = [_citation_dict(c) for c in (result.get("citations") or [])]
     cited_paths = [c.get("path") for c in citations if c.get("path")]
-    # Valid citation: path exists among indexed files for the repo.
-    valid_paths = set(_indexed_paths(result.get("repo")))
+    # Valid citation: path exists among indexed files for the repo. The
+    # question's "repo" is a dataset key; map it to the real repository_id.
+    repo_id = _repo_key_to_id(result.get("repo"))
+    valid_paths = set(_indexed_paths(repo_id)) if repo_id else set()
     citation_precision = (
         sum(1 for p in cited_paths if p in valid_paths) / len(cited_paths)
         if cited_paths else 0.0
@@ -445,8 +447,26 @@ def _score_row(result: dict, question: dict) -> dict:
         "mrr": retrieval["mrr"],
         "retrieved_count": retrieval["retrieved_count"],
         "sufficient_evidence": result.get("sufficient_evidence"),
+        "citations": [
+            {"path": c.get("path"), "start_line": c.get("start_line"), "end_line": c.get("end_line")}
+            for c in citations
+        ],
         "answer": answer,
     }
+
+
+def _repo_key_to_id(repo_key: str | None) -> str | None:
+    """Map a dataset repo key ('fastapi'/'codeforge_ai') to its repository_id."""
+    if not repo_key:
+        return None
+    for repo in REPOSITORIES.values():
+        if repo["id"] == repo_key:
+            return repo["id"]
+    # match by key name
+    for key, repo in REPOSITORIES.items():
+        if key == repo_key or repo["name"] == repo_key:
+            return repo["id"]
+    return None
 
 
 _INDEXED_CACHE: dict[str, set[str]] = {}
