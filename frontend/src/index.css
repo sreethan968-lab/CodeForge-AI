@@ -1542,6 +1542,7 @@ h1, h2, p { margin: 0; }
 .inspector-type-class { background: #ec4899; }
 .inspector-type-method { background: #c084fc; }
 .inspector-type-import { background: #94a3b8; color: #0f172a; }
+.inspector-type-unknown { background: #ef4444; }
 
 .inspector-badge {
   font-size: 10px;

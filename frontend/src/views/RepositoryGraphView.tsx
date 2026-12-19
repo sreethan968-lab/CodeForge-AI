@@ -1,12 +1,13 @@
 "use client"
 
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState } from 'react'
 
 import { ZoomIn, ZoomOut, Maximize, MessageSquare } from 'lucide-react'
 
 import { EmptyState } from '../components/EmptyState.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { GraphVisualization } from '../components/GraphVisualization.tsx'
+import { filterGraphData } from '../components/graphFiltering'
 import { getRepositoryGraph, queryRepositoryRAG } from '../services/repositoryApi.ts'
 import type { GraphData, GraphNode, RepositoryMetadata, RAGResponse } from '../types.ts'
 
@@ -77,44 +78,6 @@ export function RepositoryGraphView() {
     return () => { cancelled = true }
   }, [repositoryId])
 
-  const filteredData = useCallback(() => {
-    if (!data) return null
-
-    const typeFilter = selectedTypes.size > 0 ? selectedTypes : nodeTypes
-    const filteredNodes = data.nodes.filter((n) => typeFilter.has(n.type))
-    const filteredNodeIds = new Set(filteredNodes.map((n) => n.id))
-
-    let filteredEdges = data.edges.filter(
-      (e) => filteredNodeIds.has(e.source) && filteredNodeIds.has(e.target)
-    )
-
-    if (filterUnresolved) {
-      filteredEdges = filteredEdges.filter((e) => e.resolved)
-    }
-
-    if (searchQuery.trim()) {
-      const q = searchQuery.trim().toLowerCase()
-      const matchingNodeIds = new Set(
-        filteredNodes
-          .filter((n) => n.label.toLowerCase().includes(q))
-          .map((n) => n.id)
-      )
-      const keepIds = new Set<string>()
-      matchingNodeIds.forEach((id) => keepIds.add(id))
-      filteredEdges.forEach((e) => {
-        if (matchingNodeIds.has(e.source)) keepIds.add(e.target)
-        if (matchingNodeIds.has(e.target)) keepIds.add(e.source)
-      })
-      const keptNodes = filteredNodes.filter((n) => keepIds.has(n.id))
-      const keptEdges = filteredEdges.filter(
-        (e) => keepIds.has(e.source) && keepIds.has(e.target)
-      )
-      return { nodes: keptNodes, edges: keptEdges }
-    }
-
-    return { nodes: filteredNodes, edges: filteredEdges }
-  }, [data, searchQuery, filterUnresolved, selectedTypes, nodeTypes])
-
   const handleNodeInspect = (node: GraphNode | null) => {
     setInspectedNode(node)
   }
@@ -137,7 +100,14 @@ export function RepositoryGraphView() {
     }
   }
 
-  const view = filteredData()
+  const view = data
+    ? filterGraphData(data, {
+        searchQuery,
+        selectedTypes,
+        nodeTypes,
+        filterUnresolved,
+      })
+    : null
 
   return (
     <div className="stack stack-fill">

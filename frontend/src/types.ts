@@ -27,7 +27,7 @@ export type ModelAvailability = {
   local: boolean
 }
 
-export type GraphNodeType = 'file' | 'function' | 'class' | 'method' | 'import'
+export type GraphNodeType = 'file' | 'function' | 'class' | 'method' | 'import' | 'unknown'
 
 export type GraphEdgeType = 'contains' | 'imports' | 'calls' | 'tests'
 

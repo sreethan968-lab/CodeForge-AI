@@ -12,6 +12,7 @@ class GraphNodeType(str, Enum):
     CLASS = "class"
     METHOD = "method"
     IMPORT = "import"
+    UNKNOWN = "unknown"
 
 
 class GraphEdgeType(str, Enum):
