@@ -170,11 +170,28 @@ Phase 5 — Repository Intelligence Map (complete on checkpoint below):
   tests passing; frontend typecheck, lint, build, and tests all clean.
 - Checkpoint created with commit hash below.
 
-Phase 6 — Academic Research Evaluation: 50–100 repository questions with verified reference
-answers; comparisons of LLM-without-RAG, semantic RAG, hybrid RAG, and adaptive hybrid RAG
-with claim verification; ablation experiments; correctness, hallucination, precision/recall/F1,
-citation accuracy, recall@K, MRR, coverage, abstention, cold/warm latency metrics. Local
-Ollama experiments only; no mocked accuracy evidence.
+Phase 6 — Academic Research Evaluation (in progress on branch feature/research-upgrade):
+- Dataset: 100 grounded questions (31 code_understanding, 20 dependency_analysis, 9 debugging,
+  18 multi_file, 4 ambiguous, 14 nonexistent, 4 misleading) across fastapi (81) and
+  CodeForge-AI (19), with reference files/lines, evidence, and 14 abstain-expected items.
+  See evaluation/dataset.py and evaluation/METRICS.md.
+- Benchmark harness (evaluation/benchmark.py): runs 4 architectures (LLM-only, semantic RAG,
+  hybrid RAG, adaptive hybrid+verification) with real local Ollama qwen2.5-coder:7b /
+  nomic-embed-text; incremental/resumable JSONL+CSV; per-row scoring (abstention,
+  recall@K, MRR, citation precision/reference recall, unsupported-claim rate, latency,
+  retries, tokens where reported). Interim: 100 rows (25 questions x 4 arch), 0 errors.
+- Hallucination/verifier evaluation (evaluation/hallucination_eval.py): 20 labelled claims
+  (12 supported/5 contradicted/3 insufficient_evidence); deterministic verifier macro
+  P/R/F1 1.0 on this set (confusion matrix saved).
+- Ablation harness (evaluation/ablations.py): isolates semantic retrieval, lexical retrieval,
+  claim verification, and adaptive retries.
+- Analysis (evaluation/analyze.py): metrics aggregates, SVG/HTML charts, failure cases.
+- Documented limitations: Ollama client reports 0 token usage (latency/context_chars
+  measured instead); fastapi embeddings at 900 chunks during the run (semantic retrieval
+  reflects that coverage); substantive answer correctness not auto-graded (objective
+  signals + answer text recorded for separate grading).
+- Checkpoint: 78f4baa (infrastructure + interim 100-row results). Full 100-question run
+  and ablations continuing in background; final results/checkpoint pending completion.
 
 Phase 7 — Research Dashboard: actual experiment results with baseline comparisons, hallucination
 statistics, retrieval metrics, citation accuracy, latency, failed examples, experiment history,
