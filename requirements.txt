@@ -10,3 +10,4 @@ tree-sitter-typescript==0.23.2
 langgraph==1.2.25
 openai==1.99.0
 numpy>=2.0
+mcp==2.4.0
