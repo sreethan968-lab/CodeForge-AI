@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Literal
 
-from fastapi import APIRouter, Query, Response
+from fastapi import APIRouter, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -131,6 +131,13 @@ def _connect_review() -> sqlite3.Connection:
     )
     connection.commit()
     return connection
+
+
+def _saved_keys() -> set[tuple[str, str, str]]:
+    return {
+        (str(row.get("_suite")), str(row.get("question_id")), str(row.get("architecture")))
+        for row in _saved_rows()
+    }
 
 
 def _review_decisions() -> dict[tuple[str, str, str], dict[str, Any]]:
@@ -277,10 +284,29 @@ def _statistical_compact() -> dict[str, Any]:
     }
 
 
+def _architecture_compact() -> dict[str, Any]:
+    path = RESULTS_DIR / "architecture_comparison.json"
+    if not path.exists():
+        return {"available": False}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return {"available": False}
+    return {
+        "available": True,
+        "method": data.get("method", {}),
+        "totals": data.get("totals", {}),
+        "by_architecture": data.get("by_architecture", []),
+        "by_suite_config_split": data.get("by_suite_config_split", []),
+        "notes": data.get("notes", []),
+    }
+
+
 def _limitations() -> list[str]:
     return [
         "Answer correctness is not measured by the committed artifacts; the human review rubric is required for ground-truth correctness.",
-        "Only adaptive/full_adaptive ran claim verification in Phase 6.2; other architectures have N/A, not zero, unsupported rates.",
+        "Only adaptive/full_adaptive have original Phase 6.2 claim counts; the fresh 900-row pass covers all architectures and is the basis for the architecture comparison.",
+        "The architecture comparison uses fresh deterministic claim verification for all 900 saved rows; it is not human answer correctness.",
         "The full 900 has no pairwise significance tests; the paired bootstrap here resamples question IDs and is descriptive.",
         "Held-out has 20 questions per configuration; intervals are wide.",
         "The embedding matrix score cache did not engage in this environment because NumPy is unavailable; the pure-Python fallback was used.",
@@ -298,6 +324,7 @@ def phase63_summary() -> dict[str, Any]:
         "generated_at": _utc_now(),
         "phase": "phase6.3",
         "verification": _verification_compact(),
+        "architecture_comparison": _architecture_compact(),
         "dataset_quality": _load_json("dataset_quality.json"),
         "performance": _load_json("performance_benchmark.json"),
         "statistical": _statistical_compact(),
@@ -341,6 +368,39 @@ def review_queue(
 
 @router.post("/evaluation/phase63/review/decisions")
 def submit_decisions(request: ReviewDecisionRequest) -> dict[str, Any]:
+    saved_keys = _saved_keys()
+    seen: set[tuple[str, str, str]] = set()
+    unknown: list[dict[str, str]] = []
+    duplicates: list[dict[str, str]] = []
+    for decision in request.decisions:
+        key = (decision.suite, decision.question_id, decision.architecture)
+        if key not in saved_keys:
+            unknown.append(
+                {
+                    "suite": decision.suite,
+                    "question_id": decision.question_id,
+                    "architecture": decision.architecture,
+                }
+            )
+        if key in seen:
+            duplicates.append(
+                {
+                    "suite": decision.suite,
+                    "question_id": decision.question_id,
+                    "architecture": decision.architecture,
+                }
+            )
+        seen.add(key)
+    if unknown or duplicates:
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "error": "Review decision must reference an existing saved Phase 6.2 row.",
+                "unknown_keys": unknown[:100],
+                "duplicate_keys": duplicates[:100],
+            },
+        )
+
     connection = _connect_review()
     try:
         now = _utc_now()

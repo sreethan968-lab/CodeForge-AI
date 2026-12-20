@@ -59,7 +59,7 @@ def _fresh_row(suite: str, question_id: str, architecture: str, status: str = "v
 
 def _client(tmp_path: Path):
     results = tmp_path / "results"
-    results.mkdir()
+    results.mkdir(exist_ok=True)
     _write_jsonl(
         results / "saved_answer_claim_verification.jsonl",
         [
@@ -68,10 +68,10 @@ def _client(tmp_path: Path):
         ],
     )
     phase62 = tmp_path / "phase62"
-    phase62.mkdir()
+    phase62.mkdir(exist_ok=True)
     _write_jsonl(
         phase62 / "benchmark.jsonl",
-        [_saved_row("benchmark", "q1", "adaptive_hybrid_verified", "correct answer")],
+        [_saved_row("benchmark", "q1", "adaptive_hybrid_verified", 'line1\nline2, "quoted"'),],
     )
     _write_jsonl(
         phase62 / "ablations.jsonl",
@@ -106,6 +106,9 @@ def test_review_queue_pending_and_csv_do_not_invent_rubric(tmp_path: Path) -> No
     parsed = list(csv.DictReader(io.StringIO(body)))
     assert len(parsed) == 2
     assert all(row["answer_correctness_rubric"] == "" for row in parsed)
+    assert parsed[0]["answer"] == 'line1\nline2, "quoted"'
+    assert parsed[0]["fresh_claims_total"] == "2"
+    assert parsed[0]["fresh_insufficient_evidence"] == "1"
 
 
 def test_human_decision_updates_queue_and_summary(tmp_path: Path) -> None:
@@ -174,3 +177,110 @@ def test_invalid_rubric_and_missing_reviewer_are_rejected(tmp_path: Path) -> Non
         },
     )
     assert missing_reviewer.status_code == 422
+
+
+def test_unknown_or_duplicate_review_keys_are_rejected(tmp_path: Path) -> None:
+    client, _ = _client(tmp_path)
+
+    unknown = client.post(
+        "/evaluation/phase63/review/decisions",
+        json={
+            "decisions": [
+                {
+                    "suite": "benchmark",
+                    "question_id": "missing",
+                    "architecture": "adaptive_hybrid_verified",
+                    "rubric": "correct",
+                    "reviewer": "human-reviewer",
+                }
+            ]
+        },
+    )
+    assert unknown.status_code == 422
+    assert unknown.json()["detail"]["unknown_keys"]
+
+    duplicate = client.post(
+        "/evaluation/phase63/review/decisions",
+        json={
+            "decisions": [
+                {
+                    "suite": "benchmark",
+                    "question_id": "q1",
+                    "architecture": "adaptive_hybrid_verified",
+                    "rubric": "correct",
+                    "reviewer": "first-reviewer",
+                },
+                {
+                    "suite": "benchmark",
+                    "question_id": "q1",
+                    "architecture": "adaptive_hybrid_verified",
+                    "rubric": "incorrect",
+                    "reviewer": "second-reviewer",
+                },
+            ]
+        },
+    )
+    assert duplicate.status_code == 422
+    assert duplicate.json()["detail"]["duplicate_keys"]
+
+
+def test_decisions_persist_across_api_clients(tmp_path: Path) -> None:
+    client, _ = _client(tmp_path)
+    payload = {
+        "decisions": [
+            {
+                "suite": "benchmark",
+                "question_id": "q1",
+                "architecture": "adaptive_hybrid_verified",
+                "rubric": "correct",
+                "reviewer": "persistent-reviewer",
+                "notes": "Saved in the separate review database.",
+            }
+        ]
+    }
+    assert client.post(
+        "/evaluation/phase63/review/decisions", json=payload
+    ).status_code == 200
+
+    reloaded_client, _ = _client(tmp_path)
+    queue = reloaded_client.get("/evaluation/phase63/review/queue").json()
+    reviewed = next(row for row in queue["rows"] if row["question_id"] == "q1")
+    assert reviewed["review_status"] == "reviewed"
+    assert reviewed["answer_correctness_rubric"] == "correct"
+    assert reviewed["reviewer"] == "persistent-reviewer"
+
+
+def test_review_upsert_replaces_prior_human_decision(tmp_path: Path) -> None:
+    client, _ = _client(tmp_path)
+    first = {
+        "suite": "benchmark",
+        "question_id": "q1",
+        "architecture": "adaptive_hybrid_verified",
+        "rubric": "correct",
+        "reviewer": "first-reviewer",
+    }
+    second = {
+        "suite": "benchmark",
+        "question_id": "q1",
+        "architecture": "adaptive_hybrid_verified",
+        "rubric": "partially_correct",
+        "reviewer": "second-reviewer",
+        "notes": "Revised after re-reading the answer.",
+    }
+    assert client.post(
+        "/evaluation/phase63/review/decisions", json={"decisions": [first]}
+    ).status_code == 200
+    assert client.post(
+        "/evaluation/phase63/review/decisions", json={"decisions": [second]}
+    ).status_code == 200
+
+    queue = client.get("/evaluation/phase63/review/queue").json()
+    reviewed = next(row for row in queue["rows"] if row["question_id"] == "q1")
+    assert reviewed["answer_correctness_rubric"] == "partially_correct"
+    assert reviewed["reviewer"] == "second-reviewer"
+    assert reviewed["notes"] == second["notes"]
+
+    csv_text = client.get("/evaluation/phase63/review/export.csv").text
+    assert "partially_correct" in csv_text
+    assert "second-reviewer" in csv_text
+    assert "first-reviewer" not in csv_text

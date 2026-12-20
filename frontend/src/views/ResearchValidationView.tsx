@@ -177,9 +177,75 @@ function ClaimClassification({ verification }: { verification: Record<string, an
       </div>
       <div className="research-table-note">
         <p className="research-muted">
-          No-claims/verification errors are unavailable, not zero hallucination. Only adaptive/full_adaptive
-          ran claim verification in Phase 6.2; other architectures are N/A. Answer correctness is not measured by
-          these claim counts.
+          Original Phase 6.2 claim counts exist only for some rows; the fresh 900-row verification
+          pass covers every architecture and is the basis for the architecture-specific table below.
+          No-claims/verification errors are unavailable, not zero hallucination. Answer correctness
+          is not measured by these claim counts.
+        </p>
+      </div>
+    </section>
+  )
+}
+
+function ArchitectureComparison({ comparison }: { comparison: Record<string, any> | undefined }) {
+  const items = Array.isArray(comparison?.by_architecture) ? comparison.by_architecture : []
+  if (!comparison?.available || items.length === 0) return null
+  const percent = (value: number | null | undefined) =>
+    value == null ? 'n/a' : `${(Number(value) * 100).toFixed(1)}%`
+  return (
+    <section className="research-card">
+      <div className="research-card-header">
+        <div>
+          <h2>Architecture-specific claim verification</h2>
+          <p className="research-muted">
+            Fresh deterministic verification for every saved architecture, using the same frozen
+            index and claim rules. llm_only appears in both benchmark and ablation suites (200 rows).
+          </p>
+        </div>
+        <span className="research-badge">
+          {Number(comparison.totals?.rows ?? 0)} rows / {Number(comparison.totals?.claims_total ?? 0)} claims
+        </span>
+      </div>
+      <div className="research-table-scroll">
+        <table className="research-data-table">
+          <thead>
+            <tr>
+              <th>Architecture</th>
+              <th className="num">Rows</th>
+              <th className="num">Verified</th>
+              <th className="num">No claims</th>
+              <th className="num">Claims</th>
+              <th className="num">Supported</th>
+              <th className="num">Contradicted</th>
+              <th className="num">Insufficient</th>
+              <th className="num">Unsupported rate</th>
+              <th className="num">Not contradicted</th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((item) => (
+              <tr key={String(item.architecture)}>
+                <td>{String(item.architecture)}</td>
+                <td className="num">{Number(item.rows ?? 0)}</td>
+                <td className="num">{Number(item.verified_rows ?? 0)}</td>
+                <td className="num">{Number(item.no_claims_extracted_rows ?? 0)}</td>
+                <td className="num">{Number(item.claims_total ?? 0)}</td>
+                <td className="num">{Number(item.supported ?? 0)}</td>
+                <td className="num">{Number(item.contradicted ?? 0)}</td>
+                <td className="num">{Number(item.insufficient_evidence ?? 0)}</td>
+                <td className="num">{percent(item.unsupported_rate)}</td>
+                <td className="num">{percent(item.unsupported_not_contradicted_rate)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="research-table-note">
+        <p className="research-muted">
+          Rates use claims extracted for each architecture; rows with no extracted claims and
+          verification errors are counted separately, not as zero unsupported. This is automated
+          claim verification, not human answer correctness. Full suite/config/split detail is in
+          the API payload and evaluation/results/phase63/ARCHITECTURE_COMPARISON.md.
         </p>
       </div>
     </section>
@@ -914,6 +980,7 @@ export function ResearchValidationView() {
 
       <VerificationTable verification={summary?.verification} />
       <ClaimClassification verification={summary?.verification} />
+      <ArchitectureComparison comparison={summary?.architecture_comparison} />
       <LatencyComparison performance={summary?.performance} />
       <StatisticalValidation statistical={summary?.statistical} />
       <DatasetQualityAndChallenge summary={summary} />
