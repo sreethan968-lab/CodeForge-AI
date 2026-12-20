@@ -433,8 +433,10 @@ def create_app() -> FastAPI:
         allow_headers=["Accept", "Authorization", "Content-Type"],
     )
     app.add_middleware(SecurityHeadersMiddleware)
-    if PRODUCTION:
-        app.add_middleware(ApiPrefixMiddleware)
+    # Accept both the canonical /evaluation routes and the /api/evaluation
+    # routes used by direct API clients. Development relies on this middleware
+    # because the Vite proxy strips /api; production already relies on it too.
+    app.add_middleware(ApiPrefixMiddleware)
     return app
 
 

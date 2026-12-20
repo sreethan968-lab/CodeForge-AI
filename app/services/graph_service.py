@@ -26,6 +26,12 @@ from app.models.graph import (
 from app.models.repository_file import RepositoryFile
 from app.services.repository_service import WORKSPACE
 from app.services.file_storage import list_files
+from app.services.graph_store import (
+    get_cached_graph,
+    graph_revision,
+    save_graph,
+)
+from app.services.repository_storage import get_repository
 from app.services.symbol_storage import find_symbols
 
 
@@ -269,14 +275,8 @@ def _module_to_file(repository_id: str, module: str) -> str | None:
 _indexed_paths_cache: dict[str, set[str]] = {}
 
 
-def build_graph(repository_id: str) -> GraphData:
-    """Build the repository intelligence graph for a given repository.
-
-    Nodes are created only for actual tracked files and their indexed symbols.
-    Edges are created only for contains, imports, calls, and tests relationships
-    that can be derived from the indexed data. Unresolved relationships are
-    explicitly marked with resolved=false.
-    """
+def _build_graph_uncached(repository_id: str) -> GraphData:
+    """Build a graph from the current indexed files without consulting the cache."""
     started_at = time.perf_counter()
 
     files: list[RepositoryFile] = [f for f in list_files(repository_id) if f.is_readable]
@@ -772,3 +772,29 @@ def build_graph(repository_id: str) -> GraphData:
             build_ms=build_ms,
         ),
     )
+
+
+def build_graph(repository_id: str) -> GraphData:
+    """Return a revision-aware graph, rebuilding only when the tree changes.
+
+    The cache is stored separately from the research metadata database. The key
+    includes the HEAD commit and every indexed file object ID, so a refresh that
+    changes any blob cannot reuse the old graph.
+    """
+
+    repository = get_repository(repository_id)
+    if repository is None:
+        raise ValueError(f"Unknown repository: {repository_id}")
+
+    files = [file for file in list_files(repository_id) if file.is_readable]
+    revision = graph_revision(repository_id, repository.head_commit, files)
+    cached = get_cached_graph(repository_id, revision)
+    if cached is not None:
+        cached.cache_source = "cache"
+        return cached
+
+    graph = _build_graph_uncached(repository_id)
+    graph.head_commit = repository.head_commit
+    graph.cache_source = "build"
+    save_graph(graph, revision)
+    return graph

@@ -13,6 +13,7 @@ from app.models.repository_refresh import (
     RepositoryRevisionStatus,
 )
 from app.services.embedding_indexer import index_embeddings
+from app.services.graph_store import invalidate_graph
 from app.services.ai_provider import delete_qdrant_paths, qdrant_available
 from app.services.file_indexer import index_repository, summarize_indexed_files
 from app.services.file_storage import list_files
@@ -244,6 +245,8 @@ def refresh_repository_snapshot(
                 refreshed,
                 staged_files,
             )
+            if not invalidate_graph(repository.id):
+                warnings.append("Graph cache invalidation failed; the old revision key will not be served.")
         except Exception:
             if repository_path.exists():
                 os.replace(repository_path, candidate)

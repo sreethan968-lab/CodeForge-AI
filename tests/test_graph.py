@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 
 from app.api import repository_files
 from app.core import database
-from app.services import graph_service
+from app.services import graph_service, graph_store
 from app.main import app
 from app.models.graph import (
     GraphEdge,
@@ -82,6 +82,11 @@ def indexed_repository(tmp_path, monkeypatch):
         "WORKSPACE",
         workspace,
     )
+    monkeypatch.setattr(
+        graph_store,
+        "DB_PATH",
+        tmp_path / "graph.db",
+    )
 
     save_repository(
         RepositoryMetadata(
@@ -135,6 +140,7 @@ def build_repo_from_files(
     shutil.copytree(worktree / ".git", repository_path)
     monkeypatch.setattr(repository_files, "WORKSPACE", workspace)
     monkeypatch.setattr(graph_service, "WORKSPACE", workspace)
+    monkeypatch.setattr(graph_store, "DB_PATH", tmp_path / "graph.db")
 
     save_repository(
         RepositoryMetadata(
@@ -234,6 +240,19 @@ def test_build_graph_is_idempotent(indexed_repository):
 
     assert graph1.stats.node_count == graph2.stats.node_count
     assert graph1.stats.edge_count == graph2.stats.edge_count
+
+
+def test_build_graph_persists_and_reuses_same_revision(indexed_repository):
+    first = build_graph(indexed_repository)
+    second = build_graph(indexed_repository)
+
+    assert first.cache_source == "build"
+    assert second.cache_source == "cache"
+    assert first.head_commit == second.head_commit
+    assert [node.id for node in first.nodes] == [node.id for node in second.nodes]
+    assert [(edge.source, edge.target, edge.type.value) for edge in first.edges] == [
+        (edge.source, edge.target, edge.type.value) for edge in second.edges
+    ]
 
 
 def test_graph_api_endpoint_returns_graph(indexed_repository):

@@ -59,3 +59,5 @@ class GraphData(BaseModel):
     nodes: list[GraphNode]
     edges: list[GraphEdge]
     stats: GraphStats
+    head_commit: str | None = None
+    cache_source: Literal["build", "cache"] = "build"

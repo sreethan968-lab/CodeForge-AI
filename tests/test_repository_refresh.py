@@ -10,7 +10,11 @@ import pytest
 from app.core import database
 from app.models.ai import EmbeddingSummary
 from app.models.repository import RepositoryMetadata
+from app.api import repository_files
+from app.services import graph_service, graph_store
 from app.services.file_indexer import index_repository
+from app.services.graph_service import build_graph
+from app.services.graph_store import graph_revision
 from app.services.file_storage import list_files, save_files
 from app.services.repository_refresh import (
     _head_commit,
@@ -20,6 +24,7 @@ from app.services.repository_storage import save_repository
 from app.services.search_indexer import index_repository_search
 from app.services.symbol_indexer import index_repository_structure
 from app.services.symbol_storage import get_file_structure
+from app.models.graph import GraphNodeType
 
 
 def _git(cwd: Path, *args: str) -> None:
@@ -156,6 +161,32 @@ def test_refresh_updates_changed_files_and_preserves_unchanged_derived_data(
     assert stable_structure.object_id == old_structure.object_id
     assert get_file_structure(repository.id, "changed.py").symbols[0].name == "after"
     assert get_file_structure(repository.id, "removed.py") is None
+
+
+def test_graph_cache_is_invalidated_after_refresh(refresh_fixture, monkeypatch):
+    repository, repository_path, _ = refresh_fixture
+    old_files = list_files(repository.id)
+    old_head = repository.head_commit
+    old_revision = graph_revision(repository.id, old_head, old_files)
+
+    monkeypatch.setattr(graph_service, "WORKSPACE", repository_path.parent)
+    monkeypatch.setattr(repository_files, "WORKSPACE", repository_path.parent)
+    monkeypatch.setattr(graph_store, "DB_PATH", repository_path.parent / "graph.db")
+
+    first = build_graph(repository.id)
+    assert first.cache_source == "build"
+    assert first.head_commit == old_head
+
+    summary = refresh_repository_snapshot(repository, repository_path)
+    assert summary.current_commit != summary.previous_commit
+    assert graph_store.get_cached_graph(repository.id, old_revision) is None
+
+    second = build_graph(repository.id)
+    assert second.cache_source == "build"
+    assert second.head_commit == summary.current_commit
+    paths = {node.path for node in second.nodes if node.type == GraphNodeType.FILE}
+    assert "added.py" in paths
+    assert "removed.py" not in paths
 
 
 def test_failed_database_update_restores_old_repository_snapshot(
