@@ -19,6 +19,17 @@ class AIProviderError(RuntimeError):
     """A configured AI provider failed to complete a request."""
 
 
+LLM_PROVIDERS = frozenset({"ollama", "openai", "openai_compatible"})
+
+
+class ProviderSelectionError(ValueError):
+    """The requested LLM provider is not a supported explicit selection."""
+
+
+class ProviderUnavailableError(RuntimeError):
+    """An explicitly selected LLM provider is unavailable or unconfigured."""
+
+
 @dataclass
 class LLMGeneration:
     """A generated answer with genuinely measured usage and latency."""
@@ -139,8 +150,48 @@ def probe_http(
         return False
 
 
-def llm_available() -> bool:
-    return _provider_available(settings.llm_provider)
+def resolve_llm_provider(provider: str | None) -> str:
+    """Return the effective provider or reject an invalid explicit selection."""
+
+    if provider is None:
+        effective = settings.llm_provider.strip().lower()
+        if effective == "none":
+            return "none"
+        if effective not in LLM_PROVIDERS:
+            raise ProviderSelectionError(
+                f"Invalid default LLM provider {settings.llm_provider!r}. "
+                f"Choose one of: {', '.join(sorted(LLM_PROVIDERS))}, or none."
+            )
+        return effective
+
+    effective = provider.strip().lower()
+    if effective not in LLM_PROVIDERS:
+        raise ProviderSelectionError(
+            f"Invalid LLM provider {provider!r}. "
+            f"Choose one of: {', '.join(sorted(LLM_PROVIDERS))}."
+        )
+    return effective
+
+
+def llm_provider_available(provider: str | None) -> bool:
+    effective = resolve_llm_provider(provider)
+    if effective == "none":
+        return False
+    return _provider_available(effective)
+
+
+def available_llm_providers() -> list[str]:
+    """Return providers that are configured/available, in preference order."""
+
+    return [
+        provider
+        for provider in ("ollama", "openai", "openai_compatible")
+        if llm_provider_available(provider)
+    ]
+
+
+def llm_available(provider: str | None = None) -> bool:
+    return llm_provider_available(provider)
 
 
 def _provider_available(provider: str) -> bool:
@@ -175,7 +226,21 @@ def _cached_probe(key: str, probe, ttl: float = _PROBE_TTL_SECONDS) -> bool:
     return value
 
 
+def ensure_embedding_provider_allowed() -> str:
+    """Enforce the local-embedding lock before any embedding HTTP request."""
+
+    provider = settings.embedding_provider
+    if settings.embedding_provider_locked_to_ollama and provider != "ollama":
+        raise AIProviderError(
+            "EMBEDDING_PROVIDER_LOCKED_TO_OLLAMA=true restricts embeddings to "
+            f"the local Ollama provider; refusing remote embedding provider {provider!r}."
+        )
+    return provider
+
+
 def embedding_available() -> bool:
+    if settings.embedding_provider_locked_to_ollama and settings.embedding_provider != "ollama":
+        return False
     if settings.embedding_provider == "ollama":
         return _cached_probe(
             "embedding_ollama",
@@ -254,6 +319,7 @@ def _run_openai_with_retries(fn, max_retries: int, timeout_seconds: float):
 
 def generate_embedding(text: str) -> list[float]:
     provider = settings.embedding_provider
+    ensure_embedding_provider_allowed()
     headers = provider_headers(settings.embedding_api_key)
     timeout_seconds = min(
         60.0,
@@ -330,6 +396,7 @@ def generate_embeddings(texts: Sequence[str]) -> list[list[float]]:
     if not values:
         return []
     provider = settings.embedding_provider
+    ensure_embedding_provider_allowed()
     if provider == "ollama":
         validate_service_url(settings.embedding_base_url)
         with httpx.Client(timeout=httpx.Timeout(120.0)) as client:

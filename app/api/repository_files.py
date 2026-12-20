@@ -46,7 +46,11 @@ from app.services.embedding_indexer import (
     index_embeddings,
     retrieve_hybrid,
 )
-from app.services.ai_provider import AIProviderError
+from app.services.ai_provider import (
+    AIProviderError,
+    ProviderSelectionError,
+    ProviderUnavailableError,
+)
 from app.agents.rag_graph import run_rag_graph
 from app.agents.workflow_graph import run_workflow_draft_graph
 from app.services.code_parsing.registry import parser_registry
@@ -494,6 +498,10 @@ def query_repository_rag(
             request.message,
             provider=request.provider,
         )
+    except ProviderSelectionError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    except ProviderUnavailableError as exc:
+        raise HTTPException(409, str(exc)) from exc
     except AIProviderError as exc:
         raise HTTPException(502, str(exc)) from exc
     except RuntimeError as exc:

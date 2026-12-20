@@ -28,6 +28,9 @@ from app.services.ai_provider import (
     generate_answer,
     limit_context,
     llm_available,
+    llm_provider_available,
+    ProviderUnavailableError,
+    resolve_llm_provider,
 )
 from app.services.citation_validation import (
     citations_in_context,
@@ -414,22 +417,29 @@ def synthesize_node(state: RAGState) -> RAGState:
             },
         }
 
-    if not llm_available():
-        locations = ", ".join(
-            f"{item.path}:{item.start_line}" for item in citations[:5]
+    provider = state.get("provider")
+    if provider is None:
+        if not llm_available():
+            locations = ", ".join(
+                f"{item.path}:{item.start_line}" for item in citations[:5]
+            )
+            return {
+                "answer": (
+                    "No LLM is available. Grounded evidence was retrieved from "
+                    f"{locations}; the answer is not synthesized."
+                ),
+                "generation_ms": 0.0,
+                "context_chars": 0,
+                "sufficient_evidence": False,
+                "evidence_status": "insufficient_evidence",
+                "quality": 0.0,
+                "retrieval_trace": list(state.get("retrieval_trace", [])),
+            }
+    elif not llm_available(provider):
+        raise ProviderUnavailableError(
+            f"Selected LLM provider {provider!r} is unavailable or unconfigured. "
+            "Refusing to fall back to another provider."
         )
-        return {
-            "answer": (
-                "No LLM is available. Grounded evidence was retrieved from "
-                f"{locations}; the answer is not synthesized."
-            ),
-            "generation_ms": 0.0,
-            "context_chars": 0,
-            "sufficient_evidence": False,
-            "evidence_status": "insufficient_evidence",
-            "quality": 0.0,
-            "retrieval_trace": list(state.get("retrieval_trace", [])),
-        }
 
     context = limit_context([
         (item.path, item.start_line, item.snippet) for item in citations
@@ -708,6 +718,23 @@ def run_rag_graph(
     question: str,
     provider: str | None = None,
 ) -> RAGResponse:
+    effective_provider = resolve_llm_provider(provider)
+    if provider is not None:
+        if not llm_provider_available(effective_provider):
+            raise ProviderUnavailableError(
+                f"Selected LLM provider {effective_provider!r} is unavailable or "
+                "unconfigured. Refusing to fall back to another provider."
+            )
+        state_provider: str | None = effective_provider
+    elif effective_provider == "none":
+        # No explicit provider and no default LLM: retrieve, then return the
+        # existing grounded-evidence response without synthesis.
+        state_provider = None
+    else:
+        # The default provider is used when available; the synthesize node
+        # still evaluates it and returns the no-LLM response if unavailable.
+        state_provider = None
+
     graph = StateGraph(RAGState)
     graph.add_node("retrieve", retrieve_node)
     graph.add_node("synthesize", synthesize_node)
@@ -743,7 +770,7 @@ def run_rag_graph(
         "retry_count": 0,
         "citations": [],
         "answer": "",
-        "provider": provider,
+        "provider": state_provider,
         "retrieval_trace": [],
         "entity_names": [],
     })
@@ -752,7 +779,10 @@ def run_rag_graph(
         repository_id=repository_id,
         answer=result.get("answer", "No answer was produced."),
         citations=result.get("citations", []),
-        provider=result.get("llm_provider", settings.llm_provider),
+        provider=result.get(
+            "llm_provider",
+            effective_provider if provider is not None else settings.llm_provider,
+        ),
         model=result.get("llm_model", settings.llm_model),
         retrieval_mode=result.get("retrieval_mode", "none"),
         retrieval_ms=result.get("retrieval_ms", 0.0),

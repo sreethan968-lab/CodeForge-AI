@@ -1,5 +1,32 @@
 # Project progress
 
+Milestone notes record the state at that milestone. Later phases implemented or changed several items listed as future work. See **Current capability classification** below for the current release.
+
+## Current capability classification
+
+Implemented:
+- Read-only import/browse/refresh, indexed-file/blob access, Tree-sitter analysis for Python/JavaScript/TypeScript (including TSX), and unsupported/error statuses.
+- SQLite BM25-style lexical search, provider-generated embeddings, revision-scoped embedding chunks, optional Qdrant, and hybrid lexical/semantic retrieval.
+- LangGraph adaptive RAG with retrieval, synthesis, deterministic claim verification, citation validation, bounded retries, targeted symbol retrieval, and abstention.
+- Revision-cached static repository graph with deduplication and resolved/unresolved edges; Sigma.js/Graphology visualization.
+- Deterministic workflow plans and review-only LangGraph drafts with persistent approval states; approval never executes/applies patches.
+- Phase 6.3 claim verification, architecture comparisons, dataset-quality/challenge analyses, performance/statistical validation, and human review API/UI.
+- A separate default-disabled eight-tool read-only MCP server with allowlist, secret redaction/path protection, and local Ollama-only explanations.
+
+Provider-dependent:
+- Ollama, OpenAI/OpenAI-compatible chat/embeddings, and Qdrant require explicit configuration and availability probes.
+- Explicit RAG providers are validated against their own configuration/availability; unavailable explicit providers fail rather than falling back, and paid providers are never selected implicitly. `/rag/query` maps invalid selections to 422 and unavailable selections to 409.
+- `EMBEDDING_PROVIDER_LOCKED_TO_OLLAMA=true` (default) rejects remote embedding providers before HTTP, preserving local Nomic embeddings.
+
+Disabled by default:
+- Cloud/OpenAI LLM use, remote embeddings under the local-only lock, the separate MCP server, live Qdrant operation, and Docker sandbox execution.
+
+Experimentally evaluated:
+- Hybrid/adaptive RAG, embeddings/retrieval, claim verification, workflow drafts, graph metrics, and Phase 6.2/6.3 analyses were evaluated locally. These are comparisons, not production-accuracy claims. Provider/OpenAI HTTP boundaries are mock-tested; live local behavior is integration/evaluation evidence.
+
+Unimplemented:
+- Autonomous tool use, code execution, sandboxing, patch/test execution, background/multi-agent orchestration, a general LLM hallucination scorer, a required external vector database, default cloud OpenAI, public deployment/OAuth/ChatGPT connector, and a broad new evaluation harness beyond the existing Phase 6.2/6.3 scripts.
+
 ## Completed milestones
 
 ### Day 1 — foundation
@@ -39,15 +66,14 @@
 - Added a Search view with repository selection, index building, ranked snippets, source lines, and revision filtering.
 - Verified 88 backend tests passing and a successful production frontend build on 2026-12-06.
 - Frontend lint completes with no errors; the existing three Code Explorer effect-state warnings remain.
-- This milestone is lexical code search, not embedding-based semantic retrieval. Qdrant and model embeddings remain future work.
+- This milestone is lexical code search, not embedding-based semantic retrieval. Qdrant and model embeddings remained future work at that time; semantic retrieval was added in later phases. See Current capability classification.
 
 ### Day 6 — evidence-grounded repository assistant
 
 - Added a read-only assistant endpoint that searches indexed repository context and returns source evidence with file and line locations.
 - Added an Assistant dashboard view for repository selection and evidence-backed questions.
-- No model provider, prompt sending, code generation, or repository modification is connected.
+- No model provider, prompt sending, code generation, or repository modification was connected at that milestone. External LLM credentials and embedding services remained optional future integrations then; model-backed RAG was added later. See Current capability classification.
 - Verified 90 backend tests passing and a successful production frontend build on 2026-12-06.
-- External LLM credentials and embedding services remain optional future integrations.
 
 ### Day 7 — repository workflow plans
 
@@ -55,7 +81,7 @@
 - Workflow plans reuse indexed search matches and do not execute or modify repository code.
 - Added a Workflows dashboard view for repository, workflow kind, and behavior/symbol selection.
 - Verified 93 backend tests passing and a successful production frontend build on 2026-12-06.
-- LangGraph, model-backed workflow generation, and code/test execution remain future work.
+- LangGraph, model-backed workflow generation, and code/test execution remained future work at that time; review-only LangGraph drafts and approval states were added later, while execution remains unimplemented. See Current capability classification.
 
 ### Day 8 — approval-gated workflow runs
 
@@ -63,7 +89,7 @@
 - Added explicit approve/reject decisions and an Activity dashboard showing the audit trail.
 - Workflow approval changes only persisted state; it does not execute commands, edit files, or run imported code.
 - Verified 94 backend tests passing and a successful production frontend build on 2026-12-06.
-- Full orchestration, LangGraph, execution, and modification workflows remain future work.
+- Full orchestration, LangGraph, execution, and modification workflows remained future work at that time; review-only drafts and approval states were added later, while execution remains unimplemented. See Current capability classification.
 
 ### Day 9 — workspace evaluation
 
@@ -89,12 +115,12 @@
 ### Day 13 — external model boundary
 
 - Local code search and evidence-grounded assistance are implemented without model credentials.
-- Embeddings, Qdrant, LangGraph, and external LLM providers remain unavailable until explicitly configured and reviewed.
+- Embeddings, Qdrant, LangGraph, and external LLM providers remained unavailable at that milestone until explicitly configured and reviewed; configurable and live integrations were added later. See Current capability classification.
 
 ### Day 14 — verification and remaining limitations
 
 - Verified the complete backend suite and production frontend build after final integration.
-- Remaining work is external and security-sensitive: model credentials, embedding/vector infrastructure, Docker sandboxing, deployment, and authentication.
+- Remaining work at that milestone was external and security-sensitive: model credentials, embedding/vector infrastructure, Docker sandboxing, deployment, and authentication. Later phases implemented configurable AI, local Ollama/Nomic embeddings, LangGraph review-only workflows, MCP, and the Phase 6 research dashboard; sandboxing, deployment, and multi-user authentication remain limitations. See Current capability classification.
 
 ### Day 15 — configurable AI providers and hybrid RAG foundation
 
@@ -279,9 +305,19 @@ Phase 9 — Final Verification: full backend/frontend test suites, browser accep
 verify debugging/refactoring/test-generation, audit secrets/dependencies/cloud config/data
 disclosure/adaptive retry limits, update docs, local checkpoints after each phase.
 
+### Phase 9.1 — Release consistency and provider reliability
+
+- Corrected stale package docs and release/architecture/README/progress statements. Added a current capability classification separating implemented, provider-dependent, disabled-by-default, experimental, mock-tested, and unimplemented features; annotated historical Day 5–8/Day 13–14 “future work” wording as milestone-specific.
+- Fixed adaptive RAG provider selection: explicit providers are resolved and checked against their own configuration/availability; unavailable explicit providers fail without fallback. `/rag/query` maps invalid selections to 422 and unavailable selections to 409.
+- Enforced `EMBEDDING_PROVIDER_LOCKED_TO_OLLAMA` in availability, single/batch generation, and indexing; remote embedding providers are rejected before HTTP when enabled. Local Nomic remains available; default remains enabled.
+- Added regression tests for explicit provider selection, default-none overrides, unavailable/invalid providers, partial provider comparison, and locked/unlocked embedding privacy, plus API 422/409 mappings.
+- Preserved all 900 experiment rows, 3,518 claims, splits, frozen DB/SHA256, original benchmark outputs, and review records; the expensive benchmark was not rerun. Full backend suite: 256 passed. New targeted provider/embedding/API tests: 15 passed. Frontend: 27/27 Vitest, clean lint, and a 2914-module `tsc -b` + production build. Frozen/live DB SHA256 remains `c5879c2c3b0517a5b64f7cd3974e2fe8ed0818b9b138cff70672d95ac24343a1` after restoring the live DB from frozen; review DB has 0 smoke rows; research result hashes were unchanged.
+
 Constraints: no paid API calls, no large model downloads, Ollama default, no mandatory new DB,
 no cloud transmission of private source, no SprintForge modifications, no push/merge/deployment,
 no fabricated results. Blocked phases are documented and independent tasks proceed.
+
+### Day 19 — deployment and authentication foundation
 
 ### Day 19 — deployment and authentication foundation
 

@@ -13,6 +13,7 @@ from app.models.repository_file import RepositoryFile
 from app.models.search import SearchResult
 from app.services.ai_provider import (
     cosine_similarity,
+    ensure_embedding_provider_allowed,
     ensure_qdrant_collection,
     embedding_available,
     generate_answer,
@@ -252,6 +253,7 @@ def index_embeddings(
     files: list[RepositoryFile],
 ) -> EmbeddingSummary:
     started_at = perf_counter()
+    ensure_embedding_provider_allowed()
     if not embedding_available():
         raise RuntimeError(
             "The configured embedding provider is unavailable. "

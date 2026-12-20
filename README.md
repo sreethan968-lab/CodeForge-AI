@@ -12,6 +12,38 @@ CODEFORGE AI is a repository-aware developer workspace. It imports public GitHub
 - **Review-only workflows:** LangGraph debug, refactor, and test drafts; drafts and decisions can be retained in the approval log. Approval does not execute commands, apply patches, or run generated tests.
 - **Provider and resource status:** configurable local Ollama or hosted OpenAI-compatible endpoints. Hosted provider credentials remain server-side.
 
+## Capability classification
+
+Implemented:
+- Read-only public repository import/browse/refresh, indexed file/blob browsing, and explicit revision checks.
+- Tree-sitter analysis for Python, JavaScript, and TypeScript (including TSX): symbols, imports, and call/extraction data, with unsupported-language/error statuses.
+- SQLite BM25-style lexical search, provider-generated embeddings, persisted revision-scoped embedding chunks, and hybrid lexical/semantic retrieval with local SQLite fallback.
+- LangGraph adaptive RAG with retrieval, synthesis, deterministic claim verification, citation validation, bounded retries, targeted symbol retrieval, and evidence-based abstention.
+- Static repository dependency graph with revision-aware caching, deduplication, resolved/unresolved edges, and Sigma.js/Graphology visualization.
+- Deterministic read-only workflow plans and review-only LangGraph debug/refactor/test drafts, with persistent pending/approved/rejected/cancelled states and an activity audit trail. Approval never applies patches or executes code.
+- Phase 6.3 claim verification over saved answers, architecture comparisons, dataset-quality/challenge analyses, performance/statistical validation, and the human review API/UI.
+- A separate, default-disabled eight-tool read-only MCP server with allowlist, secret redaction/path protection, and local Ollama-only explanations.
+
+Provider-dependent:
+- Ollama chat/embeddings, OpenAI/OpenAI-compatible chat/embeddings, and Qdrant search all require explicit configuration and, where probed, availability.
+- Explicit RAG providers are validated against their own configuration/availability. An unavailable explicit provider fails rather than silently falling back to another provider; a paid provider is never chosen implicitly.
+- `EMBEDDING_PROVIDER_LOCKED_TO_OLLAMA=true` (default) rejects OpenAI/OpenAI-compatible embedding requests before any HTTP call, preserving local Nomic embeddings.
+
+Disabled by default:
+- Cloud/OpenAI LLM use (`OPENAI_ENABLED=false`, default `LLM_PROVIDER=none`).
+- Remote embeddings when the local-only lock is enabled.
+- The separate MCP server (`CODEFORGE_MCP_ENABLED=false`, stdio default).
+- A live Qdrant instance and Docker sandbox execution; integration code exists but live operation/execution is not claimed.
+
+Experimentally evaluated:
+- Hybrid/adaptive RAG, embeddings/retrieval, claim verification, workflow drafts, graph metrics, and the Phase 6.2/6.3 benchmark/statistical analyses were evaluated on local Ollama/nomic and committed results. These are local comparisons, not statistically powered production-accuracy claims.
+- Mock-tested integrations include OpenAI SDK/HTTP boundaries and provider error paths; live local Ollama/OpenAI-compatible behavior is covered by integration/evaluation evidence where available.
+
+Unimplemented:
+- Autonomous tool use, code execution, sandboxing, patch application, test execution, background agents, and multi-agent orchestration.
+- A general LLM hallucination scorer; claim verification is claim-level, and behavior-only claims remain insufficient by design.
+- Default cloud LLM/OpenAI, a required external vector database, public deployment/OAuth/ChatGPT connector, and a broad new evaluation harness beyond the existing Phase 6.2/6.3 scripts.
+
 ## Not verified or not enabled
 
 - **Qdrant:** integration code supports collection setup, dimension checks, point insertion, filtered search, and refresh cleanup, but a live Qdrant instance has not been verified. See [manual Windows setup](#optional-qdrant-on-windows).
@@ -42,6 +74,8 @@ For local Ollama, set `LLM_PROVIDER=ollama` and `EMBEDDING_PROVIDER=ollama` in `
 ollama pull qwen2.5-coder:7b
 ollama pull nomic-embed-text
 ```
+
+The default LLM provider is `none`. `/rag/query` accepts an explicit `provider`; the selected provider must be configured/available. If it is unavailable, the request fails with a clear error instead of silently using another provider or a paid provider. The embedding lock defaults to `true`; when enabled, only local Ollama embeddings are allowed and remote embedding providers are rejected before any request. See the capability classification above for implemented, provider-dependent, disabled-by-default, experimental, mock-tested, and unimplemented items.
 
 Start the backend from the repository root:
 
@@ -174,7 +208,7 @@ npm run test
 
 Most backend tests do not require live AI services and mock provider boundaries; the MCP `explain_code` test uses local Ollama and skips if it is unavailable. The MCP suite also uses a real stdio client and an authorized Streamable HTTP client with bearer-token rejection. The frontend build type-checks and bundles the app, oxlint is clean, and Vitest covers the dashboard and validation views.
 
-Final Phase 9 check: full backend 241 passed, frontend 27/27 Vitest with clean lint and a successful 2914-module production build, 64 browser captures with no console errors or horizontal overflow, and 25/25 interaction checks (theme, graph controls/search, MCP status, review save/CSV/cleanup back to 900 pending, search, grounded Assistant answer, Activity/Settings, mobile menu/Escape, skip link). The live dashboard is 900/900 with 0 error rows; the review DB is empty after the smoke cleanup; no push/merge/deploy was performed. See `docs/screenshots/VERIFICATION.md`, `docs/phase9-acceptance/README.md`, and `docs/RELEASE_NOTES.md` for scope, verification, and known limitations.
+Final Phase 9 check: full backend 256 passed, with 15 new provider/embedding/API regression tests; frontend 27/27 Vitest with clean lint and a successful 2914-module `tsc -b` + production build; 64 browser captures with no console errors or horizontal overflow; and 25/25 interaction checks. The live dashboard is 900/900 with 0 error rows; the review DB is empty after the smoke cleanup; the frozen DB/live DB SHA256 remains `c5879c2c3b0517a5b64f7cd3974e2fe8ed0818b9b138cff70672d95ac24343a1` after restoring from the frozen snapshot. No push/merge/deploy was performed. See `docs/screenshots/VERIFICATION.md`, `docs/phase9-acceptance/README.md`, and `docs/RELEASE_NOTES.md` for scope, verification, and known limitations.
 
 ### Retrieval evaluation
 

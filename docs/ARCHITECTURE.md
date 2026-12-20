@@ -57,6 +57,31 @@ separate persistence and CSV export. The Phase 6.3 report now reports developmen
 rows separately, and architecture-specific claim comparisons use the same fresh 900-row
 verification pass for every architecture.
 
+## Capability classification
+
+Implemented:
+- Read-only import/browse/refresh, indexed-file/blob access, explicit revision checks, and Tree-sitter analysis for Python/JavaScript/TypeScript (including TSX), with unsupported/error statuses.
+- SQLite BM25-style lexical search, provider-generated embeddings, revision-scoped SQLite embedding chunks, optional Qdrant, and hybrid lexical/semantic retrieval.
+- LangGraph adaptive RAG with retrieval, synthesis, deterministic claim verification, citation validation, bounded retries, targeted symbol retrieval, and evidence-based abstention.
+- Revision-cached static repository graph with deduplication and resolved/unresolved edges, rendered in Sigma.js/Graphology.
+- Deterministic read-only workflow plans and review-only LangGraph debug/refactor/test drafts with persistent pending/approved/rejected/cancelled states; approval changes state only and never executes/applies patches.
+- Phase 6.3 claim verification, architecture comparisons, dataset-quality/challenge analyses, performance/statistical validation, and the human review API/UI.
+- A separate default-disabled eight-tool read-only MCP server with allowlist, secret redaction/path protection, and local Ollama-only explanations.
+
+Provider-dependent:
+- Ollama, OpenAI/OpenAI-compatible chat/embeddings, and Qdrant require explicit configuration and, where probed, availability.
+- `/rag/query` explicit provider selection is validated against that provider. Unavailable explicit providers fail instead of falling back; paid providers are never selected implicitly.
+- `EMBEDDING_PROVIDER_LOCKED_TO_OLLAMA=true` (default) rejects remote embedding providers before HTTP, preserving local Nomic embeddings.
+
+Disabled by default:
+- Cloud/OpenAI LLM use, remote embeddings under the local-only lock, the separate MCP server, live Qdrant operation, and Docker sandbox execution.
+
+Experimentally evaluated:
+- Hybrid/adaptive RAG, embeddings/retrieval, claim verification, workflow drafts, graph metrics, and Phase 6.2/6.3 analyses were evaluated locally; results are comparisons, not production-accuracy claims. Provider/OpenAI HTTP boundaries are mock-tested in unit tests; live local behavior is integration/evaluation evidence.
+
+Unimplemented:
+- Autonomous tool use, code execution, sandboxing, patch/test execution, background/multi-agent orchestration, a general LLM hallucination scorer, a required external vector database, default cloud OpenAI, public deployment/OAuth/ChatGPT connector, and a broad new evaluation harness beyond the existing Phase 6.2/6.3 scripts.
+
 ## MCP server boundary
 
 `mcp_server/` is a separate process, not part of the FastAPI app. It reuses repository metadata,
@@ -81,6 +106,8 @@ Refresh is explicit. A status request resolves the selected remote branch's late
 Keyword retrieval ranks SQLite search documents. Embedding indexing requests vectors from the configured provider and stores vector JSON with repository path, Git object ID, provider/model, chunk line range, and dimensions. Hybrid retrieval combines lexical results with cosine similarity from SQLite, or filtered Qdrant search when Qdrant responds. Results are filtered against the current indexed object ID before returning evidence. BM25 indexes are cached by repository and revision, embedding availability probes are cached, embedding requests are batched, and similarity retrieval uses a NumPy matrix with a pure-Python fallback.
 
 The verified local configuration used Ollama `qwen2.5-coder:7b` for chat and `nomic-embed-text` for 768-dimensional vectors. These are configuration-dependent facts, not application defaults. The default local-model limits are 4,096 context tokens, 256 output tokens, and 12,000 retrieved-context characters; `.env` can override them.
+
+`/rag/query` takes an optional provider. An explicit provider is resolved and probed/configured independently; if it is unavailable, the request fails rather than falling back to another provider. The default provider remains `none` unless configured. When `EMBEDDING_PROVIDER_LOCKED_TO_OLLAMA=true` (default), embedding generation and availability checks reject OpenAI/OpenAI-compatible embedding providers before any HTTP request, preserving local Nomic embeddings. The lock can be disabled only with explicit authorization; disabling it permits configured OpenAI-compatible embeddings.
 
 RAG uses LangGraph retrieve and synthesize nodes. Retrieval and generation durations, context character count, and source citations are returned. Citation checking verifies cited file paths and line numbers against retrieved chunks; it cannot prove that every natural-language assertion is correct. The adaptive path can add targeted symbol retrieval, bounded verification/retries, and evidence-based abstention. Claim verification extracts file, symbol, line-range, import, and snippet claims and checks them against the indexed snapshot; it distinguishes a verified absence in a parsed file from incomplete indexing, and behavioral-only claims remain non-blocking.
 
