@@ -31,14 +31,17 @@ Local CORS defaults are limited to Vite origins. The Render API requires a stron
 | `app/services/ai_provider.py` | Validated provider HTTP requests, real embeddings/chat calls, and optional Qdrant APIs |
 | `app/services/embedding_indexer.py` | Incremental embedding persistence and repository/revision-scoped hybrid retrieval |
 | `app/services/citation_validation.py` | Remove model citations outside retrieved path/line evidence and add source references if omitted |
-| `app/services/graph_service.py` | Build the repository intelligence graph from indexed symbols and git blobs (files, functions, classes, methods, imports, calls, tests) with resolved/unresolved edges |
+| `app/services/graph_service.py` | Build the repository intelligence graph from indexed symbols and git blobs (files, functions, classes, methods, imports, calls, tests) with resolved/unresolved edges and a revision-aware cache |
+| `app/services/graph_store.py` | Separate SQLite cache keyed by repository HEAD plus the full file object-ID set; invalidation after refresh |
 | `app/models/graph.py` | Typed graph node/edge/data/statistic models |
 | `app/agents/rag_graph.py` | LangGraph retrieval and optional LLM synthesis with latency/context measurements |
 | `app/agents/workflow_graph.py` | LangGraph retrieve/draft flow for debug, refactor, and test requests |
 | `app/services/workflow_storage.py` | Persist human review records, decisions, and the draft text |
 | `app/services/evaluation_service.py` | Report local workspace coverage counts |
 | `app/api/phase63.py` | Phase 6.3 summary, human review queue, decision, and CSV export API |
-| `evaluation/phase63/` | Saved-answer verification, dataset-quality analysis, isolated challenge data, cold/warm performance, paired bootstrap validation, and review API tests |
+| `evaluation/phase63/` | Saved-answer verification, architecture comparisons, dataset-quality analysis, isolated challenge data, cold/warm performance, paired bootstrap validation, and review API tests |
+| `app/api/phase63.py` | Phase 6.3 summary, architecture comparison, human review queue, decision, and CSV export API |
+| `mcp_server/` | Separate default-disabled read-only MCP server with stdio/Streamable HTTP, allowlist/secret boundaries, and local/HTTP client tests |
 | `frontend/src/views/ResearchValidationView.tsx` | Phase 6.3 validation dashboard, review queue, rubric/decision workflow, and CSV export |
 
 The Phase 6.3 review decisions are stored in a separate SQLite database at
@@ -47,7 +50,23 @@ architecture) so human answer-correctness labels remain distinct from the frozen
 index and from automated proxy scores. The review queue joins the 900 saved Phase 6.2 rows
 with fresh claim-verification evidence; it never writes proxy scores as human rubrics. The
 Phase 6.2 experiment artifacts remain under `evaluation/results/phase6.2/`, with the
-canonical report regenerated from the committed JSONL.
+canonical report regenerated from the committed JSONL. Phase 7.1 also adds a compatibility
+middleware so direct `/api/evaluation/*` requests and the Vite/production `/api` proxy both
+resolve, and it extends the human review API to reject unknown/duplicate keys while retaining
+separate persistence and CSV export. The Phase 6.3 report now reports development and held-out
+rows separately, and architecture-specific claim comparisons use the same fresh 900-row
+verification pass for every architecture.
+
+## MCP server boundary
+
+`mcp_server/` is a separate process, not part of the FastAPI app. It reuses repository metadata,
+indexed symbols/files, the graph builder, hybrid retrieval, Adaptive RAG, and deterministic claim
+verification, but only exposes read-only tools. Authorization is an explicit repository allowlist;
+secret paths are excluded/redacted; Streamable HTTP requires a bearer token and loopback binding
+unless remote access is explicitly authorized with host/origin settings. The server is disabled by
+default and never exposes Ollama or local databases directly. ChatGPT OAuth 2.1/resource-server
+integration and genuine ChatGPT connector testing are future work; the current static bearer token
+is for authorized local/trusted clients only.
 
 ## Data and indexing
 
@@ -82,9 +101,10 @@ The React UI provides import/browse, explicit refresh, keyword/semantic search, 
 - Provider URLs reject embedded credentials. Plain HTTP is allowed only for loopback; remote endpoints must use HTTPS.
 - Configured remote LLMs receive prompts and retrieved source snippets. Hosted AI is disabled by default; provider keys belong only in the backend environment.
 - No command runner, host execution, patch application, or automatic test execution exists. Render configuration exists, but no deployment has been run.
-- The Render Blueprint uses native Python and a static frontend; Docker remains optional. Authentication is a shared owner token, and multi-user or per-repository authorization is not implemented.
+- The Render Blueprint uses native Python and a static frontend; Docker remains optional. The backend API remains single-owner; the MCP server adds an explicit repository allowlist but does not implement multi-user backend authorization.
 - Rate limits are in-memory and per instance; this deployment uses one API instance because its SQLite and clone storage share a disk.
+- The separate MCP server is disabled by default, uses stdio/local mode by default, requires a bearer token and loopback binding for HTTP unless remote access is explicitly authorized, and exposes only read-only tools. It excludes/redacts secrets and does not expose Ollama or local databases. Production ChatGPT OAuth/resource-server integration and genuine ChatGPT connectivity are not claimed.
 
 ## Verification state
 
-Backend tests and frontend type-check/build run in CI. The small retrieval evaluator measures retrieval against caller-supplied expected paths; it is not a broad quality benchmark. Qdrant and a secure execution sandbox remain external blockers.
+Backend tests and frontend type-check/build run in CI. Verified coverage includes graph revision caching/refresh invalidation, the `/api/evaluation` compatibility middleware, review API validation/persistence/CSV export, the MCP disabled/default/allowlist/secret/HTTP-auth/stdio/HTTP paths, and a real local MCP client. The small retrieval evaluator measures retrieval against caller-supplied expected paths; it is not a broad quality benchmark. Qdrant and a secure execution sandbox remain external blockers. Genuine ChatGPT connector connectivity is not claimed.

@@ -240,6 +240,30 @@ live `workspace/codeforge.db` was restored from the frozen snapshot and matches 
 `c5879c2c3b0517a5b64f7cd3974e2fe8ed0818b9b138cff70672d95ac24343a1`. No push/merge/deploy.
 Local tags `phase6.2-report` and `phase6.3` point to this checkpoint commit.
 
+Phase 7.1 + Phase 8 — Integration corrections and MCP foundation: fixed the direct
+`/api/evaluation/experiments` 404 by making the `/api` prefix compatibility middleware
+unconditional; verified canonical, `/api`, Vite proxy, and production-token routes (401 without
+token, 200 with it). Added revision-aware graph persistence in a separate
+`workspace/codeforge_graph.db`, keyed by HEAD plus the full file object-ID set, with refresh
+invalidation; 32 graph/refresh tests pass, including cache reuse and post-refresh rebuild.
+Expanded the human review API tests to 6 (pending/CSV no invented rubric, valid update, invalid
+rubric/missing reviewer, unknown/duplicate key rejection, persistence across clients, upsert) and
+verified the real UI: saved cu-001/llm_only as correct, reload showed reviewed/correct, CSV had
+900 rows with one reviewed and pending rows empty, then cleaned up to 900 pending. Generated
+architecture-specific Phase 6.3 results from the same fresh verification pass: 8 unique
+architectures (llm_only appears in both suites, 200 rows), with unsupported/not-contradicted
+rates and suite/config/split detail; this is automated, not human correctness. Added a separate
+default-disabled `mcp_server/` using the official MCP SDK 2.4.0 with eight read-only tools,
+explicit repository allowlist, secret exclusion/redaction, file-boundary checks, Ollama-only
+explanation, Streamable HTTP bearer auth, loopback/default security, local/HTTP client tests,
+and docs/MCP.md. Six MCP tests pass, including disabled startup, HTTP token/remote guards,
+stdio/HTTP clients, allowlist rejection, `.env` exclusion, redaction, and Ollama-backed
+explain_code. The manual `mcp_server.client_test` also verified list_repositories/get_file_content.
+Full backend suite: 238 passed; frontend: 22/22 Vitest, clean lint,
+production build passed; dashboard renders 8 architecture rows and 25 queue rows with no page
+errors. Genuine ChatGPT connector connectivity is not claimed. No push/merge/deploy;
+local checkpoint commits/tags are created with this checkpoint.
+
 Phase 7 — Research Dashboard: actual experiment results with baseline comparisons, hallucination
 statistics, retrieval metrics, citation accuracy, latency, failed examples, experiment history,
 JSON/CSV exports. No fabricated statistics.

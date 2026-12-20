@@ -16,7 +16,7 @@ CODEFORGE AI is a repository-aware developer workspace. It imports public GitHub
 
 - **Qdrant:** integration code supports collection setup, dimension checks, point insertion, filtered search, and refresh cleanup, but a live Qdrant instance has not been verified. See [manual Windows setup](#optional-qdrant-on-windows).
 - **Execution and patch application:** intentionally disabled. Imported repository code is never executed on the host. A secured sandbox has not been installed or validated.
-- **Evaluation:** a four-architecture research benchmark (LLM-only, semantic RAG, hybrid RAG, adaptive hybrid RAG with claim verification) plus ablation studies over 100 grounded repository questions, run with real local Ollama inference. The preliminary and Phase 6.1 after n=30 subsets are complete on a frozen index; the full 100-question run remains resumable at 30/100 questions with 630 configurations untouched. A separate 156-example labelled verifier evaluation (88 dev / 68 held-out) measures supported/contradicted/insufficient-evidence claims. Results are incremental/resumable; see `evaluation/` and `evaluation/METRICS.md`. This is a reproducible local comparison, not a statistically powered production-accuracy claim.
+- **Evaluation:** a four-architecture research benchmark (LLM-only, semantic RAG, hybrid RAG, adaptive hybrid RAG with claim verification) plus ablation studies over 100 grounded repository questions, run with real local Ollama inference. The full Phase 6.2 run completed 900 saved rows (400 benchmark + 500 ablations) across 9 experiment/suite configurations, and Phase 6.3 verified all 900 saved answers with deterministic claim checks (735 verified, 165 no-claims, 0 errors; 3,518 claims), added architecture-specific unsupported-rate comparisons, dataset-quality/challenge analyses, cold/warm performance, paired question-level bootstrap validation, and a human answer-correctness review API/UI. The 156-example labelled verifier evaluation (88 dev / 68 held-out) measures supported/contradicted/insufficient-evidence claims. Results are reproducible local comparisons, not statistically powered production-accuracy claims; human correctness requires explicit review and is not inferred from automated scores.
 - **Render deployment:** a Blueprint is configured but not deployed or live-verified. API data is owner-token protected; user accounts, roles, and multi-user authorization are not implemented.
 
 ## Requirements
@@ -58,6 +58,31 @@ npm run dev
 ```
 
 Open `http://127.0.0.1:5173`. The Vite `/api` proxy forwards to FastAPI on `127.0.0.1:8000`. Local database and bare repositories are under the ignored `workspace\` directory. Do not commit `.env`, databases, model files, or cloned repositories.
+
+## MCP integration (separate, disabled by default)
+
+The standalone MCP server is in `mcp_server/` and is not imported or started by the FastAPI application. It exposes eight read-only tools and uses the existing repository index, Tree-sitter symbols, graph, Adaptive RAG, and deterministic claim verifier. It is disabled unless `CODEFORGE_MCP_ENABLED=true`, restricts repositories to the explicit allowlist, excludes/redacts secrets, and defaults to local stdio. Streamable HTTP requires a 32+ character bearer token and loopback binding unless remote access is explicitly authorized; remote binding also requires explicit allowed hosts/origins. The server never edits files, executes code, runs shell commands, exposes Ollama/local databases directly, or falls back to paid OpenAI APIs.
+
+```powershell
+$env:CODEFORGE_MCP_ENABLED = "true"
+$env:CODEFORGE_MCP_TRANSPORT = "stdio"
+$env:CODEFORGE_MCP_REPOSITORIES = "<repository-id-or-name>"
+.\.venv\Scripts\python.exe -m mcp_server
+```
+
+For a local authorized Streamable HTTP client:
+
+```powershell
+$env:CODEFORGE_MCP_ENABLED = "true"
+$env:CODEFORGE_MCP_TRANSPORT = "streamable-http"
+$env:CODEFORGE_MCP_HOST = "127.0.0.1"
+$env:CODEFORGE_MCP_PORT = "8765"
+$env:CODEFORGE_MCP_API_TOKEN = "<random-at-least-32-characters>"
+$env:CODEFORGE_MCP_REPOSITORIES = "<repository-id-or-name>"
+.\.venv\Scripts\python.exe -m mcp_server
+```
+
+The MCP endpoint is `/mcp`; authorized clients send `Authorization: Bearer <token>`. See [docs/MCP.md](docs/MCP.md) for tool schemas, authorization/security rules, local-client tests, and ChatGPT compatibility preparation. Current HTTP auth is a static bearer token for trusted clients; production ChatGPT OAuth 2.1/resource-server setup and genuine ChatGPT connector testing are not claimed or implemented. Run the MCP regression suite with `.\.venv\Scripts\python.exe -m pytest tests/test_mcp_server.py -q`.
 
 ## Render deployment
 
@@ -129,6 +154,7 @@ FastAPI docs are at `http://127.0.0.1:8000/docs`.
 | `GET` | `/repositories/{id}/graph` | Repository intelligence graph (nodes/edges) |
 | `GET` | `/providers/status` | Check configured provider availability/resources |
 | `GET` | `/evaluation/summary` | Local indexing/workflow coverage counts |
+| `GET` | `/api/evaluation/experiments` | Direct-API alias for `/evaluation/experiments` (and other `/api/evaluation/*` routes) |
 | `GET` | `/evaluation/phase63/summary` | Phase 6.3 verification/dataset/performance/statistical/review summary |
 | `GET` | `/evaluation/phase63/review/queue` | Human answer-correctness review queue (900 saved rows) |
 | `POST` | `/evaluation/phase63/review/decisions` | Save explicit human review decisions with reviewer and rubric |
@@ -146,7 +172,7 @@ npm run build
 npm run test
 ```
 
-The backend tests do not require live AI services; tests mock provider boundaries. The frontend build type-checks and bundles the app, oxlint is clean, and Vitest covers the graph view.
+Most backend tests do not require live AI services and mock provider boundaries; the MCP `explain_code` test uses local Ollama and skips if it is unavailable. The MCP suite also uses a real stdio client and an authorized Streamable HTTP client with bearer-token rejection. The frontend build type-checks and bundles the app, oxlint is clean, and Vitest covers the dashboard and validation views.
 
 ### Retrieval evaluation
 
@@ -168,6 +194,7 @@ The tool reports retrieval mode, latency, retrieved paths, recall@k, and recipro
 - Provider URLs with embedded credentials are rejected. Plain HTTP is permitted only for loopback endpoints; remote provider endpoints require HTTPS.
 - The Render free-tier Blueprint uses ephemeral storage and protects API data with a single owner token. The public static demo contains only synthetic data and does not call the API. It is not multi-user authorization; do not share the token.
 - Model output can still be incorrect despite grounding and citation validation; inspect every draft and source before relying on it.
+- The separate MCP server is disabled by default and uses stdio/local mode unless explicitly started. Repository access is allowlist-backed, secret paths are excluded/redacted, and all tools are read-only. Streamable HTTP requires a bearer token and loopback binding unless remote access is explicitly authorized with allowed hosts/origins. It does not expose Ollama or local databases directly and does not execute code or write files. Production ChatGPT OAuth 2.1/resource-server integration and genuine ChatGPT connector connectivity are not claimed or implemented.
 - Render hosting, secured sandboxing, broad model-quality evaluation, and remote provider operation remain unverified.
 
 See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PROJECT_PROGRESS.md](docs/PROJECT_PROGRESS.md), [docs/ROADMAP.md](docs/ROADMAP.md), and [docs/PORTFOLIO.md](docs/PORTFOLIO.md).
