@@ -1,4 +1,5 @@
 import {
+  BarChart3,
   BookOpen,
   Braces,
   FolderGit2,
@@ -31,6 +32,7 @@ export const primaryNav: NavItem[] = [
   },
   { id: 'assistant', label: 'Assistant', icon: Terminal, availability: 'Local RAG · provider-dependent' },
   { id: 'analysis', label: 'Search', icon: Braces, availability: 'Keyword + semantic' },
+  { id: 'research', label: 'Research analytics', icon: BarChart3, availability: 'Evaluation results · local' },
   { id: 'graph', label: 'Intelligence map', icon: Share2, availability: 'Repository graph' },
   { id: 'tests', label: 'Workflows', icon: ListChecks, availability: 'Review-only drafts' },
 ]

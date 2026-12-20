@@ -13,6 +13,7 @@ export type ViewId =
   | 'assistant'
   | 'analysis'
   | 'graph'
+  | 'research'
   | 'tests'
   | 'activity'
   | 'settings'
