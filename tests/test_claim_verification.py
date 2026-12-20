@@ -79,6 +79,89 @@ def test_contradicted_file_path_claim(monkeypatch):
     assert "not present" in result.reason
 
 
+def test_generic_basename_with_multiple_matches_is_ambiguous(monkeypatch):
+    first = _file("pkg_a/__init__.py")
+    second = _file("pkg_b/__init__.py")
+    report = claim_verification.verify_claims(
+        "r" * 32,
+        Path("."),
+        [first, second],
+        [
+            {
+                "claim_id": "c1",
+                "type": "file_path",
+                "text": "__init__.py",
+                "path": "__init__.py",
+            }
+        ],
+    )
+    result = report.results[0]
+    assert result.classification == "insufficient_evidence"
+    assert result.blocking is False
+    assert "ambiguous" in result.reason
+
+
+def test_generic_basename_with_single_match_is_supported(monkeypatch):
+    only = _file("pkg/__init__.py")
+    report = claim_verification.verify_claims(
+        "r" * 32,
+        Path("."),
+        [only],
+        [
+            {
+                "claim_id": "c1",
+                "type": "file_path",
+                "text": "__init__.py",
+                "path": "__init__.py",
+            }
+        ],
+    )
+    result = report.results[0]
+    assert result.classification == "supported"
+    assert result.evidence[0].path == "pkg/__init__.py"
+
+
+def test_import_reexport_is_supported(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    (tmp_path / "pkg").mkdir()
+    (tmp_path / "pkg" / "impl.py").write_text("class Thing:\n    pass\n", encoding="utf-8")
+    (tmp_path / "pkg" / "__init__.py").write_text(
+        "from .impl import Thing as Thing\n", encoding="utf-8"
+    )
+    monkeypatch.setattr(
+        claim_verification.symbol_storage, "find_symbols", lambda **_: []
+    )
+    monkeypatch.setattr(
+        claim_verification, "_analysis_status", lambda *_: ("parsed", None)
+    )
+    monkeypatch.setattr(
+        claim_verification,
+        "read_file_content",
+        lambda repo, file: SimpleNamespace(
+            content=(tmp_path / file.path).read_text(encoding="utf-8")
+        ),
+    )
+    files = [_file("pkg/__init__.py"), _file("pkg/impl.py")]
+    report = claim_verification.verify_claims(
+        "r" * 32,
+        tmp_path,
+        files,
+        [
+            {
+                "claim_id": "c1",
+                "type": "import",
+                "text": "from pkg import Thing",
+                "module": "pkg",
+                "name": "Thing",
+            }
+        ],
+    )
+    result = report.results[0]
+    assert result.classification == "supported"
+    assert "re-export" in result.reason or "imports or aliases" in result.reason
+
+
 def test_supported_symbol_claim(monkeypatch):
     file = _file("src/example.py")
     monkeypatch.setattr(

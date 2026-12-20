@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase 6.2 Final Charts</title>
+<style>
+  :root {
+    --bg: #f7f8fa;
+    --card: #ffffff;
+    --ink: #1c2430;
+    --muted: #5b6775;
+    --border: #d8dee6;
+    --benchmark: #2f6fed;
+    --ablation: #d97706;
+    --good: #178a57;
+    --warn: #b45309;
+    --bad: #b91c1c;
+    --neutral: #64748b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  main { max-width: 1180px; margin: 0 auto; padding: 28px 22px 56px; }
+  h1 { margin: 0 0 6px; font-size: 28px; line-height: 1.2; }
+  h2 { margin: 34px 0 10px; font-size: 21px; }
+  h3 { margin: 22px 0 8px; font-size: 17px; }
+  p { margin: 8px 0; }
+  .sub { color: var(--muted); margin: 0 0 18px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    margin: 16px 0;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  .note {
+    background: #fff8e8;
+    border: 1px solid #f0d9a8;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin: 12px 0;
+    color: #5c3a05;
+  }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 4px; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 9px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: #eef2f7; font-weight: 650; }
+  tr:last-child td { border-bottom: 0; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bar-row {
+    display: grid;
+    grid-template-columns: minmax(190px, 1.4fr) minmax(180px, 3fr) 74px;
+    gap: 12px;
+    align-items: center;
+    padding: 6px 0;
+  }
+  .bar-track {
+    height: 16px;
+    background: #e9edf3;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    min-width: 2px;
+  }
+  .bench { background: var(--benchmark); }
+  .ablation { background: var(--ablation); }
+  .good { background: var(--good); }
+  .warn { background: var(--warn); }
+  .bad { background: var(--bad); }
+  .neutral { background: var(--neutral); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 820px) {
+    .two { grid-template-columns: 1fr; }
+    .bar-row { grid-template-columns: 1fr 1fr 58px; }
+  }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; }
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #e8eef8;
+    color: #244b86;
+    font-size: 12px;
+    margin-right: 6px;
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Phase 6.2 Final Charts</h1>
+  <p class="sub">Full 100-question / 900-row run (400 benchmark + 500 ablation rows). Complete: 900/900, 0 errors. Data: <code>evaluation/results/phase6.2/phase62_report.json</code> and the canonical JSONL rows.</p>
+
+  <div class="note">
+    <strong>Reading note:</strong> <code>N/A</code> means the configuration does not run claim verification or does not produce citations (for example, <code>llm_only</code>); it is not zero risk. The two <code>llm_only</code> entries are intentional: one benchmark baseline and one ablation baseline. The 100 duplicate <code>(question_id, architecture)</code> pairs are that cross-suite baseline, not accidental duplicates.
+  </div>
+
+  <h2>1. Reference recall by suite/config</h2>
+  <div class="card">
+    <div class="bar-row"><span>benchmark / adaptive_hybrid_verified</span><span><span class="bar-track"><span class="bar-span bench" style="width: 54.0%"></span></span></span><span class="num">0.540</span></div>
+    <div class="bar-row"><span>benchmark / hybrid_rag</span><span><span class="bar-track"><span class="bar-span bench" style="width: 54.0%"></span></span></span><span class="num">0.540</span></div>
+    <div class="bar-row"><span>benchmark / semantic_rag</span><span><span class="bar-track"><span class="bar-span bench" style="width: 34.5%"></span></span></span><span class="num">0.345</span></div>
+    <div class="bar-row"><span>benchmark / llm_only</span><span><span class="bar-track"><span class="bar-span bench" style="width: 0%"></span></span></span><span class="num">0.000</span></div>
+    <div class="bar-row"><span>ablations / full_adaptive_verified</span><span><span class="bar-track"><span class="bar-span ablation" style="width: 55.0%"></span></span></span><span class="num">0.550</span></div>
+    <div class="bar-row"><span>ablations / hybrid_no_verify</span><span><span class="bar-track"><span class="bar-span ablation" style="width: 54.0%"></span></span></span><span class="num">0.540</span></div>
+    <div class="bar-row"><span>ablations / semantic_only</span><span><span class="bar-track"><span class="bar-span ablation" style="width: 34.5%"></span></span></span><span class="num">0.345</span></div>
+    <div class="bar-row"><span>ablations / lexical_only</span><span><span class="bar-track"><span class="bar-span ablation" style="width: 38.0%"></span></span></span><span class="num">0.380</span></div>
+    <div class="bar-row"><span>ablations / llm_only</span><span><span class="bar-track"><span class="bar-span ablation" style="width: 0%"></span></span></span><span class="num">0.000</span></div>
+    <p class="small muted" style="margin-top:10px">Scale 0–0.60. Adaptive/full_adaptive and hybrid variants reach 0.54–0.55; semantic variants 0.345; lexical_only 0.380; llm_only 0 by design.</p>
+  </div>
+
+  <h2>2. Citation precision and unsupported-claim rate</h2>
+  <div class="card">
+    <h3>Citation precision (where citations exist)</h3>
+    <div class="bar-row"><span>benchmark / adaptive_hybrid_verified</span><span><span class="bar-track"><span class="bar-span good" style="width: 100%"></span></span></span><span class="num">1.000</span></div>
+    <div class="bar-row"><span>benchmark / hybrid_rag</span><span><span class="bar-track"><span class="bar-span good" style="width: 100%"></span></span></span><span class="num">1.000</span></div>
+    <div class="bar-row"><span>benchmark / semantic_rag</span><span><span class="bar-track"><span class="bar-span good" style="width: 100%"></span></span></span><span class="num">1.000</span></div>
+    <div class="bar-row"><span>benchmark / llm_only</span><span><span class="bar-track"><span class="bar-span bad" style="width: 0%"></span></span></span><span class="num">0.000</span></div>
+    <div class="bar-row"><span>ablations / full_adaptive_verified</span><span><span class="bar-track"><span class="bar-span warn" style="width: 100%"></span></span></span><span class="num">1.000</span></div>
+    <div class="bar-row"><span>ablations / hybrid_no_verify</span><span><span class="bar-track"><span class="bar-span warn" style="width: 100%"></span></span></span><span class="num">1.000</span></div>
+    <div class="bar-row"><span>ablations / semantic_only</span><span><span class="bar-track"><span class="bar-span warn" style="width: 100%"></span></span></span><span class="num">1.000</span></div>
+    <div class="bar-row"><span>ablations / lexical_only</span><span><span class="bar-track"><span class="bar-span warn" style="width: 100%"></span></span></span><span class="num">1.000</span></div>
+    <div class="bar-row"><span>ablations / llm_only</span><span><span class="bar-track"><span class="bar-span bad" style="width: 0%"></span></span></span><span class="num">0.000</span></div>
+    <h3 style="margin-top:18px">Unsupported-claim rate (only configs that run claim verification)</h3>
+    <table>
+      <thead><tr><th>Suite / config</th><th class="num">Unsupported rate</th><th class="num">Claims total</th><th class="num">Supported</th><th class="num">Unsupported</th></tr></thead>
+      <tbody>
+        <tr><td>benchmark / adaptive_hybrid_verified</td><td class="num">0.159</td><td class="num">673</td><td class="num">566</td><td class="num">107</td></tr>
+        <tr><td>ablations / full_adaptive_verified</td><td class="num">0.186</td><td class="num">708</td><td class="num">576</td><td class="num">132</td></tr>
+      </tbody>
+    </table>
+    <p class="small muted">The other seven suite/config entries do not run claim verification; their unsupported rate is N/A, not zero. The full 900-row aggregate is 0.173 (1,142 supported / 239 unsupported of 1,381 claims).</p>
+  </div>
+
+  <h2>3. Abstention accuracy by suite/config</h2>
+  <div class="card">
+    <div class="bar-row"><span>benchmark / adaptive_hybrid_verified</span><span><span class="bar-track"><span class="bar-span bench" style="width: 92.0%"></span></span></span><span class="num">0.920</span></div>
+    <div class="bar-row"><span>benchmark / hybrid_rag</span><span><span class="bar-track"><span class="bar-span bench" style="width: 86.0%"></span></span></span><span class="num">0.860</span></div>
+    <div class="bar-row"><span>benchmark / semantic_rag</span><span><span class="bar-track"><span class="bar-span bench" style="width: 86.0%"></span></span></span><span class="num">0.860</span></div>
+    <div class="bar-row"><span>benchmark / llm_only</span><span><span class="bar-track"><span class="bar-span bench" style="width: 86.0%"></span></span></span><span class="num">0.860</span></div>
+    <div class="bar-row"><span>ablations / full_adaptive_verified</span><span><span class="bar-track"><span class="bar-span ablation" style="width: 90.0%"></span></span></span><span class="num">0.900</span></div>
+    <div class="bar-row"><span>ablations / hybrid_no_verify</span><span><span class="bar-track"><span class="bar-span ablation" style="width: 86.0%"></span></span></span><span class="num">0.860</span></div>
+    <div class="bar-row"><span>ablations / semantic_only</span><span><span class="bar-track"><span class="bar-span ablation" style="width: 86.0%"></span></span></span><span class="num">0.860</span></div>
+    <div class="bar-row"><span>ablations / lexical_only</span><span><span class="bar-track"><span class="bar-span ablation" style="width: 86.0%"></span></span></span><span class="num">0.860</span></div>
+    <div class="bar-row"><span>ablations / llm_only</span><span><span class="bar-track"><span class="bar-span ablation" style="width: 86.0%"></span></span></span><span class="num">0.860</span></div>
+    <p class="small muted" style="margin-top:10px">Adaptive/full_adaptive are highest (0.92/0.90); the remaining retrieval and LLM-only configs are 0.860. Abstention accuracy is a combined policy metric, not a claim-accuracy metric.</p>
+  </div>
+
+  <h2>4. Development vs held-out, with preliminary n=30 separate</h2>
+  <div class="card">
+    <h3>Full-run split metrics</h3>
+    <table>
+      <thead><tr><th>Scope</th><th class="num">Questions</th><th class="num">Rows</th><th class="num">Abstained</th><th class="num">Abstention accuracy</th><th class="num">Reference recall</th><th class="num">Unsupported rate</th><th class="num">Correct answers</th><th class="num">Abstention misses</th></tr></thead>
+      <tbody>
+        <tr><td>Full development</td><td class="num">80</td><td class="num">720</td><td class="num">34</td><td class="num">0.851</td><td class="num">0.332</td><td class="num">0.186</td><td class="num">591</td><td class="num">95</td></tr>
+        <tr><td>Full held-out</td><td class="num">20</td><td class="num">180</td><td class="num">0</td><td class="num">0.950</td><td class="num">0.471</td><td class="num">0.122</td><td class="num">171</td><td class="num">9</td></tr>
+      </tbody>
+    </table>
+    <div class="bar-row" style="margin-top:14px"><span>Development recall</span><span><span class="bar-track"><span class="bar-span neutral" style="width: 33.2%"></span></span></span><span class="num">0.332</span></div>
+    <div class="bar-row"><span>Held-out recall</span><span><span class="bar-track"><span class="bar-span neutral" style="width: 47.1%"></span></span></span><span class="num">0.471</span></div>
+    <div class="bar-row"><span>Development unsupported rate</span><span><span class="bar-track"><span class="bar-span warn" style="width: 18.6%"></span></span></span><span class="num">0.186</span></div>
+    <div class="bar-row"><span>Held-out unsupported rate</span><span><span class="bar-track"><span class="bar-span warn" style="width: 12.2%"></span></span></span><span class="num">0.122</span></div>
+    <div class="bar-row"><span>Development abstention accuracy</span><span><span class="bar-track"><span class="bar-span good" style="width: 85.1%"></span></span></span><span class="num">0.851</span></div>
+    <div class="bar-row"><span>Held-out abstention accuracy</span><span><span class="bar-track"><span class="bar-span good" style="width: 95.0%"></span></span></span><span class="num">0.950</span></div>
+    <p class="small muted">Held-out is reported separately: 20 questions / 180 rows, 0 abstentions, 9 abstention misses, 171 correct answers. Development has 80 questions / 720 rows, 34 abstentions, 95 misses, and 591 correct answers. These are descriptive split differences, not significance tests.</p>
+
+    <h3>Preliminary n=30 (separate before/after; not part of the 900 rows)</h3>
+    <table>
+      <thead><tr><th>Config</th><th>Metric</th><th>Before</th><th>After</th><th class="num">Pairs</th></tr></thead>
+      <tbody>
+        <tr><td>adaptive_hybrid_verified</td><td>abstention accuracy</td><td>0.900</td><td>1.000</td><td class="num">30</td></tr>
+        <tr><td>adaptive_hybrid_verified</td><td>reference recall</td><td>0.467</td><td>0.494</td><td class="num">30</td></tr>
+        <tr><td>adaptive_hybrid_verified</td><td>unsupported rate</td><td>0.149</td><td>0.125</td><td class="num">25</td></tr>
+        <tr><td>adaptive_hybrid_verified</td><td>wall ms (mean)</td><td>18,879</td><td>26,411</td><td class="num">30</td></tr>
+        <tr><td>full_adaptive_verified</td><td>abstention accuracy</td><td>0.900</td><td>0.967</td><td class="num">30</td></tr>
+        <tr><td>full_adaptive_verified</td><td>reference recall</td><td>0.456</td><td>0.494</td><td class="num">30</td></tr>
+        <tr><td>full_adaptive_verified</td><td>unsupported rate</td><td>0.154</td><td>0.125</td><td class="num">25</td></tr>
+      </tbody>
+    </table>
+    <p class="small muted">The 30-question preliminary/Phase 6.1-after run is a prior partial run used for paired before/after comparisons. It is not a third split of the 900-row full run and is not mixed into the development/held-out totals. The full report's section 6 has all 58 comparison rows.</p>
+  </div>
+
+  <h2>5. Latency and retries (mean wall ms / retry rows)</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>Suite / config</th><th class="num">Mean wall ms</th><th class="num">Retry rows</th><th class="num">n</th></tr></thead>
+      <tbody>
+        <tr><td>benchmark / adaptive_hybrid_verified</td><td class="num">26,207</td><td class="num">21</td><td class="num">100</td></tr>
+        <tr><td>benchmark / hybrid_rag</td><td class="num">23,081</td><td class="num">0</td><td class="num">100</td></tr>
+        <tr><td>benchmark / semantic_rag</td><td class="num">21,883</td><td class="num">0</td><td class="num">100</td></tr>
+        <tr><td>benchmark / llm_only</td><td class="num">9,728</td><td class="num">0</td><td class="num">100</td></tr>
+        <tr><td>ablations / full_adaptive_verified</td><td class="num">25,616</td><td class="num">27</td><td class="num">100</td></tr>
+        <tr><td>ablations / hybrid_no_verify</td><td class="num">17,697</td><td class="num">0</td><td class="num">100</td></tr>
+        <tr><td>ablations / semantic_only</td><td class="num">15,989</td><td class="num">0</td><td class="num">100</td></tr>
+        <tr><td>ablations / lexical_only</td><td class="num">7,778</td><td class="num">0</td><td class="num">100</td></tr>
+        <tr><td>ablations / llm_only</td><td class="num">9,124</td><td class="num">0</td><td class="num">100</td></tr>
+      </tbody>
+    </table>
+    <p class="small muted">Adaptive/full_adaptive have the highest mean latency and retry counts; lexical_only and llm_only are fastest. Latency is machine/model-load dependent, and Ollama reports zero token usage.</p>
+  </div>
+
+  <p class="small muted" style="margin-top:24px">Source: full <code>phase6.2</code> results, complete 900/900. No held-out answers were modified. No push, merge, or deploy was performed.</p>
+</main>
+</body>
+</html>

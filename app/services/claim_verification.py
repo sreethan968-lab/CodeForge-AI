@@ -317,7 +317,12 @@ def verify_claims(
         elif claim_type == "import":
             results.append(
                 _verify_import(
-                    repository_id, file_lookup, claim_id, claim_text, claim
+                    repository_id,
+                    repository_path,
+                    file_lookup,
+                    claim_id,
+                    claim_text,
+                    claim,
                 )
             )
         elif claim_type == "line_range":
@@ -419,6 +424,42 @@ def _verify_file_path(
     path = str(claim.get("path") or claim_text).strip()
     file = file_lookup.get(path)
     if file is None:
+        # A bare filename such as __init__.py may name any number of indexed
+        # files. Treat it as ambiguous (non-blocking) rather than a repository
+        # contradiction when matches exist; only an unknown basename is contradicted.
+        basename = path.rsplit("/", 1)[-1]
+        matches = [
+            candidate
+            for candidate in file_lookup
+            if candidate.rsplit("/", 1)[-1] == basename
+        ]
+        if len(matches) == 1:
+            resolved = file_lookup[matches[0]]
+            return _make_result(
+                claim_id=claim_id,
+                claim_type="file_path",
+                claim_text=claim_text,
+                classification="supported",
+                reason=(
+                    f"Referenced basename '{basename}' resolves to the single "
+                    f"indexed file '{matches[0]}'."
+                ),
+                evidence=_evidence_for_file(resolved, match_type="basename"),
+            )
+        if len(matches) > 1:
+            return _make_result(
+                claim_id=claim_id,
+                claim_type="file_path",
+                claim_text=claim_text,
+                classification="insufficient_evidence",
+                reason=(
+                    f"Referenced basename '{basename}' matches {len(matches)} "
+                    "indexed files; the path is ambiguous, so this is not a "
+                    "repository contradiction."
+                ),
+                evidence=[],
+                blocking=False,
+            )
         # Path does not exist in the current indexed revision.
         return _make_result(
             claim_id=claim_id,
@@ -848,6 +889,7 @@ def _resolve_module_file(
 
 def _verify_import(
     repository_id: str,
+    repository_path: Path,
     file_lookup: dict[str, RepositoryFile],
     claim_id: str,
     claim_text: str,
@@ -909,6 +951,31 @@ def _verify_import(
                 ),
                 evidence=evidence,
             )
+        if not symbols and name:
+            try:
+                content = read_file_content(repository_path, file_lookup[module_file])
+            except Exception:
+                content = None
+            if content is not None:
+                name_pattern = re.compile(rf"\b{re.escape(str(name))}\b")
+                for line in content.content.splitlines():
+                    stripped = line.strip()
+                    if stripped.startswith("#") or "import" not in stripped:
+                        continue
+                    if name_pattern.search(stripped):
+                        return _make_result(
+                            claim_id=claim_id,
+                            claim_type="import",
+                            claim_text=claim_text,
+                            classification="supported",
+                            reason=(
+                                f"Parsed module '{module_file}' imports or aliases "
+                                f"'{name}' (re-export or dependency binding)."
+                            ),
+                            evidence=_evidence_for_file(
+                                file_lookup[module_file], match_type="import_alias"
+                            ),
+                        )
         return _make_result(
             claim_id=claim_id,
             claim_type="import",

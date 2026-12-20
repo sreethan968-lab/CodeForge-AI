@@ -1,0 +1,41 @@
+{
+  "experiment_version": "smoke",
+  "suite": "benchmark",
+  "question_ids": [
+    "cu-002"
+  ],
+  "configs": [
+    "llm_only",
+    "semantic_rag",
+    "hybrid_rag",
+    "adaptive_hybrid_verified"
+  ],
+  "expected_pairs": 4,
+  "dataset_correction_version": "1.0.0",
+  "frozen_index": {
+    "ok": true,
+    "live_sha256": "c5879c2c3b0517a5b64f7cd3974e2fe8ed0818b9b138cff70672d95ac24343a1",
+    "frozen_source_sha256": "c5879c2c3b0517a5b64f7cd3974e2fe8ed0818b9b138cff70672d95ac24343a1",
+    "frozen_copy_sha256": "c5879c2c3b0517a5b64f7cd3974e2fe8ed0818b9b138cff70672d95ac24343a1",
+    "frozen_manifest": "evaluation\\results\\phase6.1\\index_frozen_manifest.json",
+    "allow_drift": false
+  },
+  "model": {
+    "provider": "ollama",
+    "model": "qwen2.5-coder:7b",
+    "embedding_provider": "ollama",
+    "embedding_model": "nomic-embed-text"
+  },
+  "index": {
+    "e3cb8f5e78934ac38940244bf0d4020f": 13891,
+    "44fb5f7198a247dc9795d26b993f7765": 548
+  },
+  "git_commit": "51f25e02772a281e906a55455ee66111ed78332f",
+  "created_at": "2026-12-19T21:31:00Z",
+  "runner": "evaluation/run_phase62.py",
+  "notes": [
+    "Rows are appended per (question_id, configuration) and skipped when valid for this experiment version.",
+    "The pause file requests a graceful stop between rows; removing it resumes.",
+    "Errored pairs are recorded in errors.jsonl and retried on the next run."
+  ]
+}

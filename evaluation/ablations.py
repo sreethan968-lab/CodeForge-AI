@@ -128,6 +128,8 @@ def _run_variant(
                 "answer", "citations", "retrieval_mode", "retrieval_ms", "generation_ms",
                 "context_chars", "input_tokens", "output_tokens", "total_tokens",
                 "retry_count", "sufficient_evidence", "abstained", "verification_report",
+                "retrieval_trace", "evidence_assessment", "quality", "missing_entities",
+                "incomplete_entities", "blocking_claims", "supported_entities",
             )})
         else:
             raise ValueError(variant)

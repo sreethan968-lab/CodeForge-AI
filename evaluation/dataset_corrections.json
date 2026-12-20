@@ -1,0 +1,51 @@
+{
+  "version": "1.0.0",
+  "created_at": "2026-12-19T21:20:00Z",
+  "policy": "Original dataset entries are never mutated. Corrections are applied only when a runner opts in with apply_corrections=True and are recorded by correction_id in experiment manifests and results.",
+  "corrections": [
+    {
+      "correction_id": "cu-002-snapshot-2026-12-19",
+      "question_id": "cu-002",
+      "created_at": "2026-12-19T21:20:00Z",
+      "reason": "The pinned fastapi/routing.py blob does not define get_path_params; the question's expected symbol is absent from the snapshot. The item is corrected to an existing function in the same file so the benchmark remains answerable without changing the original entry.",
+      "snapshot": {
+        "repository_id": "e3cb8f5e78934ac38940244bf0d4020f",
+        "head_commit": "0f7b6fd38a70f53680cc4b78123873c41c6ae04a",
+        "path": "fastapi/routing.py",
+        "blob_object_id": "e29b1d58a866b7fa304b35ed09ff1de91b0f1458",
+        "bytes": 284922,
+        "lines": 6963,
+        "existing_symbol": "get_request_handler",
+        "existing_symbol_line": 406
+      },
+      "original": {
+        "id": "cu-002",
+        "repo": "fastapi",
+        "category": "code_understanding",
+        "difficulty": "easy",
+        "question": "What does the get_path_params function in fastapi/routing.py do?",
+        "expected_answer": "get_path_params extracts path parameters from the request scope and matches them to the route's path.",
+        "relevant_files": [
+          {"path": "fastapi/routing.py", "note": "get_path_params"}
+        ],
+        "evidence": "get_path_params is defined in fastapi/routing.py and reads path parameters from the request scope.",
+        "abstain_expected": false
+      },
+      "corrected": {
+        "id": "cu-002",
+        "repo": "fastapi",
+        "category": "code_understanding",
+        "difficulty": "easy",
+        "question": "What does the get_request_handler function in fastapi/routing.py do?",
+        "expected_answer": "get_request_handler builds the async request handler: it reads the body (JSON or form), solves dependencies, runs the path operation, serializes the response, and handles errors/streaming.",
+        "relevant_files": [
+          {"path": "fastapi/routing.py", "note": "get_request_handler"},
+          {"path": "fastapi/dependencies/utils.py", "note": "solve_dependencies"}
+        ],
+        "evidence": "get_request_handler in fastapi/routing.py builds the request handler and delegates dependency resolution to solve_dependencies.",
+        "abstain_expected": false,
+        "correction_id": "cu-002-snapshot-2026-12-19"
+      }
+    }
+  ]
+}

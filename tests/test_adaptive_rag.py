@@ -136,6 +136,53 @@ def test_retries_exhausted_leads_to_abstention(monkeypatch):
     assert "Evidence-aware abstention" in response.answer
 
 
+def _citation_for(path: str, start_line: int = 1) -> Citation:
+    return Citation(
+        repository_id="r" * 32,
+        path=path,
+        object_id="b" * 40,
+        language="Python",
+        start_line=start_line,
+        end_line=start_line,
+        snippet=f"# {path}",
+    )
+
+
+def test_retry_preserves_initial_hybrid_citations(monkeypatch):
+    calls = {"retrieve": 0}
+
+    def fake_retrieve(*args, **kwargs):
+        calls["retrieve"] += 1
+        path = "src/first.py" if calls["retrieve"] == 1 else "src/second.py"
+        return "hybrid", [_citation_for(path)]
+
+    monkeypatch.setattr(rag_graph, "retrieve_hybrid", fake_retrieve)
+    monkeypatch.setattr(rag_graph, "generate_answer", lambda *a, **k: _generation())
+    monkeypatch.setattr(rag_graph, "search_repository", lambda *a, **k: [])
+    monkeypatch.setattr(rag_graph, "llm_available", lambda: True)
+    verify_iter = iter([_report(True), _report(False)])
+
+    def fake_verify(*args, **kwargs):
+        return next(verify_iter)
+
+    monkeypatch.setattr(rag_graph, "verify_answer", fake_verify)
+
+    response = rag_graph.run_rag_graph(
+        "r" * 32, Path("."), [_file()], "Where is foo defined?"
+    )
+
+    paths = {citation.path for citation in response.citations}
+    assert "src/first.py" in paths
+    assert "src/second.py" in paths
+    assert response.retry_count == 1
+    retry_step = [
+        step for step in response.retrieval_trace if step.get("step") == "retrieve" and step.get("trigger") == "retry"
+    ][-1]
+    assert retry_step["previous_citation_count"] == 1
+    assert retry_step["fresh_citation_count"] == 1
+    assert retry_step["merged_from_previous"] == 1
+
+
 def test_no_citations_skips_synthesis_and_verification(monkeypatch):
     calls = {"generate": 0, "verify": 0}
     monkeypatch.setattr(rag_graph, "retrieve_hybrid", lambda *a, **k: ("lexical", []))

@@ -280,12 +280,15 @@ def _route_after_refine(state: RAGState) -> Literal["retrieve", "abstain"]:
 def retrieve_node(state: RAGState) -> RAGState:
     started_at = perf_counter()
     query = state.get("refined_query") or state["question"]
-    mode, citations = retrieve_hybrid(
+    mode, fresh_citations = retrieve_hybrid(
         state["repository_id"],
         state["repository_path"],
         state["indexed_files"],
         query,
     )
+    previous_citations = list(state.get("citations", []))
+    citations = _merge_citations(previous_citations, fresh_citations)
+    merged_from_previous = len(citations) - len(fresh_citations)
     entity_names = list(state.get("entity_names", []))
     citations, reranked = _rerank_citations(citations, query, entity_names)
     assessment = _question_assessment(state, citations)
@@ -337,6 +340,10 @@ def retrieve_node(state: RAGState) -> RAGState:
         "trigger": "initial" if int(state.get("retry_count", 0)) == 0 else "retry",
         "query": query,
         "retrieval_mode": mode,
+        "previous_citation_count": len(previous_citations),
+        "fresh_citation_count": len(fresh_citations),
+        "merged_citation_count": len(citations),
+        "merged_from_previous": merged_from_previous,
         "citation_count": len(citations),
         "reranked": reranked,
         "targeted_added": targeted_added,

@@ -2,7 +2,7 @@
   "label": "FROZEN_INDEX",
   "frozen_at": "2026-12-19T19:10:18.875091+00:00",
   "source_database": "workspace\\codeforge.db",
-  "source_sha256": "3b6f559e278b011f686ec294be60d6d474a672f58b489d7e178a7c03df4f68a2",
+  "source_sha256": "c5879c2c3b0517a5b64f7cd3974e2fe8ed0818b9b138cff70672d95ac24343a1",
   "frozen_database": "workspace\\codeforge_phase6.1_frozen.db",
   "frozen_sha256": "c5879c2c3b0517a5b64f7cd3974e2fe8ed0818b9b138cff70672d95ac24343a1",
   "embedding_provider": "ollama",
@@ -1136,5 +1136,13 @@
     "evaluation/results/phase6.1/reindex_fastapi.json",
     "evaluation/results/phase6.1/reindex_codeforge_ai.json"
   ],
-  "note": "Frozen before the controlled 30-question after-run. The remaining 630 full-benchmark configurations were not started."
+  "note": "Frozen before the controlled 30-question after-run. The remaining 630 full-benchmark configurations were not started.",
+  "refreeze": {
+    "at": "2026-12-19T21:35:00Z",
+    "reason": "Live database byte hash drifted after test activity; all 8 table counts matched the frozen copy. Restored live from the frozen copy and refreshed the source hash.",
+    "live_backup": "workspace/codeforge_pre_phase62_drift.db",
+    "previous_source_sha256": "3b6f559e278b011f686ec294be60d6d474a672f58b489d7e178a7c03df4f68a2",
+    "previous_frozen_sha256": "c5879c2c3b0517a5b64f7cd3974e2fe8ed0818b9b138cff70672d95ac24343a1",
+    "table_counts_identical": true
+  }
 }

@@ -24,6 +24,9 @@ This data is SEPARATE from any threshold tuning.
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 # Repository snapshots (pinned commit hashes) used for the evaluation.
 # fastapi is the primary large open-source target; CodeForge-AI is the
 # secondary project-under-test target.
@@ -769,8 +772,45 @@ QUESTIONS: list[dict] = [
 ]
 
 
-def load_questions() -> list[dict]:
-    return list(QUESTIONS)
+CORRECTIONS_PATH = Path(__file__).with_name("dataset_corrections.json")
+
+
+def load_corrections() -> dict:
+    if not CORRECTIONS_PATH.exists():
+        return {"version": "0.0.0", "corrections": []}
+    return json.loads(CORRECTIONS_PATH.read_text(encoding="utf-8"))
+
+
+def _apply_corrections(questions: list[dict]) -> list[dict]:
+    corrections = load_corrections()
+    by_id = {item["question_id"]: item for item in corrections.get("corrections", [])}
+    corrected: list[dict] = []
+    for question in questions:
+        item = by_id.get(question["id"])
+        if item is None:
+            corrected.append(question)
+            continue
+        merged = dict(item["corrected"])
+        merged["original"] = item["original"]
+        merged["correction_id"] = item["correction_id"]
+        merged["correction_version"] = corrections.get("version")
+        corrected.append(merged)
+    return corrected
+
+
+def load_questions(apply_corrections: bool = False) -> list[dict]:
+    questions = list(QUESTIONS)
+    return _apply_corrections(questions) if apply_corrections else questions
+
+
+def get_dataset_metadata() -> dict:
+    corrections = load_corrections()
+    return {
+        "question_count": len(QUESTIONS),
+        "correction_version": corrections.get("version"),
+        "correction_count": len(corrections.get("corrections", [])),
+        "corrections": corrections.get("corrections", []),
+    }
 
 
 if __name__ == "__main__":
