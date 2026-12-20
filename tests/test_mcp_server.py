@@ -27,6 +27,7 @@ from app.services.repository_storage import save_repository
 from app.services.symbol_indexer import index_repository_structure
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+# Synthetic key used only to exercise redaction; not a real credential.
 FAKE_OPENAI_KEY = "sk-abcdefghijklmnopqrstuvwxyz1234"
 
 
@@ -267,6 +268,15 @@ def test_mcp_stdio_tools_boundaries_and_redaction(mcp_workspace) -> None:
             assert result.is_error
             assert "FILE_EXCLUDED" in text
 
+            for path in ("../README.md", "/etc/passwd"):
+                result, text = await _call(
+                    session,
+                    "get_file_content",
+                    {"repository": repo_a, "path": path},
+                )
+                assert result.is_error
+                assert "PATH_OUTSIDE_REPOSITORY" in text or "INVALID_PATH" in text
+
             result, text = await _call(
                 session,
                 "get_file_content",
@@ -372,6 +382,7 @@ def test_mcp_explain_code_uses_ollama(mcp_workspace) -> None:
 def test_mcp_streamable_http_auth_and_tools(mcp_workspace) -> None:
     _, repo_a, _, _ = mcp_workspace
     port = _free_port()
+    # Synthetic bearer token for the loopback HTTP test.
     token = "http-test-token-0123456789abcdef"
     env = os.environ.copy()
     env.update(

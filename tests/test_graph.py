@@ -242,6 +242,13 @@ def test_build_graph_is_idempotent(indexed_repository):
     assert graph1.stats.edge_count == graph2.stats.edge_count
 
 
+def test_graph_edges_are_unique(indexed_repository):
+    graph = build_graph(indexed_repository)
+    keys = [(edge.source, edge.target, edge.type, edge.resolved) for edge in graph.edges]
+    assert len(keys) == len(set(keys))
+    assert graph.stats.edge_count == len(graph.edges)
+
+
 def test_build_graph_persists_and_reuses_same_revision(indexed_repository):
     first = build_graph(indexed_repository)
     second = build_graph(indexed_repository)

@@ -10,6 +10,7 @@ detail endpoint; list payloads use compact summaries.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import random
@@ -775,7 +776,82 @@ def _experiments() -> list[dict[str, Any]]:
     return [item for item in experiments if item["name"] != "smoke"]
 
 
+DASHBOARD_CACHE_VERSION = "phase9-dashboard-v1"
+
+
+def _hash_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _dashboard_fingerprint(
+    experiment: str,
+    directory: Path,
+    manifest: dict[str, Any],
+    status: dict[str, Any],
+) -> str:
+    state = {
+        key: status.get(key)
+        for key in (
+            "state",
+            "completed_pairs",
+            "expected_pairs",
+            "paused",
+            "lock",
+            "experiment_version",
+        )
+    }
+    digest = hashlib.sha256()
+    digest.update(json.dumps(state, sort_keys=True, default=str).encode("utf-8"))
+    for name in ("benchmark.jsonl", "ablations.jsonl", "status.json", "manifest.json"):
+        path = directory / name
+        digest.update(name.encode("utf-8"))
+        digest.update(_hash_file(path).encode("utf-8") if path.exists() else b"missing")
+    pause = directory / "pause.flag"
+    digest.update(b"pause.flag")
+    digest.update(_hash_file(pause).encode("utf-8") if pause.exists() else b"missing")
+    return digest.hexdigest()
+
+
 def build_dashboard_payload(experiment: str = "phase6.2") -> dict[str, Any]:
+    directory, manifest, status = _load_experiment(experiment)
+    fingerprint = _dashboard_fingerprint(experiment, directory, manifest, status)
+    cache_path = directory / "dashboard_cache.json"
+    try:
+        cached = json.loads(cache_path.read_text(encoding="utf-8"))
+        if (
+            cached.get("version") == DASHBOARD_CACHE_VERSION
+            and cached.get("fingerprint") == fingerprint
+        ):
+            return cached["payload"]
+    except (json.JSONDecodeError, OSError, KeyError, TypeError):
+        pass
+
+    payload = _build_dashboard_payload_uncached(experiment)
+    try:
+        temporary = cache_path.with_suffix(".tmp")
+        temporary.write_text(
+            json.dumps(
+                {
+                    "version": DASHBOARD_CACHE_VERSION,
+                    "fingerprint": fingerprint,
+                    "payload": payload,
+                },
+                separators=(",", ":"),
+                default=str,
+            ),
+            encoding="utf-8",
+        )
+        temporary.replace(cache_path)
+    except OSError:
+        pass
+    return payload
+
+
+def _build_dashboard_payload_uncached(experiment: str = "phase6.2") -> dict[str, Any]:
     directory, manifest, status = _load_experiment(experiment)
     experiment_version = (
         manifest.get("experiment_version")

@@ -180,7 +180,8 @@ def main() -> None:
         "by_architecture": by_architecture,
         "by_suite_config_split": by_suite_config_split,
         "notes": [
-            "All nine architectures are included using the same verification pass.",
+            "All eight architecture values are included using the same verification pass;",
+            "llm_only contributes two suite/config pairs, so its row count is 200.",
             "llm_only and other no-citation configurations can still have verifiable path/symbol claims; citation coverage is separate.",
             "The comparison is descriptive and does not estimate human answer accuracy.",
         ],

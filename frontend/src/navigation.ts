@@ -7,6 +7,7 @@ import {
   History,
   LayoutGrid,
   ListChecks,
+  Server,
   Settings,
   Terminal,
   Share2,
@@ -41,6 +42,7 @@ export const primaryNav: NavItem[] = [
 
 export const secondaryNav: NavItem[] = [
   { id: 'activity', label: 'Activity', icon: History, availability: 'Approval log' },
+  { id: 'mcp', label: 'MCP configuration', icon: Server, availability: 'Separate · disabled by default' },
   { id: 'settings', label: 'Settings', icon: Settings, availability: 'Provider status' },
 ]
 

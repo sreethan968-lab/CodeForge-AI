@@ -17,6 +17,7 @@ export type ViewId =
   | 'research-validation'
   | 'tests'
   | 'activity'
+  | 'mcp'
   | 'settings'
 
 export type AIProvider = 'ollama' | 'openai'
@@ -70,6 +71,8 @@ export interface GraphData {
   nodes: GraphNode[]
   edges: GraphEdge[]
   stats: GraphStats
+  head_commit: string | null
+  cache_source?: 'build' | 'cache'
 }
 
 export interface RepositoryMetadata {

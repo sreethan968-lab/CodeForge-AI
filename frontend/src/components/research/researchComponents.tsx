@@ -386,31 +386,33 @@ export function ConfusionMatrix({
       <header className="research-card-header">
         <h2>{title}</h2>
       </header>
-      <table className="data research-confusion">
-        <caption className="sr-only">{ariaLabel}</caption>
-        <thead>
-          <tr>
-            <th scope="col">Actual \ Predicted</th>
-            {colLabels.map((label) => (
-              <th scope="col" key={label}>
-                {label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {matrix.map((row, rowIndex) => (
-            <tr key={rowLabels[rowIndex]}>
-              <th scope="row">{rowLabels[rowIndex]}</th>
-              {row.map((value, colIndex) => (
-                <td key={colLabels[colIndex]} style={{ opacity: 0.45 + 0.55 * (value / max) }}>
-                  {value}
-                </td>
+      <div className="research-table-scroll">
+        <table className="data research-confusion">
+          <caption className="sr-only">{ariaLabel}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Actual \ Predicted</th>
+              {colLabels.map((label) => (
+                <th scope="col" key={label}>
+                  {label}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {matrix.map((row, rowIndex) => (
+              <tr key={rowLabels[rowIndex]}>
+                <th scope="row">{rowLabels[rowIndex]}</th>
+                {row.map((value, colIndex) => (
+                  <td key={colLabels[colIndex]} style={{ opacity: 0.45 + 0.55 * (value / max) }}>
+                    {value}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   )
 }

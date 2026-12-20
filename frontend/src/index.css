@@ -478,6 +478,276 @@ h1, h2, p { margin: 0; }
   * { transition: none !important; }
 }
 
+/* Phase 9: light theme, navigation/a11y polish, graph controls, reduced motion */
+
+:root {
+  --graph-background: #0f172a;
+}
+
+html[data-theme='light'] {
+  color-scheme: light;
+  --background: #f6f6f4;
+  --surface: #ffffff;
+  --hover: #f0efeb;
+  --border: #d8d7d2;
+  --text: #151515;
+  --muted: #5b5b57;
+  --accent: #6d28d9;
+  --graph-background: #f8fafc;
+}
+
+html[data-theme='light'] body {
+  background: var(--background);
+  color: var(--text);
+}
+
+html[data-theme='light'] .sidebar,
+html[data-theme='light'] .topbar,
+html[data-theme='light'] .block,
+html[data-theme='light'] .surface,
+html[data-theme='light'] .pane,
+html[data-theme='light'] .assistant,
+html[data-theme='light'] .data thead,
+html[data-theme='light'] .repo-card {
+  background: var(--surface);
+}
+
+html[data-theme='light'] .nav-item[aria-current='page'] {
+  background: var(--hover);
+  border-color: var(--border);
+}
+
+html[data-theme='light'] .crumbs li + li::before,
+html[data-theme='light'] .status-version,
+html[data-theme='light'] .field,
+html[data-theme='light'] .input::placeholder,
+html[data-theme='light'] .textarea::placeholder,
+html[data-theme='light'] .tree-row,
+html[data-theme='light'] .explorer-loading,
+html[data-theme='light'] .data td:last-child,
+html[data-theme='light'] .search-result-heading,
+html[data-theme='light'] .viewer-tab small,
+html[data-theme='light'] .viewer-statusbar,
+html[data-theme='light'] .inspector-label,
+html[data-theme='light'] .inspector-ai-meta {
+  color: var(--muted);
+}
+
+html[data-theme='light'] .nav-item[aria-current='page'] svg {
+  color: var(--accent);
+}
+
+html[data-theme='light'] .input,
+html[data-theme='light'] .textarea {
+  background: #fbfbf9;
+  border-color: var(--border);
+  color: var(--text);
+}
+
+html[data-theme='light'] .button {
+  background: var(--hover);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+html[data-theme='light'] .button:hover {
+  background: var(--border);
+}
+
+html[data-theme='light'] .tree-row:hover,
+html[data-theme='light'] .data-nav tbody tr:hover {
+  background: var(--hover);
+}
+
+html[data-theme='light'] .repo-error {
+  color: #b91c1c;
+}
+
+html[data-theme='light'] .repo-success {
+  color: #166534;
+}
+
+html[data-theme='light'] .viewer-tab,
+html[data-theme='light'] .viewer-toolbar,
+html[data-theme='light'] .viewer-statusbar {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+html[data-theme='light'] .viewer-path,
+html[data-theme='light'] .viewer-tab span {
+  color: var(--muted);
+}
+
+html[data-theme='light'] .code-viewer {
+  background: #0f172a;
+  color: #e2e8f0;
+}
+
+html[data-theme='light'] .graph-container,
+html[data-theme='light'] .graph-surface {
+  background-color: var(--graph-background);
+}
+
+html[data-theme='light'] .graph-perf,
+html[data-theme='light'] .graph-controls {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: var(--border);
+  color: var(--muted);
+  backdrop-filter: blur(6px);
+}
+
+html[data-theme='light'] .graph-button {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+html[data-theme='light'] .graph-button:hover {
+  background: var(--hover);
+  border-color: var(--accent);
+}
+
+html[data-theme='light'] .graph-inspector {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+}
+
+html[data-theme='light'] .inspector-header,
+html[data-theme='light'] .inspector-body {
+  border-color: var(--border);
+}
+
+html[data-theme='light'] .inspector-title,
+html[data-theme='light'] .inspector-value {
+  color: var(--text);
+}
+
+html[data-theme='light'] .inspector-ai-answer {
+  background: var(--hover);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+html[data-theme='light'] .graph-loading {
+  color: var(--text);
+}
+
+html[data-theme='light'] .graph-loading-spinner {
+  border-color: var(--border);
+  border-top-color: var(--accent);
+}
+
+.graph-container .graph-controls {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 20;
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 1000;
+  transform: translateY(-160%);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 10px 14px;
+  font-size: 13px;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  color: var(--muted);
+  padding: 6px 9px;
+  font-size: 12px;
+}
+
+.theme-toggle:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+
+.research-drawer {
+  animation: research-drawer-in 180ms ease-out;
+}
+
+.research-drawer-backdrop {
+  animation: research-fade-in 150ms ease-out;
+}
+
+@keyframes research-drawer-in {
+  from { transform: translateX(24px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes research-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.skeleton {
+  height: 12px;
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--hover) 25%,
+    var(--border) 37%,
+    var(--hover) 63%
+  );
+  background-size: 400% 100%;
+  animation: skeleton-pulse 1.2s ease-in-out infinite;
+}
+
+.skeleton-heading {
+  width: 58%;
+  height: 24px;
+  margin: 18px 16px 12px;
+}
+
+.skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0 16px 16px;
+}
+
+.skeleton-body {
+  height: 140px;
+  margin: 0 16px 16px;
+}
+
+@keyframes skeleton-pulse {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 
 /* Repository intelligence */
 
@@ -1436,8 +1706,13 @@ h1, h2, p { margin: 0; }
 .graph-surface {
   position: relative;
   width: 100%;
-  height: 100%;
+  height: clamp(420px, calc(100dvh - 320px), 900px);
+  min-height: 420px;
   background-color: #0f172a;
+}
+
+.graph-container {
+  min-height: 100%;
 }
 
 .graph-overlay {

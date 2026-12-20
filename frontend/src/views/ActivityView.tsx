@@ -11,6 +11,7 @@ import type {
   RepositoryMetadata,
   WorkflowRun,
 } from '../services/repositoryApi.ts'
+import { preferredRepository } from '../services/repositorySelection.ts'
 
 export function ActivityView() {
   const [repositories, setRepositories] = useState<RepositoryMetadata[]>([])
@@ -19,12 +20,13 @@ export function ActivityView() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  async function loadRuns(id: string) {
-    if (!id) return
+  async function loadRuns(id: string, active: boolean) {
+    if (!id || !active) return
     try {
-      setRuns(await listRepositoryWorkflowRuns(id))
+      const next = await listRepositoryWorkflowRuns(id)
+      if (active) setRuns(next)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load workflow runs.')
+      if (active) setError(err instanceof Error ? err.message : 'Unable to load workflow runs.')
     }
   }
 
@@ -35,8 +37,9 @@ export function ActivityView() {
         if (!active) return
         setRepositories(items)
         if (items.length > 0) {
-          setRepositoryId(items[0].id)
-          void loadRuns(items[0].id)
+          const initial = preferredRepository(items)
+          setRepositoryId(initial?.id ?? '')
+          if (initial) void loadRuns(initial.id, active)
         }
       })
       .catch(err => {
@@ -51,7 +54,7 @@ export function ActivityView() {
   async function decide(runId: string, decision: 'approve' | 'reject') {
     try {
       await decideRepositoryWorkflowRun(repositoryId, runId, decision)
-      await loadRuns(repositoryId)
+      await loadRuns(repositoryId, true)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to update workflow run.')
     }
@@ -83,7 +86,7 @@ export function ActivityView() {
               onChange={event => {
                 setRepositoryId(event.target.value)
                 setRuns([])
-                void loadRuns(event.target.value)
+                void loadRuns(event.target.value, true)
               }}
             >
               {repositories.map(repository => (

@@ -1,13 +1,16 @@
 "use client"
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
-import { ZoomIn, ZoomOut, Maximize, MessageSquare } from 'lucide-react'
+import { Maximize, MessageSquare, ZoomIn, ZoomOut } from 'lucide-react'
 
 import { EmptyState } from '../components/EmptyState.tsx'
-import { PageHeader } from '../components/PageHeader.tsx'
+import { GraphErrorBoundary } from '../components/GraphErrorBoundary.tsx'
 import { GraphVisualization } from '../components/GraphVisualization.tsx'
+import type { GraphControlsHandle } from '../components/GraphVisualization.tsx'
+import { PageHeader } from '../components/PageHeader.tsx'
 import { filterGraphData } from '../components/graphFiltering'
+import { preferredRepository } from '../services/repositorySelection.ts'
 import { getRepositoryGraph, queryRepositoryRAG } from '../services/repositoryApi.ts'
 import type { GraphData, GraphNode, RepositoryMetadata, RAGResponse } from '../types.ts'
 
@@ -30,6 +33,7 @@ export function RepositoryGraphView() {
   const [aiAnswer, setAiAnswer] = useState<RAGResponse | null>(null)
   const [aiLoading, setAiLoading] = useState(false)
   const [aiError, setAiError] = useState('')
+  const graphControlsRef = useRef<GraphControlsHandle>(null)
 
   useEffect(() => {
     let active = true
@@ -42,8 +46,9 @@ export function RepositoryGraphView() {
       .then((items) => {
         if (!active) return
         setRepositories(items)
-        if (items.length > 0) {
-          setRepositoryId(items[0].id)
+        const initial = preferredRepository(items)
+        if (initial) {
+          setRepositoryId(initial.id)
           setLoading(true)
         } else {
           setLoading(false)
@@ -100,14 +105,18 @@ export function RepositoryGraphView() {
     }
   }
 
-  const view = data
-    ? filterGraphData(data, {
-        searchQuery,
-        selectedTypes,
-        nodeTypes,
-        filterUnresolved,
-      })
-    : null
+  const view = useMemo(
+    () =>
+      data
+        ? filterGraphData(data, {
+            searchQuery,
+            selectedTypes,
+            nodeTypes,
+            filterUnresolved,
+          })
+        : null,
+    [data, searchQuery, selectedTypes, nodeTypes, filterUnresolved],
+  )
 
   return (
     <div className="stack stack-fill">
@@ -128,7 +137,10 @@ export function RepositoryGraphView() {
             onChange={(event) => {
               setRepositoryId(event.target.value)
               setLoading(true)
+              setData(null)
               setInspectedNode(null)
+              setAiAnswer(null)
+              setAiError('')
             }}
             disabled={loading}
           >
@@ -215,30 +227,52 @@ export function RepositoryGraphView() {
       ) : (
         <div className="stack stack-fill">
           <div className="graph-surface surface stack-fill relative">
-            <GraphVisualization
-              nodes={view.nodes}
-              edges={view.edges}
-              highlightedNodeIds={highlightedNodeIds}
-              onNodeInspect={handleNodeInspect}
-            />
+            <GraphErrorBoundary>
+              <GraphVisualization
+                ref={graphControlsRef}
+                nodes={view.nodes}
+                edges={view.edges}
+                highlightedNodeIds={highlightedNodeIds}
+                onNodeInspect={handleNodeInspect}
+                onMetrics={(metrics) => setPerf(metrics)}
+              />
+            </GraphErrorBoundary>
             <div className="graph-overlay">
               <div className="graph-perf">
-                <span>Build: {data.stats.build_ms.toFixed(1)} ms</span>
+                <span>Build: {data.stats.build_ms.toFixed(1)} ms{data.cache_source === 'cache' ? ' (cached)' : ''}</span>
                 <span>· Layout: {perf.layoutMs.toFixed(1)} ms</span>
                 <span>· Render: {perf.renderMs.toFixed(1)} ms</span>
                 <span>· {view.nodes.length} nodes</span>
                 <span>· {view.edges.length} edges</span>
                 <span>· {data.stats.resolved_edge_count} resolved</span>
-                <span>· {data.stats.unresolved_edge_count} unresolved</span>
+<span>· {data.stats.unresolved_edge_count} unresolved</span>
               </div>
-              <div className="graph-controls">
-                <button className="graph-button" title="Zoom in">
+              <div className="graph-controls" role="group" aria-label="Graph navigation">
+                <button
+                  className="graph-button"
+                  type="button"
+                  title="Zoom in"
+                  aria-label="Zoom in"
+                  onClick={() => graphControlsRef.current?.zoomIn()}
+                >
                   <ZoomIn size={16} />
                 </button>
-                <button className="graph-button" title="Zoom out">
+                <button
+                  className="graph-button"
+                  type="button"
+                  title="Zoom out"
+                  aria-label="Zoom out"
+                  onClick={() => graphControlsRef.current?.zoomOut()}
+                >
                   <ZoomOut size={16} />
                 </button>
-                <button className="graph-button" title="Fit to screen">
+                <button
+                  className="graph-button"
+                  type="button"
+                  title="Fit graph to screen"
+                  aria-label="Fit graph to screen"
+                  onClick={() => graphControlsRef.current?.fit()}
+                >
                   <Maximize size={16} />
                 </button>
               </div>

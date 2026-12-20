@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 
+import { ThemeToggle } from '../components/research/researchComponents.tsx'
+import { useTheme } from '../theme/useTheme.ts'
 import {
   downloadBlob,
   exportReviewCsv,
@@ -573,6 +575,7 @@ export function ResearchValidationView() {
   const [rubricDrafts, setRubricDrafts] = useState<Record<string, ReviewRubric | ''>>({})
   const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>({})
   const [savingKey, setSavingKey] = useState('')
+  const { theme, toggleTheme } = useTheme()
 
   function load() {
     Promise.all([getPhase63Summary(), getReviewQueue()])
@@ -693,7 +696,7 @@ export function ResearchValidationView() {
   }
 
   return (
-    <div className="research-dashboard" data-research-theme="dark">
+    <div className="research-dashboard" data-research-theme={theme}>
       <section className="research-topbar">
         <div>
           <p className="research-eyebrow">Phase 6.3 · Independent research validation</p>
@@ -704,6 +707,7 @@ export function ResearchValidationView() {
           </p>
         </div>
         <div className="research-topbar-actions">
+          <ThemeToggle theme={theme} onToggle={toggleTheme} />
           <button type="button" className="research-small-button" onClick={() => void exportCsv()}>
             Export review CSV
           </button>

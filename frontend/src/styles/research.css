@@ -397,13 +397,15 @@
 
 .research-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
   gap: 16px;
   margin-bottom: 16px;
+  min-width: 0;
 }
 
 .research-grid-tables {
-  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  min-width: 0;
 }
 
 .research-card {
@@ -513,8 +515,12 @@
 }
 
 .research-table-scroll {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   max-height: 560px;
   overflow: auto;
+  overscroll-behavior-x: contain;
 }
 
 .research-detail-table {
@@ -736,7 +742,9 @@
 
   .research-grid,
   .research-grid-tables {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    overflow: clip;
   }
 
   .research-metadata {

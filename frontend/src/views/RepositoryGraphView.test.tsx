@@ -31,6 +31,7 @@ const NODE_FN_HELPER = `function${US}src/utils.py${US}helper${US}1`
 const mockGraph: GraphData = {
   repository_id: 'b'.repeat(32),
   object_id: 'a'.repeat(40),
+  head_commit: null,
   nodes: [
     { id: NODE_FILE_MAIN, label: 'main.py', type: 'file', path: 'src/main.py', start_line: null, end_line: null, signature: null, cluster: 'src/main.py', resolved: true, object_id: 'a'.repeat(40) },
     { id: NODE_FILE_UTILS, label: 'utils.py', type: 'file', path: 'src/utils.py', start_line: null, end_line: null, signature: null, cluster: 'src/utils.py', resolved: true, object_id: 'b'.repeat(40) },

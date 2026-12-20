@@ -366,11 +366,12 @@ describe('ResearchDashboardView', () => {
 
   it('toggles the dashboard theme and persists it', async () => {
     const user = userEvent.setup()
+    window.localStorage.setItem('codeforge-theme', 'dark')
     render(<ResearchDashboardView />)
     await screen.findByText('100 / 900')
-    await user.click(screen.getByRole('button', { name: /Switch to light/ }))
+    await user.click(screen.getByRole('button', { name: /Switch to (light|dark)/ }))
     expect(document.querySelector('.research-dashboard')?.getAttribute('data-research-theme')).toBe('light')
-    expect(window.localStorage.getItem('codeforge-research-theme')).toBe('light')
+    expect(window.localStorage.getItem('codeforge-theme')).toBe('light')
   })
 
   it('pauses the running experiment', async () => {

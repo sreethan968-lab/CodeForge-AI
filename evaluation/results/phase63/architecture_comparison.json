@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-20T15:10:06.182229+00:00",
+  "generated_at": "2026-12-20T19:05:12.979255+00:00",
   "phase": "phase6.3",
   "source": "evaluation\\results\\phase63\\saved_answer_claim_verification.jsonl",
   "method": {
@@ -607,7 +607,8 @@
     }
   ],
   "notes": [
-    "All nine architectures are included using the same verification pass.",
+    "All eight architecture values are included using the same verification pass;",
+    "llm_only contributes two suite/config pairs, so its row count is 200.",
     "llm_only and other no-citation configurations can still have verifiable path/symbol claims; citation coverage is separate.",
     "The comparison is descriptive and does not estimate human answer accuracy."
   ]

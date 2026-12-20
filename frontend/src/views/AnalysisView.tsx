@@ -11,6 +11,7 @@ import {
   semanticSearchRepository,
   searchRepositoryCode,
 } from '../services/repositoryApi.ts'
+import { preferredRepository } from '../services/repositorySelection.ts'
 import type {
   RepositoryMetadata,
   RAGResponse,
@@ -36,7 +37,7 @@ export function AnalysisView() {
       .then(items => {
         if (!active) return
         setRepositories(items)
-        if (items.length > 0) setRepositoryId(items[0].id)
+        setRepositoryId(preferredRepository(items)?.id ?? '')
       })
       .catch(err => {
         if (active) {

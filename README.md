@@ -174,6 +174,8 @@ npm run test
 
 Most backend tests do not require live AI services and mock provider boundaries; the MCP `explain_code` test uses local Ollama and skips if it is unavailable. The MCP suite also uses a real stdio client and an authorized Streamable HTTP client with bearer-token rejection. The frontend build type-checks and bundles the app, oxlint is clean, and Vitest covers the dashboard and validation views.
 
+Final Phase 9 check: full backend 241 passed, frontend 27/27 Vitest with clean lint and a successful 2914-module production build, 64 browser captures with no console errors or horizontal overflow, and 25/25 interaction checks (theme, graph controls/search, MCP status, review save/CSV/cleanup back to 900 pending, search, grounded Assistant answer, Activity/Settings, mobile menu/Escape, skip link). The live dashboard is 900/900 with 0 error rows; the review DB is empty after the smoke cleanup; no push/merge/deploy was performed. See `docs/screenshots/VERIFICATION.md`, `docs/phase9-acceptance/README.md`, and `docs/RELEASE_NOTES.md` for scope, verification, and known limitations.
+
 ### Retrieval evaluation
 
 Run a measured, repository-scoped hybrid retrieval case against a repository already imported and indexed on this machine:

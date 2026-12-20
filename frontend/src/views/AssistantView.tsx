@@ -11,6 +11,7 @@ import {
   indexRepositoryEmbeddings,
   getProviderStatus,
 } from '../services/repositoryApi.ts'
+import { preferredRepository } from '../services/repositorySelection.ts'
 import type {
   RAGResponse,
   ProviderStatus,
@@ -33,6 +34,10 @@ export function AssistantView() {
   const [providerError, setProviderError] = useState('')
   const [indexing, setIndexing] = useState(false)
   const [showVerification, setShowVerification] = useState(false)
+  const comparisonAvailable = Boolean(
+    providerStatus?.openai_configured && providerStatus?.llm_available,
+  )
+  const comparisonActive = comparisonMode && comparisonAvailable
 
   useEffect(() => {
     let active = true
@@ -40,7 +45,7 @@ export function AssistantView() {
       .then(items => {
         if (!active) return
         setRepositories(items)
-        if (items.length > 0) setRepositoryId(items[0].id)
+        if (items.length > 0) setRepositoryId(preferredRepository(items)?.id ?? '')
       })
       .catch(err => {
         if (active) setError(err instanceof Error ? err.message : 'Unable to load repositories.')
@@ -83,7 +88,7 @@ export function AssistantView() {
     setResponse(null)
     setComparisonResponse(null)
     try {
-      if (comparisonMode) {
+      if (comparisonActive) {
         await runComparison()
       } else {
         await runQuery(selectedProvider)
@@ -229,17 +234,32 @@ export function AssistantView() {
             <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '12px', color: 'var(--muted)' }}>
               <input
                 type="checkbox"
-                checked={comparisonMode}
+                checked={comparisonActive}
+                disabled={!comparisonAvailable}
                 onChange={() => {
                   setComparisonMode(!comparisonMode)
                   setResponse(null)
                   setComparisonResponse(null)
                 }}
               />
-              <span style={{ cursor: 'pointer' }} onClick={() => setComparisonMode(!comparisonMode)}>
+              <span
+                style={{ cursor: comparisonAvailable ? 'pointer' : 'not-allowed' }}
+                onClick={() => {
+                  if (comparisonAvailable) {
+                    setComparisonMode(!comparisonMode)
+                    setResponse(null)
+                    setComparisonResponse(null)
+                  }
+                }}
+              >
                 Model comparison
               </span>
             </label>
+            {!comparisonAvailable && (
+              <span className="muted" style={{ fontSize: 11 }}>
+                Comparison needs Ollama + OpenAI; only Ollama is available here.
+              </span>
+            )}
             <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '12px', color: 'var(--muted)' }}>
               <input
                 type="checkbox"
@@ -262,7 +282,7 @@ export function AssistantView() {
               />
             ) : (
               <>
-                {comparisonMode && comparisonResponse ? (
+                {comparisonActive && comparisonResponse ? (
                   <div className="split">
                     <div className="surface pane">
                       <div style={{ fontSize: '11px', color: 'var(--muted)', marginBottom: 8 }}>Local Ollama</div>
@@ -296,7 +316,7 @@ export function AssistantView() {
               disabled={!repositoryId || message.trim().length < 2 || sending}
             >
               {sending && <LoaderCircle size={15} className="repo-spinner" />}
-              {comparisonMode ? 'Compare models' : 'Send'}
+              {comparisonActive ? 'Compare models' : 'Send'}
             </button>
           </form>
         </section>

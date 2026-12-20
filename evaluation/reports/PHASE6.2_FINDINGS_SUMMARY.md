@@ -10,4 +10,4 @@ Complete: true. Generated: 2026-12-20T09:57:50Z.
 - Known issues: cu-002 versioned correction; am-001 and am-003 are open-ended items with empty reference paths (0.0 recall is a reference gap, not abstention); re-export/`__init__.py` verifier fixes; adaptive retry citation merge. See the full report and dashboard.
 - Limitations: incomplete/partial state is labeled; bootstrap CIs; n=100 with 80 dev/20 held-out; no human/significance testing; Ollama token usage is zero; full run must complete before final claims.
 
-Full report: `C:\Users\sreet\CodeForge-AI\evaluation\reports\PHASE6.2_phase6.2_REPORT.md`. JSON: `evaluation\results\phase6.2\phase62_report.json`.
+Full report: `evaluation/reports/PHASE6.2_phase6.2_REPORT.md`. JSON: `evaluation/results/phase6.2/phase62_report.json`.

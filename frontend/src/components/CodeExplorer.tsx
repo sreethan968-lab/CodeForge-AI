@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowLeft,
   Braces,
@@ -9,8 +9,11 @@ import {
 } from 'lucide-react'
 
 import { FileTree } from './FileTree.tsx'
-import { CodeViewer } from './CodeViewer.tsx'
 import { buildFileTree } from '../services/fileTree.ts'
+
+const CodeViewer = lazy(() =>
+  import('./CodeViewer.tsx').then((module) => ({ default: module.CodeViewer })),
+)
 
 import {
   getRepositoryFileStructure,
@@ -498,14 +501,23 @@ function CodeExplorerSession({
         </aside>
 
         <div className="explorer-main">
-          <CodeViewer
-            key={`${repository.id}:${selectedFile?.path ?? ''}`}
-            file={selectedFile}
-            content={content}
-            loading={loadingContent}
-            error={contentError}
-            focusRequest={structureRequest}
-          />
+          <Suspense
+            fallback={
+              <div className="viewer-empty">
+                <h3>Loading code viewer</h3>
+                <p>Preparing the syntax-highlighted source view.</p>
+              </div>
+            }
+          >
+            <CodeViewer
+              key={`${repository.id}:${selectedFile?.path ?? ''}`}
+              file={selectedFile}
+              content={content}
+              loading={loadingContent}
+              error={contentError}
+              focusRequest={structureRequest}
+            />
+          </Suspense>
           <section className="structure-panel" aria-label="Code symbols">
             <header className="structure-header">
               <div>

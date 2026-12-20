@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+
+import { useTheme } from '../theme/useTheme.ts'
 import { AlertTriangle, Download } from 'lucide-react'
 
 import '../styles/research.css'
@@ -325,9 +327,7 @@ export function ResearchDashboardView() {
   const [selectedRow, setSelectedRow] = useState<QuestionSummary | null>(null)
   const [pauseBusy, setPauseBusy] = useState(false)
   const [pauseOverride, setPauseOverride] = useState<boolean | null>(null)
-  const [theme, setTheme] = useState<'light' | 'dark'>(() =>
-    window.localStorage.getItem('codeforge-research-theme') === 'light' ? 'light' : 'dark',
-  )
+  const { theme, toggleTheme } = useTheme()
   const initialQuery = useRef(experimentQuery)
 
   useEffect(() => {
@@ -510,14 +510,7 @@ export function ResearchDashboardView() {
             {payload?.scope.is_preliminary ? 'Preliminary n=30' : 'Final Phase 6.2'}
             {payload && !payload.scope.complete ? ' · partial' : ''}
           </span>
-          <ThemeToggle
-            theme={theme}
-            onToggle={() => {
-              const next = theme === 'dark' ? 'light' : 'dark'
-              setTheme(next)
-              window.localStorage.setItem('codeforge-research-theme', next)
-            }}
-          />
+          <ThemeToggle theme={theme} onToggle={toggleTheme} />
           <button
             type="button"
             className="research-small-button"

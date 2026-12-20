@@ -774,12 +774,33 @@ def _build_graph_uncached(repository_id: str) -> GraphData:
     )
 
 
+def _dedupe_graph(graph: GraphData) -> GraphData:
+    seen: set[tuple[str, str, object, bool]] = set()
+    edges = []
+    for edge in graph.edges:
+        key = (edge.source, edge.target, edge.type, edge.resolved)
+        if key in seen:
+            continue
+        seen.add(key)
+        edges.append(edge)
+    resolved = sum(1 for edge in edges if edge.resolved)
+    stats = graph.stats.model_copy(
+        update={
+            "edge_count": len(edges),
+            "resolved_edge_count": resolved,
+            "unresolved_edge_count": len(edges) - resolved,
+        }
+    )
+    return graph.model_copy(update={"edges": edges, "stats": stats})
+
+
 def build_graph(repository_id: str) -> GraphData:
     """Return a revision-aware graph, rebuilding only when the tree changes.
 
     The cache is stored separately from the research metadata database. The key
     includes the HEAD commit and every indexed file object ID, so a refresh that
-    changes any blob cannot reuse the old graph.
+    changes any blob cannot reuse the old graph. Duplicate graph edges are
+    collapsed so the visualization and reported counts remain consistent.
     """
 
     repository = get_repository(repository_id)
@@ -790,10 +811,13 @@ def build_graph(repository_id: str) -> GraphData:
     revision = graph_revision(repository_id, repository.head_commit, files)
     cached = get_cached_graph(repository_id, revision)
     if cached is not None:
-        cached.cache_source = "cache"
-        return cached
+        deduped = _dedupe_graph(cached)
+        if len(deduped.edges) != len(cached.edges):
+            save_graph(deduped, revision)
+        deduped.cache_source = "cache"
+        return deduped
 
-    graph = _build_graph_uncached(repository_id)
+    graph = _dedupe_graph(_build_graph_uncached(repository_id))
     graph.head_commit = repository.head_commit
     graph.cache_source = "build"
     save_graph(graph, revision)
