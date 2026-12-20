@@ -1,0 +1,3236 @@
+{
+  "generated_at": "2026-12-20T00:00:00Z",
+  "phase": "phase6.3",
+  "source_results": "evaluation/results/phase6.2 (900 committed rows)",
+  "benchmarks_rerun": false,
+  "resampling_unit": "question_id",
+  "bootstrap_iterations": 2000,
+  "seed": 20261220,
+  "confidence": 0.95,
+  "pairs": [
+    "adaptive_vs_hybrid",
+    "full_adaptive_vs_adaptive",
+    "hybrid_no_verify_vs_hybrid",
+    "semantic_only_vs_semantic_rag",
+    "lexical_only_vs_hybrid",
+    "llm_only_vs_hybrid"
+  ],
+  "metrics": [
+    "reference_recall",
+    "recall_at_k",
+    "mrr",
+    "citation_precision",
+    "abstention_correct",
+    "wall_ms",
+    "retrieval_ms",
+    "generation_ms",
+    "retry_count",
+    "unsupported_claim_rate"
+  ],
+  "results": [
+    {
+      "pair_id": "adaptive_vs_hybrid",
+      "pair_description": "adaptive_hybrid_verified vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "development",
+      "metric": "reference_recall",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 0.502084,
+      "mean_b": 0.502084,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "adaptive_vs_hybrid",
+      "pair_description": "adaptive_hybrid_verified vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "development",
+      "metric": "recall_at_k",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 0.483334,
+      "mean_b": 0.502084,
+      "raw_difference_b_minus_a": 0.01875,
+      "mean_benefit_positive_b_better": 0.01875,
+      "ci_low": 0.0,
+      "ci_high": 0.05,
+      "classification": "inconclusive",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "adaptive_vs_hybrid",
+      "pair_description": "adaptive_hybrid_verified vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "development",
+      "metric": "mrr",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 0.343257,
+      "mean_b": 0.444494,
+      "raw_difference_b_minus_a": 0.101236,
+      "mean_benefit_positive_b_better": 0.101236,
+      "ci_low": 0.033082,
+      "ci_high": 0.170749,
+      "classification": "improvement",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "adaptive_vs_hybrid",
+      "pair_description": "adaptive_hybrid_verified vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "development",
+      "metric": "citation_precision",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 1.0,
+      "mean_b": 1.0,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "adaptive_vs_hybrid",
+      "pair_description": "adaptive_hybrid_verified vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "development",
+      "metric": "abstention_correct",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 0.9125,
+      "mean_b": 0.8375,
+      "raw_difference_b_minus_a": -0.075,
+      "mean_benefit_positive_b_better": -0.075,
+      "ci_low": -0.175,
+      "ci_high": 0.025,
+      "classification": "inconclusive",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "adaptive_vs_hybrid",
+      "pair_description": "adaptive_hybrid_verified vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "development",
+      "metric": "wall_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 27361.363087,
+      "mean_b": 22801.5442,
+      "raw_difference_b_minus_a": -4559.818887,
+      "mean_benefit_positive_b_better": 4559.818887,
+      "ci_low": 737.525095,
+      "ci_high": 8955.183878,
+      "classification": "improvement",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "adaptive_vs_hybrid",
+      "pair_description": "adaptive_hybrid_verified vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "development",
+      "metric": "retrieval_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 6197.319312,
+      "mean_b": 6410.728975,
+      "raw_difference_b_minus_a": 213.409663,
+      "mean_benefit_positive_b_better": -213.409663,
+      "ci_low": -402.35187,
+      "ci_high": -57.789162,
+      "classification": "degradation",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "adaptive_vs_hybrid",
+      "pair_description": "adaptive_hybrid_verified vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "development",
+      "metric": "generation_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 12427.1171,
+      "mean_b": 16123.904388,
+      "raw_difference_b_minus_a": 3696.787288,
+      "mean_benefit_positive_b_better": -3696.787288,
+      "ci_low": -5221.304469,
+      "ci_high": -2309.055656,
+      "classification": "degradation",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "adaptive_vs_hybrid",
+      "pair_description": "adaptive_hybrid_verified vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "development",
+      "metric": "retry_count",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 0.4875,
+      "mean_b": 0.0,
+      "raw_difference_b_minus_a": -0.4875,
+      "mean_benefit_positive_b_better": 0.4875,
+      "ci_low": 0.3,
+      "ci_high": 0.675,
+      "classification": "improvement",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "adaptive_vs_hybrid",
+      "pair_description": "adaptive_hybrid_verified vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "held_out",
+      "metric": "reference_recall",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.691665,
+      "mean_b": 0.691665,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "adaptive_vs_hybrid",
+      "pair_description": "adaptive_hybrid_verified vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "held_out",
+      "metric": "recall_at_k",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.691665,
+      "mean_b": 0.691665,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "adaptive_vs_hybrid",
+      "pair_description": "adaptive_hybrid_verified vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "held_out",
+      "metric": "mrr",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.48541,
+      "mean_b": 0.562495,
+      "raw_difference_b_minus_a": 0.077085,
+      "mean_benefit_positive_b_better": 0.077085,
+      "ci_low": -0.05625,
+      "ci_high": 0.210472,
+      "classification": "inconclusive",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "adaptive_vs_hybrid",
+      "pair_description": "adaptive_hybrid_verified vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "held_out",
+      "metric": "citation_precision",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 1.0,
+      "mean_b": 1.0,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "adaptive_vs_hybrid",
+      "pair_description": "adaptive_hybrid_verified vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "held_out",
+      "metric": "abstention_correct",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.95,
+      "mean_b": 0.95,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "adaptive_vs_hybrid",
+      "pair_description": "adaptive_hybrid_verified vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "held_out",
+      "metric": "wall_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 21591.8297,
+      "mean_b": 24198.3045,
+      "raw_difference_b_minus_a": 2606.4748,
+      "mean_benefit_positive_b_better": -2606.4748,
+      "ci_low": -5192.320287,
+      "ci_high": -421.355949,
+      "classification": "degradation",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "adaptive_vs_hybrid",
+      "pair_description": "adaptive_hybrid_verified vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "held_out",
+      "metric": "retrieval_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 7023.45745,
+      "mean_b": 6999.60315,
+      "raw_difference_b_minus_a": -23.8543,
+      "mean_benefit_positive_b_better": 23.8543,
+      "ci_low": -89.847719,
+      "ci_high": 139.104006,
+      "classification": "inconclusive",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "adaptive_vs_hybrid",
+      "pair_description": "adaptive_hybrid_verified vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "held_out",
+      "metric": "generation_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 13622.1305,
+      "mean_b": 16939.8416,
+      "raw_difference_b_minus_a": 3317.7111,
+      "mean_benefit_positive_b_better": -3317.7111,
+      "ci_low": -5896.103312,
+      "ci_high": -1102.905491,
+      "classification": "degradation",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "adaptive_vs_hybrid",
+      "pair_description": "adaptive_hybrid_verified vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "held_out",
+      "metric": "retry_count",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.0,
+      "mean_b": 0.0,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "full_adaptive_vs_adaptive",
+      "pair_description": "full_adaptive_verified vs adaptive_hybrid_verified",
+      "a": {
+        "suite": "ablations",
+        "config": "full_adaptive_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "development",
+      "metric": "reference_recall",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 0.514584,
+      "mean_b": 0.502084,
+      "raw_difference_b_minus_a": -0.0125,
+      "mean_benefit_positive_b_better": -0.0125,
+      "ci_low": -0.03125,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "full_adaptive_vs_adaptive",
+      "pair_description": "full_adaptive_verified vs adaptive_hybrid_verified",
+      "a": {
+        "suite": "ablations",
+        "config": "full_adaptive_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "development",
+      "metric": "recall_at_k",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 0.483334,
+      "mean_b": 0.483334,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "full_adaptive_vs_adaptive",
+      "pair_description": "full_adaptive_verified vs adaptive_hybrid_verified",
+      "a": {
+        "suite": "ablations",
+        "config": "full_adaptive_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "development",
+      "metric": "mrr",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 0.299507,
+      "mean_b": 0.343257,
+      "raw_difference_b_minus_a": 0.04375,
+      "mean_benefit_positive_b_better": 0.04375,
+      "ci_low": 0.0125,
+      "ci_high": 0.080209,
+      "classification": "improvement",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "full_adaptive_vs_adaptive",
+      "pair_description": "full_adaptive_verified vs adaptive_hybrid_verified",
+      "a": {
+        "suite": "ablations",
+        "config": "full_adaptive_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "development",
+      "metric": "citation_precision",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 1.0,
+      "mean_b": 1.0,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "full_adaptive_vs_adaptive",
+      "pair_description": "full_adaptive_verified vs adaptive_hybrid_verified",
+      "a": {
+        "suite": "ablations",
+        "config": "full_adaptive_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "development",
+      "metric": "abstention_correct",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 0.8875,
+      "mean_b": 0.9125,
+      "raw_difference_b_minus_a": 0.025,
+      "mean_benefit_positive_b_better": 0.025,
+      "ci_low": -0.025,
+      "ci_high": 0.075,
+      "classification": "inconclusive",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "full_adaptive_vs_adaptive",
+      "pair_description": "full_adaptive_verified vs adaptive_hybrid_verified",
+      "a": {
+        "suite": "ablations",
+        "config": "full_adaptive_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "development",
+      "metric": "wall_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 27450.872612,
+      "mean_b": 27361.363087,
+      "raw_difference_b_minus_a": -89.509525,
+      "mean_benefit_positive_b_better": 89.509525,
+      "ci_low": -4141.064843,
+      "ci_high": 4576.964036,
+      "classification": "inconclusive",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "full_adaptive_vs_adaptive",
+      "pair_description": "full_adaptive_verified vs adaptive_hybrid_verified",
+      "a": {
+        "suite": "ablations",
+        "config": "full_adaptive_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "development",
+      "metric": "retrieval_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 6043.194625,
+      "mean_b": 6197.319312,
+      "raw_difference_b_minus_a": 154.124687,
+      "mean_benefit_positive_b_better": -154.124687,
+      "ci_low": -568.510664,
+      "ci_high": 620.281704,
+      "classification": "inconclusive",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "full_adaptive_vs_adaptive",
+      "pair_description": "full_adaptive_verified vs adaptive_hybrid_verified",
+      "a": {
+        "suite": "ablations",
+        "config": "full_adaptive_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "development",
+      "metric": "generation_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 9248.396037,
+      "mean_b": 12427.1171,
+      "raw_difference_b_minus_a": 3178.721062,
+      "mean_benefit_positive_b_better": -3178.721062,
+      "ci_low": -4658.853438,
+      "ci_high": -1518.568518,
+      "classification": "degradation",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "full_adaptive_vs_adaptive",
+      "pair_description": "full_adaptive_verified vs adaptive_hybrid_verified",
+      "a": {
+        "suite": "ablations",
+        "config": "full_adaptive_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "development",
+      "metric": "retry_count",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 0.6,
+      "mean_b": 0.4875,
+      "raw_difference_b_minus_a": -0.1125,
+      "mean_benefit_positive_b_better": 0.1125,
+      "ci_low": 0.0,
+      "ci_high": 0.2375,
+      "classification": "inconclusive",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "full_adaptive_vs_adaptive",
+      "pair_description": "full_adaptive_verified vs adaptive_hybrid_verified",
+      "a": {
+        "suite": "ablations",
+        "config": "full_adaptive_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "development",
+      "metric": "unsupported_claim_rate",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 69,
+      "mean_a": 0.167199,
+      "mean_b": 0.140928,
+      "raw_difference_b_minus_a": -0.026271,
+      "mean_benefit_positive_b_better": 0.026271,
+      "ci_low": -0.001912,
+      "ci_high": 0.055342,
+      "classification": "inconclusive",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "full_adaptive_vs_adaptive",
+      "pair_description": "full_adaptive_verified vs adaptive_hybrid_verified",
+      "a": {
+        "suite": "ablations",
+        "config": "full_adaptive_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "held_out",
+      "metric": "reference_recall",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.691665,
+      "mean_b": 0.691665,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "full_adaptive_vs_adaptive",
+      "pair_description": "full_adaptive_verified vs adaptive_hybrid_verified",
+      "a": {
+        "suite": "ablations",
+        "config": "full_adaptive_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "held_out",
+      "metric": "recall_at_k",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.691665,
+      "mean_b": 0.691665,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "full_adaptive_vs_adaptive",
+      "pair_description": "full_adaptive_verified vs adaptive_hybrid_verified",
+      "a": {
+        "suite": "ablations",
+        "config": "full_adaptive_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "held_out",
+      "metric": "mrr",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.48541,
+      "mean_b": 0.48541,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "full_adaptive_vs_adaptive",
+      "pair_description": "full_adaptive_verified vs adaptive_hybrid_verified",
+      "a": {
+        "suite": "ablations",
+        "config": "full_adaptive_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "held_out",
+      "metric": "citation_precision",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 1.0,
+      "mean_b": 1.0,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "full_adaptive_vs_adaptive",
+      "pair_description": "full_adaptive_verified vs adaptive_hybrid_verified",
+      "a": {
+        "suite": "ablations",
+        "config": "full_adaptive_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "held_out",
+      "metric": "abstention_correct",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.95,
+      "mean_b": 0.95,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "full_adaptive_vs_adaptive",
+      "pair_description": "full_adaptive_verified vs adaptive_hybrid_verified",
+      "a": {
+        "suite": "ablations",
+        "config": "full_adaptive_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "held_out",
+      "metric": "wall_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 18277.4246,
+      "mean_b": 21591.8297,
+      "raw_difference_b_minus_a": 3314.4051,
+      "mean_benefit_positive_b_better": -3314.4051,
+      "ci_low": -6362.567334,
+      "ci_high": 1179.182127,
+      "classification": "inconclusive",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "full_adaptive_vs_adaptive",
+      "pair_description": "full_adaptive_verified vs adaptive_hybrid_verified",
+      "a": {
+        "suite": "ablations",
+        "config": "full_adaptive_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "held_out",
+      "metric": "retrieval_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 6296.89395,
+      "mean_b": 7023.45745,
+      "raw_difference_b_minus_a": 726.5635,
+      "mean_benefit_positive_b_better": -726.5635,
+      "ci_low": -994.978979,
+      "ci_high": -473.950326,
+      "classification": "degradation",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "full_adaptive_vs_adaptive",
+      "pair_description": "full_adaptive_verified vs adaptive_hybrid_verified",
+      "a": {
+        "suite": "ablations",
+        "config": "full_adaptive_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "held_out",
+      "metric": "generation_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 9523.57045,
+      "mean_b": 13622.1305,
+      "raw_difference_b_minus_a": 4098.56005,
+      "mean_benefit_positive_b_better": -4098.56005,
+      "ci_low": -5607.292601,
+      "ci_high": -2558.190316,
+      "classification": "degradation",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "full_adaptive_vs_adaptive",
+      "pair_description": "full_adaptive_verified vs adaptive_hybrid_verified",
+      "a": {
+        "suite": "ablations",
+        "config": "full_adaptive_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "held_out",
+      "metric": "retry_count",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.05,
+      "mean_b": 0.0,
+      "raw_difference_b_minus_a": -0.05,
+      "mean_benefit_positive_b_better": 0.05,
+      "ci_low": 0.0,
+      "ci_high": 0.15,
+      "classification": "inconclusive",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "full_adaptive_vs_adaptive",
+      "pair_description": "full_adaptive_verified vs adaptive_hybrid_verified",
+      "a": {
+        "suite": "ablations",
+        "config": "full_adaptive_verified"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "adaptive_hybrid_verified"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "held_out",
+      "metric": "unsupported_claim_rate",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.083415,
+      "mean_b": 0.06771,
+      "raw_difference_b_minus_a": -0.015705,
+      "mean_benefit_positive_b_better": 0.015705,
+      "ci_low": -0.026273,
+      "ci_high": 0.066978,
+      "classification": "inconclusive",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "hybrid_no_verify_vs_hybrid",
+      "pair_description": "hybrid_no_verify vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "hybrid_no_verify"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "development",
+      "metric": "reference_recall",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 0.502084,
+      "mean_b": 0.502084,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "hybrid_no_verify_vs_hybrid",
+      "pair_description": "hybrid_no_verify vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "hybrid_no_verify"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "development",
+      "metric": "recall_at_k",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 0.502084,
+      "mean_b": 0.502084,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "hybrid_no_verify_vs_hybrid",
+      "pair_description": "hybrid_no_verify vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "hybrid_no_verify"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "development",
+      "metric": "mrr",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 0.444494,
+      "mean_b": 0.444494,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "hybrid_no_verify_vs_hybrid",
+      "pair_description": "hybrid_no_verify vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "hybrid_no_verify"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "development",
+      "metric": "citation_precision",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 1.0,
+      "mean_b": 1.0,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "hybrid_no_verify_vs_hybrid",
+      "pair_description": "hybrid_no_verify vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "hybrid_no_verify"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "development",
+      "metric": "abstention_correct",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 0.8375,
+      "mean_b": 0.8375,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "hybrid_no_verify_vs_hybrid",
+      "pair_description": "hybrid_no_verify vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "hybrid_no_verify"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "development",
+      "metric": "wall_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 17862.390875,
+      "mean_b": 22801.5442,
+      "raw_difference_b_minus_a": 4939.153325,
+      "mean_benefit_positive_b_better": -4939.153325,
+      "ci_low": -6004.779542,
+      "ci_high": -3876.28454,
+      "classification": "degradation",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "hybrid_no_verify_vs_hybrid",
+      "pair_description": "hybrid_no_verify vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "hybrid_no_verify"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "development",
+      "metric": "retrieval_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 0.0,
+      "mean_b": 6410.728975,
+      "raw_difference_b_minus_a": 6410.728975,
+      "mean_benefit_positive_b_better": -6410.728975,
+      "ci_low": -6962.511492,
+      "ci_high": -5840.010361,
+      "classification": "degradation",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "hybrid_no_verify_vs_hybrid",
+      "pair_description": "hybrid_no_verify vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "hybrid_no_verify"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "development",
+      "metric": "generation_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 11205.370263,
+      "mean_b": 16123.904388,
+      "raw_difference_b_minus_a": 4918.534125,
+      "mean_benefit_positive_b_better": -4918.534125,
+      "ci_low": -5954.802266,
+      "ci_high": -3870.422093,
+      "classification": "degradation",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "hybrid_no_verify_vs_hybrid",
+      "pair_description": "hybrid_no_verify vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "hybrid_no_verify"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "development",
+      "metric": "retry_count",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 0.0,
+      "mean_b": 0.0,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "hybrid_no_verify_vs_hybrid",
+      "pair_description": "hybrid_no_verify vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "hybrid_no_verify"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "held_out",
+      "metric": "reference_recall",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.691665,
+      "mean_b": 0.691665,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "hybrid_no_verify_vs_hybrid",
+      "pair_description": "hybrid_no_verify vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "hybrid_no_verify"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "held_out",
+      "metric": "recall_at_k",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.691665,
+      "mean_b": 0.691665,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "hybrid_no_verify_vs_hybrid",
+      "pair_description": "hybrid_no_verify vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "hybrid_no_verify"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "held_out",
+      "metric": "mrr",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.562495,
+      "mean_b": 0.562495,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "hybrid_no_verify_vs_hybrid",
+      "pair_description": "hybrid_no_verify vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "hybrid_no_verify"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "held_out",
+      "metric": "citation_precision",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 1.0,
+      "mean_b": 1.0,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "hybrid_no_verify_vs_hybrid",
+      "pair_description": "hybrid_no_verify vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "hybrid_no_verify"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "held_out",
+      "metric": "abstention_correct",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.95,
+      "mean_b": 0.95,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "hybrid_no_verify_vs_hybrid",
+      "pair_description": "hybrid_no_verify vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "hybrid_no_verify"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "held_out",
+      "metric": "wall_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 17034.5284,
+      "mean_b": 24198.3045,
+      "raw_difference_b_minus_a": 7163.7761,
+      "mean_benefit_positive_b_better": -7163.7761,
+      "ci_low": -9369.798461,
+      "ci_high": -5263.444431,
+      "classification": "degradation",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "hybrid_no_verify_vs_hybrid",
+      "pair_description": "hybrid_no_verify vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "hybrid_no_verify"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "held_out",
+      "metric": "retrieval_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.0,
+      "mean_b": 6999.60315,
+      "raw_difference_b_minus_a": 6999.60315,
+      "mean_benefit_positive_b_better": -6999.60315,
+      "ci_low": -7364.207127,
+      "ci_high": -6416.74991,
+      "classification": "degradation",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "hybrid_no_verify_vs_hybrid",
+      "pair_description": "hybrid_no_verify vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "hybrid_no_verify"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "held_out",
+      "metric": "generation_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 9790.0906,
+      "mean_b": 16939.8416,
+      "raw_difference_b_minus_a": 7149.751,
+      "mean_benefit_positive_b_better": -7149.751,
+      "ci_low": -9290.0461,
+      "ci_high": -5305.610139,
+      "classification": "degradation",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "hybrid_no_verify_vs_hybrid",
+      "pair_description": "hybrid_no_verify vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "hybrid_no_verify"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "held_out",
+      "metric": "retry_count",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.0,
+      "mean_b": 0.0,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "semantic_only_vs_semantic_rag",
+      "pair_description": "semantic_only vs semantic_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "semantic_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "semantic_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "development",
+      "metric": "reference_recall",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 0.320832,
+      "mean_b": 0.320832,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "semantic_only_vs_semantic_rag",
+      "pair_description": "semantic_only vs semantic_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "semantic_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "semantic_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "development",
+      "metric": "recall_at_k",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 0.320832,
+      "mean_b": 0.320832,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "semantic_only_vs_semantic_rag",
+      "pair_description": "semantic_only vs semantic_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "semantic_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "semantic_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "development",
+      "metric": "mrr",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 0.180076,
+      "mean_b": 0.180076,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "semantic_only_vs_semantic_rag",
+      "pair_description": "semantic_only vs semantic_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "semantic_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "semantic_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "development",
+      "metric": "citation_precision",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 1.0,
+      "mean_b": 1.0,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "semantic_only_vs_semantic_rag",
+      "pair_description": "semantic_only vs semantic_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "semantic_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "semantic_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "development",
+      "metric": "abstention_correct",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 0.8375,
+      "mean_b": 0.8375,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "semantic_only_vs_semantic_rag",
+      "pair_description": "semantic_only vs semantic_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "semantic_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "semantic_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "development",
+      "metric": "wall_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 16092.24805,
+      "mean_b": 21653.5196,
+      "raw_difference_b_minus_a": 5561.27155,
+      "mean_benefit_positive_b_better": -5561.27155,
+      "ci_low": -6376.654017,
+      "ci_high": -4773.445644,
+      "classification": "degradation",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "semantic_only_vs_semantic_rag",
+      "pair_description": "semantic_only vs semantic_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "semantic_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "semantic_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "development",
+      "metric": "retrieval_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 0.0,
+      "mean_b": 5420.2942,
+      "raw_difference_b_minus_a": 5420.2942,
+      "mean_benefit_positive_b_better": -5420.2942,
+      "ci_low": -5911.989988,
+      "ci_high": -4921.689433,
+      "classification": "degradation",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "semantic_only_vs_semantic_rag",
+      "pair_description": "semantic_only vs semantic_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "semantic_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "semantic_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "development",
+      "metric": "generation_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 10347.115138,
+      "mean_b": 15963.77175,
+      "raw_difference_b_minus_a": 5616.656612,
+      "mean_benefit_positive_b_better": -5616.656612,
+      "ci_low": -6400.936779,
+      "ci_high": -4839.645534,
+      "classification": "degradation",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "semantic_only_vs_semantic_rag",
+      "pair_description": "semantic_only vs semantic_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "semantic_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "semantic_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "development",
+      "metric": "retry_count",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 0.0,
+      "mean_b": 0.0,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "semantic_only_vs_semantic_rag",
+      "pair_description": "semantic_only vs semantic_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "semantic_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "semantic_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "held_out",
+      "metric": "reference_recall",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.441665,
+      "mean_b": 0.441665,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "semantic_only_vs_semantic_rag",
+      "pair_description": "semantic_only vs semantic_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "semantic_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "semantic_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "held_out",
+      "metric": "recall_at_k",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.441665,
+      "mean_b": 0.441665,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "semantic_only_vs_semantic_rag",
+      "pair_description": "semantic_only vs semantic_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "semantic_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "semantic_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "held_out",
+      "metric": "mrr",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.153035,
+      "mean_b": 0.153035,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "semantic_only_vs_semantic_rag",
+      "pair_description": "semantic_only vs semantic_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "semantic_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "semantic_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "held_out",
+      "metric": "citation_precision",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 1.0,
+      "mean_b": 1.0,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "semantic_only_vs_semantic_rag",
+      "pair_description": "semantic_only vs semantic_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "semantic_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "semantic_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "held_out",
+      "metric": "abstention_correct",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.95,
+      "mean_b": 0.95,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "semantic_only_vs_semantic_rag",
+      "pair_description": "semantic_only vs semantic_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "semantic_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "semantic_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "held_out",
+      "metric": "wall_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 15575.2828,
+      "mean_b": 22801.3975,
+      "raw_difference_b_minus_a": 7226.1147,
+      "mean_benefit_positive_b_better": -7226.1147,
+      "ci_low": -10275.096624,
+      "ci_high": -4741.25605,
+      "classification": "degradation",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "semantic_only_vs_semantic_rag",
+      "pair_description": "semantic_only vs semantic_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "semantic_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "semantic_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "held_out",
+      "metric": "retrieval_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.0,
+      "mean_b": 6067.0317,
+      "raw_difference_b_minus_a": 6067.0317,
+      "mean_benefit_positive_b_better": -6067.0317,
+      "ci_low": -6424.7095,
+      "ci_high": -5521.090188,
+      "classification": "degradation",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "semantic_only_vs_semantic_rag",
+      "pair_description": "semantic_only vs semantic_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "semantic_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "semantic_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "held_out",
+      "metric": "generation_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 9040.62715,
+      "mean_b": 16479.95825,
+      "raw_difference_b_minus_a": 7439.3311,
+      "mean_benefit_positive_b_better": -7439.3311,
+      "ci_low": -10427.563309,
+      "ci_high": -4975.845664,
+      "classification": "degradation",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "semantic_only_vs_semantic_rag",
+      "pair_description": "semantic_only vs semantic_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "semantic_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "semantic_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "held_out",
+      "metric": "retry_count",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.0,
+      "mean_b": 0.0,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "lexical_only_vs_hybrid",
+      "pair_description": "lexical_only vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "lexical_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "development",
+      "metric": "reference_recall",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 0.327084,
+      "mean_b": 0.502084,
+      "raw_difference_b_minus_a": 0.175,
+      "mean_benefit_positive_b_better": 0.175,
+      "ci_low": 0.089584,
+      "ci_high": 0.260472,
+      "classification": "improvement",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "lexical_only_vs_hybrid",
+      "pair_description": "lexical_only vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "lexical_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "development",
+      "metric": "recall_at_k",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 0.327084,
+      "mean_b": 0.502084,
+      "raw_difference_b_minus_a": 0.175,
+      "mean_benefit_positive_b_better": 0.175,
+      "ci_low": 0.089585,
+      "ci_high": 0.262499,
+      "classification": "improvement",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "lexical_only_vs_hybrid",
+      "pair_description": "lexical_only vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "lexical_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "development",
+      "metric": "mrr",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 0.146487,
+      "mean_b": 0.444494,
+      "raw_difference_b_minus_a": 0.298006,
+      "mean_benefit_positive_b_better": 0.298006,
+      "ci_low": 0.215858,
+      "ci_high": 0.383517,
+      "classification": "improvement",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "lexical_only_vs_hybrid",
+      "pair_description": "lexical_only vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "lexical_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "development",
+      "metric": "citation_precision",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 1.0,
+      "mean_b": 1.0,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "lexical_only_vs_hybrid",
+      "pair_description": "lexical_only vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "lexical_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "development",
+      "metric": "abstention_correct",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 0.8375,
+      "mean_b": 0.8375,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "lexical_only_vs_hybrid",
+      "pair_description": "lexical_only vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "lexical_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "development",
+      "metric": "wall_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 7782.781025,
+      "mean_b": 22801.5442,
+      "raw_difference_b_minus_a": 15018.763175,
+      "mean_benefit_positive_b_better": -15018.763175,
+      "ci_low": -16700.295945,
+      "ci_high": -13369.918003,
+      "classification": "degradation",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "lexical_only_vs_hybrid",
+      "pair_description": "lexical_only vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "lexical_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "development",
+      "metric": "retrieval_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 0.0,
+      "mean_b": 6410.728975,
+      "raw_difference_b_minus_a": 6410.728975,
+      "mean_benefit_positive_b_better": -6410.728975,
+      "ci_low": -6968.643018,
+      "ci_high": -5862.220457,
+      "classification": "degradation",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "lexical_only_vs_hybrid",
+      "pair_description": "lexical_only vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "lexical_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "development",
+      "metric": "generation_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 6685.852225,
+      "mean_b": 16123.904388,
+      "raw_difference_b_minus_a": 9438.052163,
+      "mean_benefit_positive_b_better": -9438.052163,
+      "ci_low": -11128.505116,
+      "ci_high": -7833.319697,
+      "classification": "degradation",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "lexical_only_vs_hybrid",
+      "pair_description": "lexical_only vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "lexical_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "development",
+      "metric": "retry_count",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 0.0,
+      "mean_b": 0.0,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "lexical_only_vs_hybrid",
+      "pair_description": "lexical_only vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "lexical_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "held_out",
+      "metric": "reference_recall",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.591665,
+      "mean_b": 0.691665,
+      "raw_difference_b_minus_a": 0.1,
+      "mean_benefit_positive_b_better": 0.1,
+      "ci_low": 0.0,
+      "ci_high": 0.25,
+      "classification": "inconclusive",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "lexical_only_vs_hybrid",
+      "pair_description": "lexical_only vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "lexical_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "held_out",
+      "metric": "recall_at_k",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.591665,
+      "mean_b": 0.691665,
+      "raw_difference_b_minus_a": 0.1,
+      "mean_benefit_positive_b_better": 0.1,
+      "ci_low": 0.0,
+      "ci_high": 0.25,
+      "classification": "inconclusive",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "lexical_only_vs_hybrid",
+      "pair_description": "lexical_only vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "lexical_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "held_out",
+      "metric": "mrr",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.387145,
+      "mean_b": 0.562495,
+      "raw_difference_b_minus_a": 0.17535,
+      "mean_benefit_positive_b_better": 0.17535,
+      "ci_low": 0.001639,
+      "ci_high": 0.373467,
+      "classification": "improvement",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "lexical_only_vs_hybrid",
+      "pair_description": "lexical_only vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "lexical_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "held_out",
+      "metric": "citation_precision",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 1.0,
+      "mean_b": 1.0,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "lexical_only_vs_hybrid",
+      "pair_description": "lexical_only vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "lexical_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "held_out",
+      "metric": "abstention_correct",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.95,
+      "mean_b": 0.95,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "lexical_only_vs_hybrid",
+      "pair_description": "lexical_only vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "lexical_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "held_out",
+      "metric": "wall_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 7756.72665,
+      "mean_b": 24198.3045,
+      "raw_difference_b_minus_a": 16441.57785,
+      "mean_benefit_positive_b_better": -16441.57785,
+      "ci_low": -20057.661694,
+      "ci_high": -13121.020896,
+      "classification": "degradation",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "lexical_only_vs_hybrid",
+      "pair_description": "lexical_only vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "lexical_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "held_out",
+      "metric": "retrieval_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.0,
+      "mean_b": 6999.60315,
+      "raw_difference_b_minus_a": 6999.60315,
+      "mean_benefit_positive_b_better": -6999.60315,
+      "ci_low": -7365.65773,
+      "ci_high": -6396.248431,
+      "classification": "degradation",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "lexical_only_vs_hybrid",
+      "pair_description": "lexical_only vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "lexical_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "held_out",
+      "metric": "generation_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 6700.4588,
+      "mean_b": 16939.8416,
+      "raw_difference_b_minus_a": 10239.3828,
+      "mean_benefit_positive_b_better": -10239.3828,
+      "ci_low": -13785.303019,
+      "ci_high": -6967.696955,
+      "classification": "degradation",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "lexical_only_vs_hybrid",
+      "pair_description": "lexical_only vs hybrid_rag",
+      "a": {
+        "suite": "ablations",
+        "config": "lexical_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "held_out",
+      "metric": "retry_count",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.0,
+      "mean_b": 0.0,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "llm_only_vs_hybrid",
+      "pair_description": "benchmark/llm_only vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "llm_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "development",
+      "metric": "reference_recall",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 0.0,
+      "mean_b": 0.502084,
+      "raw_difference_b_minus_a": 0.502084,
+      "mean_benefit_positive_b_better": 0.502084,
+      "ci_low": 0.404114,
+      "ci_high": 0.606303,
+      "classification": "improvement",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "llm_only_vs_hybrid",
+      "pair_description": "benchmark/llm_only vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "llm_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "development",
+      "metric": "recall_at_k",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 0.0,
+      "mean_b": 0.502084,
+      "raw_difference_b_minus_a": 0.502084,
+      "mean_benefit_positive_b_better": 0.502084,
+      "ci_low": 0.400001,
+      "ci_high": 0.606251,
+      "classification": "improvement",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "llm_only_vs_hybrid",
+      "pair_description": "benchmark/llm_only vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "llm_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "development",
+      "metric": "mrr",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 0.0,
+      "mean_b": 0.444494,
+      "raw_difference_b_minus_a": 0.444494,
+      "mean_benefit_positive_b_better": 0.444494,
+      "ci_low": 0.346716,
+      "ci_high": 0.544801,
+      "classification": "improvement",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "llm_only_vs_hybrid",
+      "pair_description": "benchmark/llm_only vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "llm_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "development",
+      "metric": "citation_precision",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 0.0,
+      "mean_b": 1.0,
+      "raw_difference_b_minus_a": 1.0,
+      "mean_benefit_positive_b_better": 1.0,
+      "ci_low": 1.0,
+      "ci_high": 1.0,
+      "classification": "improvement",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "llm_only_vs_hybrid",
+      "pair_description": "benchmark/llm_only vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "llm_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "development",
+      "metric": "abstention_correct",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 0.8375,
+      "mean_b": 0.8375,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "llm_only_vs_hybrid",
+      "pair_description": "benchmark/llm_only vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "llm_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "development",
+      "metric": "wall_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 9847.912362,
+      "mean_b": 22801.5442,
+      "raw_difference_b_minus_a": 12953.631838,
+      "mean_benefit_positive_b_better": -12953.631838,
+      "ci_low": -14593.737474,
+      "ci_high": -11435.918429,
+      "classification": "degradation",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "llm_only_vs_hybrid",
+      "pair_description": "benchmark/llm_only vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "llm_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "development",
+      "metric": "retrieval_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 0.0,
+      "mean_b": 6410.728975,
+      "raw_difference_b_minus_a": 6410.728975,
+      "mean_benefit_positive_b_better": -6410.728975,
+      "ci_low": -6951.197831,
+      "ci_high": -5868.248757,
+      "classification": "degradation",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "llm_only_vs_hybrid",
+      "pair_description": "benchmark/llm_only vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "llm_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "development",
+      "metric": "generation_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 9504.555325,
+      "mean_b": 16123.904388,
+      "raw_difference_b_minus_a": 6619.349063,
+      "mean_benefit_positive_b_better": -6619.349063,
+      "ci_low": -8289.589607,
+      "ci_high": -4956.936718,
+      "classification": "degradation",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "llm_only_vs_hybrid",
+      "pair_description": "benchmark/llm_only vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "llm_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "development",
+      "metric": "retry_count",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 80,
+      "mean_a": 0.0,
+      "mean_b": 0.0,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "ok"
+    },
+    {
+      "pair_id": "llm_only_vs_hybrid",
+      "pair_description": "benchmark/llm_only vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "llm_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "held_out",
+      "metric": "reference_recall",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.0,
+      "mean_b": 0.691665,
+      "raw_difference_b_minus_a": 0.691665,
+      "mean_benefit_positive_b_better": 0.691665,
+      "ci_low": 0.491665,
+      "ci_high": 0.875,
+      "classification": "improvement",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "llm_only_vs_hybrid",
+      "pair_description": "benchmark/llm_only vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "llm_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "held_out",
+      "metric": "recall_at_k",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.0,
+      "mean_b": 0.691665,
+      "raw_difference_b_minus_a": 0.691665,
+      "mean_benefit_positive_b_better": 0.691665,
+      "ci_low": 0.491457,
+      "ci_high": 0.866665,
+      "classification": "improvement",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "llm_only_vs_hybrid",
+      "pair_description": "benchmark/llm_only vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "llm_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "held_out",
+      "metric": "mrr",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.0,
+      "mean_b": 0.562495,
+      "raw_difference_b_minus_a": 0.562495,
+      "mean_benefit_positive_b_better": 0.562495,
+      "ci_low": 0.366665,
+      "ci_high": 0.74583,
+      "classification": "improvement",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "llm_only_vs_hybrid",
+      "pair_description": "benchmark/llm_only vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "llm_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "held_out",
+      "metric": "citation_precision",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.0,
+      "mean_b": 1.0,
+      "raw_difference_b_minus_a": 1.0,
+      "mean_benefit_positive_b_better": 1.0,
+      "ci_low": 1.0,
+      "ci_high": 1.0,
+      "classification": "improvement",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "llm_only_vs_hybrid",
+      "pair_description": "benchmark/llm_only vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "llm_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "B - A; higher is better",
+      "split": "held_out",
+      "metric": "abstention_correct",
+      "higher_is_better": true,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.95,
+      "mean_b": 0.95,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "llm_only_vs_hybrid",
+      "pair_description": "benchmark/llm_only vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "llm_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "held_out",
+      "metric": "wall_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 9246.6616,
+      "mean_b": 24198.3045,
+      "raw_difference_b_minus_a": 14951.6429,
+      "mean_benefit_positive_b_better": -14951.6429,
+      "ci_low": -19094.260984,
+      "ci_high": -10584.970107,
+      "classification": "degradation",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "llm_only_vs_hybrid",
+      "pair_description": "benchmark/llm_only vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "llm_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "held_out",
+      "metric": "retrieval_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.0,
+      "mean_b": 6999.60315,
+      "raw_difference_b_minus_a": 6999.60315,
+      "mean_benefit_positive_b_better": -6999.60315,
+      "ci_low": -7369.252368,
+      "ci_high": -6436.303779,
+      "classification": "degradation",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "llm_only_vs_hybrid",
+      "pair_description": "benchmark/llm_only vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "llm_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "held_out",
+      "metric": "generation_ms",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 8920.13535,
+      "mean_b": 16939.8416,
+      "raw_difference_b_minus_a": 8019.70625,
+      "mean_benefit_positive_b_better": -8019.70625,
+      "ci_low": -12281.69517,
+      "ci_high": -3681.541941,
+      "classification": "degradation",
+      "reliability": "small_held_out"
+    },
+    {
+      "pair_id": "llm_only_vs_hybrid",
+      "pair_description": "benchmark/llm_only vs hybrid_rag",
+      "a": {
+        "suite": "benchmark",
+        "config": "llm_only"
+      },
+      "b": {
+        "suite": "benchmark",
+        "config": "hybrid_rag"
+      },
+      "benefit_orientation": "A - B; lower is better",
+      "split": "held_out",
+      "metric": "retry_count",
+      "higher_is_better": false,
+      "resampling_unit": "question_id",
+      "bootstrap_iterations": 2000,
+      "confidence": 0.95,
+      "seed": 20261220,
+      "paired_questions": 20,
+      "mean_a": 0.0,
+      "mean_b": 0.0,
+      "raw_difference_b_minus_a": 0.0,
+      "mean_benefit_positive_b_better": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "classification": "inconclusive",
+      "reliability": "small_held_out"
+    }
+  ],
+  "summary": {
+    "comparisons": 110,
+    "improvement": 16,
+    "degradation": 31,
+    "inconclusive": 63,
+    "insufficient_pairs": 0,
+    "small_held_out": 55
+  },
+  "notes": [
+    "Unsupported claim rates are paired only for full_adaptive_vs_adaptive, the only pair where both configurations ran claim verification.",
+    "abstention_correct is the existing policy metric (correct abstention or correct answer), not ground-truth answer correctness.",
+    "Held-out has 20 questions per configuration; CIs are wide and reliability is labeled small_held_out.",
+    "No benchmark was rerun; the rows are the committed Phase 6.2 results."
+  ]
+}

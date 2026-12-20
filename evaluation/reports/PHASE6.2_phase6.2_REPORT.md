@@ -2,7 +2,7 @@
 
 > **COMPLETE.**
 
-- **Generated:** 2026-12-20T07:51:07Z
+- **Generated:** 2026-12-20T09:57:50Z
 - **Experiment:** `phase6.2` (query `None`, version `phase6.2`)
 - **State:** complete · **Progress:** 900 / 900 pairs (1.0000)
 - **Scope:** 100 questions · 9 suite/config pairs · 900 rows
@@ -107,7 +107,16 @@ Total flagged rows: **193** (12 false abstentions, 104 abstention misses, 92 uns
 
 Failure examples and per-config/reason breakdowns are in `summary.failures` and the dashboard. False abstentions and abstention misses are counted separately from unsupported/blocking claims and errors.
 
-## 6. Before/after vs Phase 6.1 after (n=30)
+## 6. Held-out metrics (reported separately)
+
+| Split | Rows | Errors | Abstained | Abstention acc. | Citation precision | Reference recall | Unsupported rate | Wall ms mean | Retry rows |
+|---|---|---|---|---|---|---|---|---|---|
+| development | 720 | 0 | 34 | 0.851 | 0.778 | 0.332 | 0.186 | 17766 | 47 |
+| held_out | 180 | 0 | 0 | 0.950 | 0.778 | 0.471 | 0.122 | 16217 | 1 |
+
+Held-out rows are reported separately and are not mixed into the main table; development/held-out counts use the same canonical valid rows and bootstrap logic.
+
+## 7. Before/after vs Phase 6.1 after (n=30)
 
 | Config | Metric | Before | After | Delta | 95% CI | Pairs |
 |---|---|---|---|---|---|---|
@@ -172,7 +181,7 @@ Failure examples and per-config/reason breakdowns are in `summary.failures` and 
 
 The comparison uses only common (question_id, config) pairs and paired bootstrap over question IDs. Phase 6.1 after is the 30-question frozen-index baseline; Phase 6.2 is the new experiment/version. Deltas are descriptive for the overlap and do not replace a full 100-question paired comparison.
 
-## 7. Known-issue investigation and corrections
+## 8. Known-issue investigation and corrections
 
 ### cu-002 dataset/snapshot mismatch
 
@@ -233,7 +242,7 @@ Missing/blocking counts are from the benchmark adaptive row (or the ablation row
 An abstention with zero missing/blocking can still be a policy outcome; inspect the answer and
 trace in the dashboard. The full/held-out results are authoritative once the experiment completes.
 
-## 8. Limitations
+## 9. Limitations
 
 - **Completeness/versioning:** this report is generated from the selected experiment. If the run
   is incomplete/partial, metrics are not final; regenerate after completion or after a paused

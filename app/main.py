@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field
 
 from app.api.routes import router
 from app.api.evaluation import router as evaluation_router
+from app.api.phase63 import router as phase63_router
 from app.api.repositories import router as repository_router
 from app.api.repository_files import router as file_router
 from app.core.config import settings
@@ -377,6 +378,7 @@ def create_app() -> FastAPI:
 
     app.include_router(router)
     app.include_router(evaluation_router)
+    app.include_router(phase63_router)
     app.include_router(repository_router)
     app.include_router(file_router)
 

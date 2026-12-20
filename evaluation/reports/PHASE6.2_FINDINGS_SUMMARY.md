@@ -1,7 +1,7 @@
 # PHASE 6.2 Findings Summary — phase6.2
 
 **COMPLETE** · 900 / 900 pairs (1.0000) · 900 rows · 100 questions.
-Complete: true. Generated: 2026-12-20T07:51:07Z.
+Complete: true. Generated: 2026-12-20T09:57:50Z.
 
 - Adaptive abstention: P 0.647 · R 0.786 · F1 0.710.
 - Overall reference recall 0.360 (0.329 to 0.390); unsupported claim rate 0.173 (0.147 to 0.200).

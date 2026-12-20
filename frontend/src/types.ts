@@ -14,6 +14,7 @@ export type ViewId =
   | 'analysis'
   | 'graph'
   | 'research'
+  | 'research-validation'
   | 'tests'
   | 'activity'
   | 'settings'

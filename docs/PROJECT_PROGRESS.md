@@ -217,10 +217,28 @@ Phase 6 — Academic Research Evaluation (in progress on branch feature/research
   the full 100-question benchmark is incomplete; n=30 is stratified, not proportional;
   no significance testing; the 20-example verifier set is superseded by the 156-example
   expansion; and `cu-002` is a dataset/snapshot mismatch.
-- Checkpoint: 2d3544c (preliminary n=30 evaluation and research artifacts). Phase 6.1
-  after-run artifacts, the expanded verifier evaluation, and the final regression/docs
-  updates are pending the local checkpoint commit. Full 100-question run and 630
-  configurations remain untouched; no push/merge/deploy.
+- Checkpoint: 2d3544c (preliminary n=30 evaluation and research artifacts). Subsequent
+  checkpoints include the Phase 6.1 after-run and expanded verifier, the full Phase 6.2 run
+  and reports, the Phase 7 dashboard verification, and the Phase 6.3 validation/review work.
+  Full 100-question run and 630 configurations remain untouched; no push/merge/deploy.
+
+Phase 6.3 — Independent validation and human answer-correctness review: verified the 900
+saved Phase 6.2 answers with the deterministic claim verifier (735 verified, 165 no-claims,
+0 errors; 3,518 claims: 2,430 supported, 179 contradicted, 909 insufficient; 564 rows with
+original counts absent, 5 verified original-vs-fresh disagreements), analyzed dataset quality
+(72/648 applicable, 28/252 flagged, 14 incomplete, 6 questions / 7 missing pinned paths),
+created and validated an isolated 36-question challenge set (24 difficult / 12 nonexistent),
+benchmarked cold/warm cache and graph behavior (NumPy absent, pure-Python fallback), ran
+paired question-level bootstrap validation (110 comparisons: 16 improvements, 31 degradations,
+63 inconclusive; 2,000 resamples, seed 20261220), and added a human review API/store plus a
+Research validation frontend view. Added a separate Phase 6.3 SQLite review store, rubric
+validation, CSV export, and frontend tests; the full backend suite passed 226/226 and the
+frontend suite/build/lint passed 22/22 with a clean lint and production build. A Playwright
+check rendered 25 queue rows with all summary/quality/statistical sections and no page errors.
+The Phase 6.2 report now reports development (720 rows) and held-out (180 rows) separately;
+live `workspace/codeforge.db` was restored from the frozen snapshot and matches SHA256
+`c5879c2c3b0517a5b64f7cd3974e2fe8ed0818b9b138cff70672d95ac24343a1`. No push/merge/deploy.
+Local tags `phase6.2-report` and `phase6.3` point to this checkpoint commit.
 
 Phase 7 — Research Dashboard: actual experiment results with baseline comparisons, hallucination
 statistics, retrieval metrics, citation accuracy, latency, failed examples, experiment history,

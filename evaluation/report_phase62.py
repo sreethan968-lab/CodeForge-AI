@@ -165,6 +165,26 @@ def _metric_table(payload: dict[str, Any]) -> list[str]:
     return lines
 
 
+def _split_table(payload: dict[str, Any]) -> list[str]:
+    summary = payload.get("summary", {})
+    splits = summary.get("by_split") or payload.get("by_split") or {}
+    lines = [
+        "| Split | Rows | Errors | Abstained | Abstention acc. | Citation precision | Reference recall | Unsupported rate | Wall ms mean | Retry rows |",
+        "|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for split in ("development", "held_out"):
+        data = splits.get(split) or {}
+        lines.append(
+            f"| {split} | {data.get('n', 0)} | {data.get('errors', 0)} | {data.get('abstained', 0)} | "
+            f"{_fmt(_estimate(data.get('abstention_accuracy')))} | "
+            f"{_fmt(_estimate(data.get('citation_precision_mean')))} | "
+            f"{_fmt(_estimate(data.get('reference_recall_mean')))} | "
+            f"{_fmt(_estimate(data.get('unsupported_claim_rate')))} | "
+            f"{_fmt(_estimate(data.get('wall_ms_mean')), 0)} | {data.get('retry_rows', 0)} |"
+        )
+    return lines
+
+
 def _failure_table(payload: dict[str, Any]) -> list[str]:
     failures = payload.get("summary", {}).get("failures", {})
     lines = [
@@ -221,6 +241,7 @@ def build_report(experiment: str) -> dict[str, Any]:
     )
 
     metric_lines = _metric_table(payload)
+    split_lines = _split_table(payload)
     comparison_lines = _comparison_table(payload)
     failure_lines = _failure_table(payload)
     known_lines = _known_issue_markdown(known)
@@ -333,13 +354,19 @@ wall ms mean {_fmt(_estimate(overall.get('wall_ms_mean')), 0)} ({_ci(overall.get
 
 Failure examples and per-config/reason breakdowns are in `summary.failures` and the dashboard. False abstentions and abstention misses are counted separately from unsupported/blocking claims and errors.
 
-## 6. Before/after vs Phase 6.1 after (n=30)
+## 6. Held-out metrics (reported separately)
+
+{chr(10).join(split_lines)}
+
+Held-out rows are reported separately and are not mixed into the main table; development/held-out counts use the same canonical valid rows and bootstrap logic.
+
+## 7. Before/after vs Phase 6.1 after (n=30)
 
 {chr(10).join(comparison_lines) if comparison_lines else 'No paired comparisons available.'}
 
 The comparison uses only common (question_id, config) pairs and paired bootstrap over question IDs. Phase 6.1 after is the 30-question frozen-index baseline; Phase 6.2 is the new experiment/version. Deltas are descriptive for the overlap and do not replace a full 100-question paired comparison.
 
-## 7. Known-issue investigation and corrections
+## 8. Known-issue investigation and corrections
 
 ### cu-002 dataset/snapshot mismatch
 
@@ -390,7 +417,7 @@ Missing/blocking counts are from the benchmark adaptive row (or the ablation row
 An abstention with zero missing/blocking can still be a policy outcome; inspect the answer and
 trace in the dashboard. The full/held-out results are authoritative once the experiment completes.
 
-## 8. Limitations
+## 9. Limitations
 
 - **Completeness/versioning:** this report is generated from the selected experiment. If the run
   is incomplete/partial, metrics are not final; regenerate after completion or after a paused
@@ -449,7 +476,7 @@ Full report: `{REPORTS / f'PHASE6.2_{safe}_REPORT.md'}`. JSON: `{json_path.relat
         encoding="utf-8",
     )
     full_path = REPORTS / f"PHASE6.2_{safe}_REPORT.md"
-    full_path.write_text(markdown, encoding="utf-8")
+    full_path.write_text(markdown.replace("\r\n", "\n"), encoding="utf-8", newline="\n")
 
     print(f"Wrote {json_path}")
     print(f"Wrote {full_path}")

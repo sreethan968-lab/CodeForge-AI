@@ -37,6 +37,17 @@ Local CORS defaults are limited to Vite origins. The Render API requires a stron
 | `app/agents/workflow_graph.py` | LangGraph retrieve/draft flow for debug, refactor, and test requests |
 | `app/services/workflow_storage.py` | Persist human review records, decisions, and the draft text |
 | `app/services/evaluation_service.py` | Report local workspace coverage counts |
+| `app/api/phase63.py` | Phase 6.3 summary, human review queue, decision, and CSV export API |
+| `evaluation/phase63/` | Saved-answer verification, dataset-quality analysis, isolated challenge data, cold/warm performance, paired bootstrap validation, and review API tests |
+| `frontend/src/views/ResearchValidationView.tsx` | Phase 6.3 validation dashboard, review queue, rubric/decision workflow, and CSV export |
+
+The Phase 6.3 review decisions are stored in a separate SQLite database at
+`evaluation/reviews/reviews.db` (table `reviews`, keyed by experiment/suite/question/
+architecture) so human answer-correctness labels remain distinct from the frozen retrieval
+index and from automated proxy scores. The review queue joins the 900 saved Phase 6.2 rows
+with fresh claim-verification evidence; it never writes proxy scores as human rubrics. The
+Phase 6.2 experiment artifacts remain under `evaluation/results/phase6.2/`, with the
+canonical report regenerated from the committed JSONL.
 
 ## Data and indexing
 

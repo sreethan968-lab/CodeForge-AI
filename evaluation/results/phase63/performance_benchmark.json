@@ -1,0 +1,188 @@
+{
+  "generated_at": "2026-12-20T00:00:00Z",
+  "phase": "phase6.3",
+  "repository": {
+    "name": "fastapi",
+    "repository_id": "e3cb8f5e78934ac38940244bf0d4020f",
+    "head_commit": "0f7b6fd38a70f53680cc4b78123873c41c6ae04a",
+    "indexed_files": 3291,
+    "embedding_rows": 13891
+  },
+  "method": {
+    "cold": "in-process embedding/BM25 caches cleared immediately before the call",
+    "warm": "same call with caches populated",
+    "query_embedding": "fixed existing embedding vector; generate_embedding replaced",
+    "qdrant": "disabled for the local hybrid benchmark",
+    "mocked_graph": "node call counts only; LLM/verification latency excluded",
+    "saved_rows": "actual Phase 6.2 wall/retrieval/generation means and retry counts"
+  },
+  "component_cold_warm": {
+    "score_embeddings": {
+      "label": "score_embeddings cold/warm",
+      "cold_ms": 4502.138,
+      "warm_ms": 4516.036,
+      "cold_warm_ratio": 0.9969,
+      "cold_ms_runs": [
+        3708.868,
+        4509.275,
+        4502.138
+      ],
+      "warm_ms_runs": [
+        4361.192,
+        4596.752,
+        4516.036
+      ],
+      "result_type": "list"
+    },
+    "bm25_index_search": {
+      "label": "BM25 index/search cold/warm",
+      "cold_ms": 4656.519,
+      "warm_ms": 569.372,
+      "cold_warm_ratio": 8.1783,
+      "cold_ms_runs": [
+        4814.538,
+        4656.519,
+        4552.077
+      ],
+      "warm_ms_runs": [
+        566.806,
+        691.966,
+        569.372
+      ],
+      "result_type": "list"
+    },
+    "hybrid_retrieval": {
+      "label": "hybrid retrieval cold/warm",
+      "cold_ms": 10998.302,
+      "warm_ms": 5423.62,
+      "cold_warm_ratio": 2.0279,
+      "cold_ms_runs": [
+        11063.77,
+        10998.302,
+        10736.241
+      ],
+      "warm_ms_runs": [
+        5423.62,
+        5404.929,
+        5627.493
+      ],
+      "result_type": "tuple"
+    },
+    "query_refine_targeted_retrieval": {
+      "label": "query refine/targeted retrieval cold/warm",
+      "cold_ms": 3865.061,
+      "warm_ms": 19.981,
+      "cold_warm_ratio": 193.4368,
+      "cold_ms_runs": [
+        4148.272,
+        3865.061,
+        3812.441
+      ],
+      "warm_ms_runs": [
+        21.003,
+        19.981,
+        18.384
+      ],
+      "result_type": "dict"
+    }
+  },
+  "embedding_score_cache": {
+    "numpy_available": false,
+    "cache_entries_after_measurement": 0,
+    "engaged": false,
+    "note": "The matrix path is skipped when NumPy is unavailable; the pure-Python fallback is used."
+  },
+  "mocked_graph_calls": {
+    "initial_sufficient": {
+      "calls": {
+        "retrieve": 1,
+        "synthesize": 1,
+        "verify": 1
+      },
+      "wall_ms": 4.295
+    },
+    "adaptive_max_retries": {
+      "calls": {
+        "retrieve": 3,
+        "synthesize": 3,
+        "verify": 3,
+        "refine": 2
+      },
+      "wall_ms": 11.1
+    }
+  },
+  "saved_rows_by_architecture": {
+    "adaptive_hybrid_verified": {
+      "rows": 100,
+      "retry_rows": 21,
+      "mean_retry_count": 0.39,
+      "wall_ms_mean": 26207.456,
+      "retrieval_ms_mean": 6362.547,
+      "generation_ms_mean": 12666.12
+    },
+    "full_adaptive_verified": {
+      "rows": 100,
+      "retry_rows": 27,
+      "mean_retry_count": 0.49,
+      "wall_ms_mean": 25616.183,
+      "retrieval_ms_mean": 6093.934,
+      "generation_ms_mean": 9303.431
+    },
+    "hybrid_no_verify": {
+      "rows": 100,
+      "retry_rows": 0,
+      "mean_retry_count": 0.0,
+      "wall_ms_mean": 17696.818,
+      "retrieval_ms_mean": 0.0,
+      "generation_ms_mean": 10922.314
+    },
+    "hybrid_rag": {
+      "rows": 100,
+      "retry_rows": 0,
+      "mean_retry_count": 0.0,
+      "wall_ms_mean": 23080.896,
+      "retrieval_ms_mean": 6528.504,
+      "generation_ms_mean": 16287.092
+    },
+    "lexical_only": {
+      "rows": 100,
+      "retry_rows": 0,
+      "mean_retry_count": 0.0,
+      "wall_ms_mean": 7777.57,
+      "retrieval_ms_mean": 0.0,
+      "generation_ms_mean": 6688.774
+    },
+    "llm_only": {
+      "rows": 200,
+      "retry_rows": 0,
+      "mean_retry_count": 0.0,
+      "wall_ms_mean": 9425.952,
+      "retrieval_ms_mean": 0.0,
+      "generation_ms_mean": 9091.074
+    },
+    "semantic_only": {
+      "rows": 100,
+      "retry_rows": 0,
+      "mean_retry_count": 0.0,
+      "wall_ms_mean": 15988.855,
+      "retrieval_ms_mean": 0.0,
+      "generation_ms_mean": 10085.818
+    },
+    "semantic_rag": {
+      "rows": 100,
+      "retry_rows": 0,
+      "mean_retry_count": 0.0,
+      "wall_ms_mean": 21883.095,
+      "retrieval_ms_mean": 5549.642,
+      "generation_ms_mean": 16067.009
+    }
+  },
+  "notes": [
+    "Cold/warm measures in-process matrix/BM25 caches; they do not include OS file cache, process startup, model loading, or network.",
+    "Hybrid retrieval includes BM25, embedding scoring, deduplication, snippet reads, and limit handling.",
+    "The refine benchmark uses a deliberately missing symbol to force targeted retrieval/reranking; it measures query-rewrite/targeted-retrieval overhead.",
+    "The mocked graph shows the extra retrieve/synthesize/verify/refine calls in an adaptive two-attempt path; it excludes LLM generation and claim-verification latency.",
+    "Saved rows have wall/retrieval/generation and retry_count but no verification_ms; verification latency is unavailable in the Phase 6.2 JSONL.",
+    "Ollama token usage is zero, so token/cost metrics are unavailable."
+  ]
+}

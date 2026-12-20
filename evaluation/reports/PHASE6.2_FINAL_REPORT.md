@@ -26,7 +26,7 @@ The full run's splits are **80 development questions / 720 rows** and **20 held-
 
 The full development rows include 12 false abstentions, 22 correct abstentions, and 95 abstention misses. The full held-out rows include 9 abstention misses and 171 correct answers; the system did not abstain on any held-out row. The held-out unsupported-claim rate is lower than development (0.122 vs 0.186), and held-out recall is higher (0.471 vs 0.332), but these are descriptive split differences, not significance tests.
 
-The preliminary n=30 before/after results (Phase 6.1 after vs the earlier baseline) are in the detailed report's section 6. For the adaptive configuration, abstention accuracy moved 0.900 → 1.000, recall 0.467 → 0.494, unsupported rate 0.149 → 0.125, mean wall time 18,879 → 26,411 ms, and retry rate 0.633 → 0.467. For full_adaptive_verified, abstention accuracy moved 0.900 → 0.967, recall 0.456 → 0.494, and unsupported rate 0.154 → 0.125. These n=30 comparisons are descriptive and cover common pairs only.
+The preliminary n=30 before/after results (Phase 6.1 after vs the earlier baseline) are in the detailed report's section 7. For the adaptive configuration, abstention accuracy moved 0.900 → 1.000, recall 0.467 → 0.494, unsupported rate 0.149 → 0.125, mean wall time 18,879 → 26,411 ms, and retry rate 0.633 → 0.467. For full_adaptive_verified, abstention accuracy moved 0.900 → 0.967, recall 0.456 → 0.494, and unsupported rate 0.154 → 0.125. These n=30 comparisons are descriptive and cover common pairs only.
 
 ## 3. Architecture and ablation comparison
 

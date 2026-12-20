@@ -129,6 +129,10 @@ FastAPI docs are at `http://127.0.0.1:8000/docs`.
 | `GET` | `/repositories/{id}/graph` | Repository intelligence graph (nodes/edges) |
 | `GET` | `/providers/status` | Check configured provider availability/resources |
 | `GET` | `/evaluation/summary` | Local indexing/workflow coverage counts |
+| `GET` | `/evaluation/phase63/summary` | Phase 6.3 verification/dataset/performance/statistical/review summary |
+| `GET` | `/evaluation/phase63/review/queue` | Human answer-correctness review queue (900 saved rows) |
+| `POST` | `/evaluation/phase63/review/decisions` | Save explicit human review decisions with reviewer and rubric |
+| `GET` | `/evaluation/phase63/review/export.csv` | Export the review queue including pending rows |
 
 ## Verification
 
