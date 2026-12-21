@@ -17,7 +17,7 @@ This is not a public repository browser or multi-user product. No imported repos
 
 1. Ensure the branch you want to deploy contains `render.yaml` and is pushed to GitHub.
 2. In Render, choose **New → Blueprint**, connect `sreethan968-lab/CodeForge-AI`, and select the branch containing `render.yaml`. Validate the Blueprint against the official schema `https://render.com/schema/render.yaml.json` (0 errors expected).
-3. Review the Blueprint. Both services use Render's free tier; the API uses `PYTHON_VERSION=3.13` (no `pythonVersion` field), no persistent disk or paid provider is configured. Check Render's current limits before applying.
+3. Review the Blueprint. Both services use Render's free tier; the API uses `PYTHON_VERSION=3.13.15` (no `pythonVersion` field), no persistent disk or paid provider is configured. Check Render's current limits before applying.
 4. Apply the Blueprint. Render generates `CODEFORGE_API_TOKEN` as a secret. Do not copy it into source, a Vite variable, an issue, or a public portfolio page.
 5. Confirm the service URLs. The Blueprint expects:
    - Frontend: `https://codeforge-ai-demo-jqs7.onrender.com`

@@ -11,7 +11,7 @@ services:
       - key: APP_ENV
         value: production
       - key: PYTHON_VERSION
-        value: "3.13"
+        value: "3.13.15"
       - key: CODEFORGE_DATA_DIR
         value: /tmp/codeforge-data
       - key: CODEFORGE_API_TOKEN

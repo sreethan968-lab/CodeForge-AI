@@ -49,7 +49,7 @@ def test_ready_returns_503_when_schema_is_incomplete(tmp_path, monkeypatch):
 def test_render_runtime_and_privacy_defaults():
     config = Path("render.yaml").read_text(encoding="utf-8")
 
-    assert "PYTHON_VERSION\n        value: \"3.13\"" in config
+    assert "PYTHON_VERSION\n        value: \"3.13.15\"" in config
     assert "pythonVersion" not in config
     assert "healthCheckPath: /ready" in config
     assert "EMBEDDING_PROVIDER_LOCKED_TO_OLLAMA" in config

@@ -84,7 +84,7 @@ Unimplemented:
 
 ## Health and readiness
 
-`/health` is liveness only. `/ready` checks SQLite connectivity and required schema tables and returns 503 when unavailable. Render's health check uses `/ready`; the API pins Python 3.13 and explicitly enables the local-embedding lock. Upstream `70431ef`/`31a7ad7` Render hostname fixes were merged locally (`-jqs7`); no deployment was run.
+`/health` is liveness only. `/ready` checks SQLite connectivity and required schema tables and returns 503 when unavailable. Render's health check uses `/ready`; the API pins Python 3.13.15 and explicitly enables the local-embedding lock. Upstream `70431ef`/`31a7ad7` Render hostname fixes were merged locally (`-jqs7`); no deployment was run.
 
 ## MCP server boundary
 

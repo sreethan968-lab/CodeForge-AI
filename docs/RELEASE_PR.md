@@ -7,14 +7,14 @@
 - **Title:** `feat(release): final deployment preparation — PYTHON_VERSION, readiness, and verification`
 - **Labels:** `release`, `deploy-prep`, `render`
 - **Review focus:**
-  - Replace unsupported `pythonVersion` with `PYTHON_VERSION=3.13`.
+  - Replace unsupported `pythonVersion` with `PYTHON_VERSION=3.13.15`.
   - Preserve confirmed `-jqs7` hostnames and read-only public behavior.
   - Keep AI providers disabled, no public MCP/Ollama, and explicit local-embedding lock.
   - Verify schema validation, tests/build, secrets scan, and hash/tag preservation.
 
 ## Summary
 
-- Replaced `pythonVersion: 3.13` with `PYTHON_VERSION=3.13` in the Render API environment.
+- Replaced `pythonVersion: 3.13` with `PYTHON_VERSION=3.13.15` in the Render API environment.
 - Validated `render.yaml` against the official schema `https://render.com/schema/render.yaml.json` with **0 errors**.
 - Preserved `codeforge-ai-api-jqs7.onrender.com` and `codeforge-ai-demo-jqs7.onrender.com`.
 - Added/kept `/health` liveness and `/ready` SQLite/schema readiness; Render uses `/ready`.

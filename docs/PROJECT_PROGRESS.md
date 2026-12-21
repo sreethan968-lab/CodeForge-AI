@@ -316,14 +316,14 @@ disclosure/adaptive retry limits, update docs, local checkpoints after each phas
 ### Post-a41c240 / Phase 9.2 — readiness, runtime, and MCP verification
 
 - Merged `origin/main` (`70431ef`, including `31a7ad7`) locally and reconciled `render.yaml`/`docs/DEPLOYMENT.md` to the upstream `-jqs7` Render hostnames. No push/deploy.
-- Added `/ready` SQLite/schema readiness, kept `/health` liveness, added `/ready` to public paths, and set Render `healthCheckPath: /ready`. Pinned Render Python 3.13 and made `EMBEDDING_PROVIDER_LOCKED_TO_OLLAMA=true` explicit. Added health/readiness/config tests and a test-only rate-limit isolation fixture.
+- Added `/ready` SQLite/schema readiness, kept `/health` liveness, added `/ready` to public paths, and set Render `healthCheckPath: /ready`. Pinned Render Python 3.13.15 and made `EMBEDDING_PROVIDER_LOCKED_TO_OLLAMA=true` explicit. Added health/readiness/config tests and a test-only rate-limit isolation fixture.
 - Full backend suite: 260 passed; new health/readiness/config tests: 4. Frontend: 27/27, clean lint, 2914-module build. Frozen/live DB SHA256 remains `c5879c2c3b0517a5b64f7cd3974e2fe8ed0818b9b138cff70672d95ac24343a1`; review DB 0 rows; queue/dashboard 900/0 and 900/900/0; MCP disabled, port 8765 free.
 - MCP: actual stdio server/eight tools are covered by regression tests. No ChatGPT plugin manifest, tunnel configuration/credential, tunnel process, or OAuth/resource-server setup was present in the repo/local environment; genuine ChatGPT discovery/queries remain an external blocker. No public tunnel/Ollama exposure.
 - Preserved research results/hashes/splits/tags/privacy; benchmark not rerun. No push/deploy/publish.
 
 ### Final deployment preparation (from 63712ef)
 
-- Replaced unsupported `pythonVersion` with Render `PYTHON_VERSION=3.13`; validated `render.yaml` against the official schema with 0 errors. Preserved `-jqs7` hostnames and read-only/AI-disabled/no-public-MCP-or-Ollama configuration.
+- Replaced unsupported `pythonVersion` with Render `PYTHON_VERSION=3.13.15`; validated `render.yaml` against the official schema with 0 errors. Preserved `-jqs7` hostnames and read-only/AI-disabled/no-public-MCP-or-Ollama configuration.
 - Kept `/health` liveness and `/ready` SQLite/schema readiness; Render uses `/ready`. Updated tests for `PYTHON_VERSION`, no `pythonVersion`, hostnames, AI/lock/MCP/Ollama exclusions, and readiness.
 - Full backend: 260 passed. Frontend: 27/27, clean lint, 2914-module build. Production old commit 70431ef: `/health` 200, `/ready` 401 (new route not live), `/repositories` 401, CORS/trusted-host behavior correct, provider/MCP endpoints 401 anonymous. No push/merge/deploy/publish/tag move; benchmark not rerun.
 - Prepared `docs/RELEASE_PR.md` with PR details and post-deploy verification/rollback checklist. Preserved frozen/live DB hashes, 900/900 results, 3,518 claims, review records, and tags. Genuine ChatGPT plugin/tunnel/OAuth verification remains blocked by missing external access.
