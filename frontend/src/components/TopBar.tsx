@@ -1,3 +1,4 @@
+import type { RefObject } from 'react'
 import { Menu, Moon, Sun } from 'lucide-react'
 
 import { navItem } from '../navigation.ts'
@@ -8,6 +9,7 @@ type TopBarProps = {
   current: ViewId
   status: BackendStatus
   menuOpen: boolean
+  menuButtonRef?: RefObject<HTMLButtonElement | null>
   onOpenMenu: () => void
   onSelect: (view: ViewId) => void
   theme: 'light' | 'dark'
@@ -18,6 +20,7 @@ export function TopBar({
   current,
   status,
   menuOpen,
+  menuButtonRef,
   onOpenMenu,
   onSelect,
   theme,
@@ -28,6 +31,7 @@ export function TopBar({
   return (
     <header className="topbar">
       <button
+        ref={menuButtonRef}
         type="button"
         className="menu-button"
         aria-expanded={menuOpen}

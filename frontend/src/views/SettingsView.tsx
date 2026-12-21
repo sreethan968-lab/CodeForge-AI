@@ -4,14 +4,17 @@ import type { FormEvent } from 'react'
 import { EmptyState } from '../components/EmptyState.tsx'
 import { KeyValueTable } from '../components/KeyValueTable.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
+import { useAuthRequired } from '../hooks/useAuthRequired.ts'
 import { getProviderStatus } from '../services/repositoryApi.ts'
 import type { ProviderStatus } from '../services/repositoryApi.ts'
 import {
+  apiErrorMessage,
   createApiSession,
   deleteApiSession,
 } from '../services/apiClient.ts'
 
 export function SettingsView() {
+  const authRequired = useAuthRequired()
   const [providers, setProviders] = useState<ProviderStatus | null>(null)
   const [error, setError] = useState('')
   const [apiToken, setApiTokenInput] = useState('')
@@ -62,11 +65,7 @@ export function SettingsView() {
       })
       .catch(err => {
         if (active) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : 'Unable to load provider status.'
-          )
+          setError(apiErrorMessage(err, 'Unable to load provider status.'))
         }
       })
     return () => { active = false }
@@ -81,6 +80,12 @@ export function SettingsView() {
       {error && <div className="repo-error" role="alert">{error}</div>}
       <section className="block">
         <h2>API Authentication</h2>
+        {authRequired && (
+          <p className="muted auth-required-hint" role="status">
+            Authentication required. Enter the service owner API token below to load protected
+            repository and research data in this browser session.
+          </p>
+        )}
         <form className="stack" onSubmit={saveApiToken}>
           <label className="stack">
             <span>Service owner API token</span>

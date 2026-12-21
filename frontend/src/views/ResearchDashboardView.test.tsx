@@ -50,31 +50,112 @@ function aggregate(overrides: Record<string, unknown> = {}) {
 }
 
 function payload(): DashboardPayload {
-  const configs = [
-    'benchmark:llm_only',
-    'benchmark:semantic_rag',
-    'benchmark:hybrid_rag',
-    'benchmark:adaptive_hybrid_verified',
-    'ablations:llm_only',
-    'ablations:semantic_only',
-    'ablations:lexical_only',
-    'ablations:hybrid_no_verify',
-    'ablations:full_adaptive_verified',
-  ]
-  const bySuiteConfig = Object.fromEntries(
-    configs.map((key) => [
-      key,
-      aggregate({
-        n: key.includes('adaptive') ? 30 : 30,
-        claims_total: key.includes('adaptive') ? 172 : 0,
-        claims_supported: key.includes('adaptive') ? 143 : 0,
-        claims_unsupported: key.includes('adaptive') ? 29 : 0,
-        unsupported_claim_rate: key.includes('adaptive')
-          ? { estimate: 0.17, ci_low: 0.1, ci_high: 0.25, confidence: 0.95, method: 'test', n: 30 }
-          : null,
-        retry_rows: key.includes('adaptive') ? 5 : 0,
+  // Mirrors the real backend contract in evaluation/dashboard_data.py:
+  // summary.by_suite_config[suite][config] = aggregate.
+  const estimate = (value: number) => ({
+    estimate: value,
+    ci_low: value,
+    ci_high: value,
+    confidence: 0.95,
+    method: 'test',
+    n: 100,
+  })
+  const suiteAggregate = (overrides: Record<string, unknown>) =>
+    aggregate({
+      n: 100,
+      claims_total: 0,
+      claims_supported: 0,
+      claims_unsupported: 0,
+      unsupported_claim_rate: null,
+      retry_rows: 0,
+      retry_count_mean: estimate(0),
+      ...overrides,
+    })
+  const bySuiteConfig = {
+    benchmark: {
+      llm_only: suiteAggregate({
+        reference_recall_mean: estimate(0),
+        citation_precision_mean: estimate(0),
+        wall_ms_mean: estimate(9727.66221),
+        retrieval_ms_mean: estimate(0),
+        generation_ms_mean: estimate(9387.67133),
+        rows_with_citations: 0,
       }),
-    ]),
+      semantic_rag: suiteAggregate({
+        reference_recall_mean: estimate(0.344999),
+        citation_precision_mean: estimate(1),
+        wall_ms_mean: estimate(21883.09518),
+        retrieval_ms_mean: estimate(5549.6417),
+        generation_ms_mean: estimate(16067.00905),
+      }),
+      hybrid_rag: suiteAggregate({
+        reference_recall_mean: estimate(0.54),
+        citation_precision_mean: estimate(1),
+        wall_ms_mean: estimate(23080.89626),
+        retrieval_ms_mean: estimate(6528.50381),
+        generation_ms_mean: estimate(16287.09183),
+      }),
+      adaptive_hybrid_verified: suiteAggregate({
+        reference_recall_mean: estimate(0.54),
+        citation_precision_mean: estimate(1),
+        unsupported_claim_rate: estimate(0.15899),
+        wall_ms_mean: estimate(26207.45641),
+        retrieval_ms_mean: estimate(6362.54694),
+        generation_ms_mean: estimate(12666.11978),
+        retry_rows: 21,
+        retry_count_mean: estimate(0.39),
+        claims_total: 673,
+        claims_supported: 566,
+        claims_unsupported: 107,
+      }),
+    },
+    ablations: {
+      llm_only: suiteAggregate({
+        reference_recall_mean: estimate(0),
+        citation_precision_mean: estimate(0),
+        wall_ms_mean: estimate(9700),
+        retrieval_ms_mean: estimate(0),
+        generation_ms_mean: estimate(9300),
+        rows_with_citations: 0,
+      }),
+      semantic_only: suiteAggregate({
+        reference_recall_mean: estimate(0.34),
+        citation_precision_mean: estimate(1),
+        wall_ms_mean: estimate(21000),
+        retrieval_ms_mean: estimate(5500),
+        generation_ms_mean: estimate(15500),
+      }),
+      lexical_only: suiteAggregate({
+        reference_recall_mean: estimate(0.38),
+        citation_precision_mean: estimate(1),
+        wall_ms_mean: estimate(18000),
+        retrieval_ms_mean: estimate(1500),
+        generation_ms_mean: estimate(12000),
+      }),
+      hybrid_no_verify: suiteAggregate({
+        reference_recall_mean: estimate(0.54),
+        citation_precision_mean: estimate(1),
+        wall_ms_mean: estimate(17696.81838),
+        retrieval_ms_mean: estimate(0),
+        generation_ms_mean: estimate(10922.31433),
+      }),
+      full_adaptive_verified: suiteAggregate({
+        reference_recall_mean: estimate(0.55),
+        citation_precision_mean: estimate(1),
+        unsupported_claim_rate: estimate(0.186441),
+        wall_ms_mean: estimate(25616.18301),
+        retrieval_ms_mean: estimate(6093.93449),
+        generation_ms_mean: estimate(9303.43092),
+        retry_rows: 27,
+        retry_count_mean: estimate(0.49),
+        claims_total: 708,
+        claims_supported: 576,
+        claims_unsupported: 132,
+      }),
+    },
+  }
+  const byConfig = Object.fromEntries(
+    Object.values(bySuiteConfig).flatMap((configs) => Object.entries(configs)),
   )
   const question = (
     id: string,
@@ -156,7 +237,7 @@ function payload(): DashboardPayload {
         benchmark: aggregate({}),
         ablations: aggregate({}),
       },
-      by_config: bySuiteConfig,
+      by_config: byConfig,
       by_suite_config: bySuiteConfig,
       by_category: { code_understanding: aggregate({}) },
       by_repo: { fastapi: aggregate({}) },
@@ -351,6 +432,37 @@ describe('ResearchDashboardView', () => {
     expect(await screen.findByText('Adaptive abstention F1')).toBeTruthy()
     expect(await screen.findByText(/Benchmark architecture and retrieval/)).toBeTruthy()
     expect(await screen.findByText('Question and response inspection')).toBeTruthy()
+  })
+
+  it('renders nested by_suite_config aggregates for all nine suite/config combinations', async () => {
+    render(<ResearchDashboardView />)
+    await screen.findByText('100 / 900')
+
+    // Adaptive benchmark + ablation KPIs resolve from by_suite_config[suite][config].
+    expect(screen.getByText(/Benchmark 0\.540 · full adaptive 0\.550/)).toBeTruthy()
+    expect(screen.getByText(/Full adaptive 0\.186 · verified claims only/)).toBeTruthy()
+    expect(screen.getByText(/Mean retries 0\.39 · full adaptive 27 rows/)).toBeTruthy()
+    expect(screen.getByText('21')).toBeTruthy()
+    expect(screen.getByText(/Full adaptive 25,?616 ms/)).toBeTruthy()
+
+    // Every suite/config pair reaches the charts (latency + retries charts).
+    for (const config of [
+      'bench: llm_only',
+      'bench: semantic_rag',
+      'bench: hybrid_rag',
+      'bench: adaptive_hybrid_verified',
+      'abl: llm_only',
+      'abl: semantic_only',
+      'abl: lexical_only',
+      'abl: hybrid_no_verify',
+      'abl: full_adaptive_verified',
+    ]) {
+      expect(screen.getAllByText(config).length).toBeGreaterThanOrEqual(2)
+    }
+
+    // Claim totals for verified configurations are read from the adaptive aggregates.
+    expect(screen.getAllByText('adaptive_hybrid_verified').length).toBeGreaterThanOrEqual(2)
+    expect(screen.getAllByText('full_adaptive_verified').length).toBeGreaterThanOrEqual(2)
   })
 
   it('filters questions by search text', async () => {

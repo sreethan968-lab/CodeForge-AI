@@ -189,6 +189,33 @@ def test_question_summaries_use_splits_and_corrections():
     assert summaries[1]["question_original"] == "Original question"
 
 
+def test_phase62_payload_by_suite_config_uses_nested_suite_config_contract():
+    payload = dashboard_data._build_dashboard_payload_uncached("phase6.2")
+    by_suite_config = payload["summary"]["by_suite_config"]
+    assert set(by_suite_config) == {"benchmark", "ablations"}
+    assert set(by_suite_config["benchmark"]) == {
+        "llm_only",
+        "semantic_rag",
+        "hybrid_rag",
+        "adaptive_hybrid_verified",
+    }
+    assert set(by_suite_config["ablations"]) == {
+        "llm_only",
+        "semantic_only",
+        "lexical_only",
+        "hybrid_no_verify",
+        "full_adaptive_verified",
+    }
+    assert by_suite_config["benchmark"]["adaptive_hybrid_verified"]["n"] == 100
+    assert by_suite_config["ablations"]["full_adaptive_verified"]["n"] == 100
+    # Flat suite:config keys remain confined to the separate abstention map.
+    assert "benchmark:adaptive_hybrid_verified" in payload["summary"]["abstention_by_suite_config"]
+    assert all(
+        isinstance(configs, dict)
+        for configs in by_suite_config.values()
+    )
+
+
 def test_aggregate_single_row_has_no_ci():
     aggregate = dashboard_data._aggregate(
         [_row("q1", "adaptive", abstained=True, expected=True)]
