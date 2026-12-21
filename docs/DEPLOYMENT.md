@@ -44,6 +44,22 @@ This is not a public repository browser or multi-user product. No imported repos
 
 No Render resources were activated, and no deployment was performed or verified as part of this change. A successful local test/build is not evidence that the hosted services are live.
 
+## Optional GitHub metadata token
+
+The repository import makes one GitHub REST API request to read public repository metadata before cloning so the configured size limit can be enforced. Without a token, GitHub allows 60 such requests per hour per source IP. Render shares outbound IP ranges across all services in a region, so unauthenticated requests can receive `403`/`429` rate-limit responses even when this app is barely used.
+
+`GITHUB_TOKEN` is optional and backend-only. `render.yaml` declares it with `sync: false`, so its value is never stored in Git and must be set in the Render Dashboard. When present, it is sent only as an `Authorization: Bearer` header from the API service to `api.github.com`; it is never logged, returned to the browser, placed in a clone URL, or exposed through a `VITE_*` variable. Leaving it empty preserves the current unauthenticated behavior.
+
+To create and configure it:
+
+1. In GitHub, create a **fine-grained personal access token** with **Public Repositories (read-only)** repository access and **no additional repository permissions** (repository metadata is read-only by default). Alternatively, a classic token with **no scopes** works for public metadata only. Do not grant write, admin, or private-repository permissions.
+2. In the Render Dashboard, open the **codeforge-ai-api** web service (not the static site) and go to **Environment**.
+3. Add an environment variable named `GITHUB_TOKEN` with the token as its value, then save. Do not add it to `render.yaml`, `.env`, GitHub Actions, or any frontend/Vite variable.
+4. Let Render redeploy the API service and confirm `/ready` still returns `200`.
+5. Rotate the token periodically by regenerating it in GitHub and updating the Render environment variable. Never reuse `CODEFORGE_API_TOKEN` for this purpose.
+
+If you later see `GitHub temporarily refused the repository size check` with a retry time, the token is missing, invalid, or exhausted; check the GitHub token and retry after the stated delay. The app does not retry GitHub requests automatically and never bypasses GitHub rate limits.
+
 ## Storage, sizing, and free-tier limits
 
 The API uses `CODEFORGE_DATA_DIR=/tmp/codeforge-data`; SQLite and imported bare repositories are stored there on the service's ephemeral filesystem. Render documents that free web services cannot attach persistent disks, may spin down after 15 minutes without traffic, and can lose local files on restarts or spin-down. Re-import repositories and recreate indexes when data is lost. For persistent storage, a paid web-service plan with a persistent disk is required; that configuration is intentionally not included or activated here.

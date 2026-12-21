@@ -91,7 +91,7 @@ function App() {
       case 'analysis':
         return <AnalysisViewLazy />
       case 'graph':
-        return <RepositoryGraphViewLazy />
+        return <RepositoryGraphViewLazy onOpenRepositories={() => selectView('repositories')} />
       case 'research':
         return <ResearchDashboardViewLazy />
       case 'research-validation':

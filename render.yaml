@@ -16,6 +16,10 @@ services:
         value: /tmp/codeforge-data
       - key: CODEFORGE_API_TOKEN
         generateValue: true
+      # Optional backend-only, read-only token for public GitHub metadata.
+      # Set manually in the Render Dashboard; never committed to Git.
+      - key: GITHUB_TOKEN
+        sync: false
       - key: TRUSTED_HOSTS
         value: codeforge-ai-api-jqs7.onrender.com
       - key: CORS_ORIGINS
