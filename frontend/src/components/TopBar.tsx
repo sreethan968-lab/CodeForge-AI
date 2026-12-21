@@ -1,4 +1,4 @@
-import { Menu } from 'lucide-react'
+import { Menu, Moon, Sun } from 'lucide-react'
 
 import { navItem } from '../navigation.ts'
 import type { BackendStatus, ViewId } from '../types.ts'
@@ -10,9 +10,19 @@ type TopBarProps = {
   menuOpen: boolean
   onOpenMenu: () => void
   onSelect: (view: ViewId) => void
+  theme: 'light' | 'dark'
+  onToggleTheme: () => void
 }
 
-export function TopBar({ current, status, menuOpen, onOpenMenu, onSelect }: TopBarProps) {
+export function TopBar({
+  current,
+  status,
+  menuOpen,
+  onOpenMenu,
+  onSelect,
+  theme,
+  onToggleTheme,
+}: TopBarProps) {
   const page = navItem(current)
 
   return (
@@ -37,7 +47,17 @@ export function TopBar({ current, status, menuOpen, onOpenMenu, onSelect }: TopB
           <li aria-current="page">{page.label}</li>
         </ol>
       </nav>
-      <ConnectionStatus {...status} />
+      <button
+          type="button"
+          className="theme-toggle"
+          onClick={onToggleTheme}
+          aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+          title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+        >
+          {theme === 'dark' ? <Sun size={15} aria-hidden="true" /> : <Moon size={15} aria-hidden="true" />}
+          <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
+        </button>
+        <ConnectionStatus {...status} />
     </header>
   )
 }

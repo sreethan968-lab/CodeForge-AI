@@ -1,0 +1,10 @@
+after_n,before_n,configuration,delta_abstention_accuracy,delta_citation_precision_mean,delta_mrr_mean,delta_recall_at_k_mean,delta_reference_recall_mean,delta_unsupported_claim_rate,delta_wall_ms_mean,label,n_questions,suite
+30,30,adaptive_hybrid_verified,+0.0333,+0.0000,-0.0577,-0.0111,-0.0111,+0.1686,-1935.2690,PHASE6.1_AFTER,30,benchmark
+30,30,hybrid_rag,+0.0000,+0.0000,+0.0495,+0.0333,+0.0333,+0.0000,-5435.2840,PHASE6.1_AFTER,30,benchmark
+30,30,llm_only,+0.0000,+0.0000,+0.0000,+0.0000,+0.0000,+0.0000,-2622.4730,PHASE6.1_AFTER,30,benchmark
+30,30,semantic_rag,+0.0000,+0.0000,+0.1212,+0.2722,+0.2722,+0.0000,+4186.7640,PHASE6.1_AFTER,30,benchmark
+30,30,full_adaptive_verified,+0.0333,+0.0000,-0.0911,-0.0222,-0.0222,+0.1886,+5217.5240,PHASE6.1_AFTER,30,ablations
+30,30,hybrid_no_verify,+0.0000,+0.0000,+0.0495,+0.0333,+0.0333,+0.0000,-2409.0800,PHASE6.1_AFTER,30,ablations
+30,30,lexical_only,+0.0000,+0.0000,+0.0000,+0.0000,+0.0000,+0.0000,-7449.9920,PHASE6.1_AFTER,30,ablations
+30,30,llm_only,+0.0000,+0.0000,+0.0000,+0.0000,+0.0000,+0.0000,+2147.5860,PHASE6.1_AFTER,30,ablations
+30,30,semantic_only,+0.0000,+0.0000,+0.1212,+0.2722,+0.2722,+0.0000,+5000.5760,PHASE6.1_AFTER,30,ablations

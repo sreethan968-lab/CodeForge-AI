@@ -1,21 +1,56 @@
-﻿import { useEffect, useState } from 'react'
+﻿import { Suspense, lazy, useEffect, useState } from 'react'
 import { Sidebar } from './components/Sidebar.tsx'
 import { TopBar } from './components/TopBar.tsx'
+import { ViewFallback } from './components/ViewFallback.tsx'
 import { useBackendStatus } from './hooks/useBackendStatus.ts'
+import { useTheme } from './theme/useTheme.ts'
+import { navItem } from './navigation.ts'
 import { OverviewView } from './views/OverviewView.tsx'
-import { DemoView } from './views/DemoView.tsx'
-import { RepositoriesView } from './views/RepositoriesView.tsx'
-import { AnalysisView } from './views/AnalysisView.tsx'
-import { AssistantView } from './views/AssistantView.tsx'
-import { TestsView } from './views/TestsView.tsx'
-import { ActivityView } from './views/ActivityView.tsx'
-import { SettingsView } from './views/SettingsView.tsx'
 import type { ViewId } from './types.ts'
+
+const DemoViewLazy = lazy(() =>
+  import('./views/DemoView.tsx').then((module) => ({ default: module.DemoView })),
+)
+const RepositoriesViewLazy = lazy(() =>
+  import('./views/RepositoriesView.tsx').then((module) => ({ default: module.RepositoriesView })),
+)
+const AnalysisViewLazy = lazy(() =>
+  import('./views/AnalysisView.tsx').then((module) => ({ default: module.AnalysisView })),
+)
+const AssistantViewLazy = lazy(() =>
+  import('./views/AssistantView.tsx').then((module) => ({ default: module.AssistantView })),
+)
+const RepositoryGraphViewLazy = lazy(() =>
+  import('./views/RepositoryGraphView.tsx').then((module) => ({ default: module.RepositoryGraphView })),
+)
+const ResearchDashboardViewLazy = lazy(() =>
+  import('./views/ResearchDashboardView.tsx').then((module) => ({
+    default: module.ResearchDashboardView,
+  })),
+)
+const ResearchValidationViewLazy = lazy(() =>
+  import('./views/ResearchValidationView.tsx').then((module) => ({
+    default: module.ResearchValidationView,
+  })),
+)
+const TestsViewLazy = lazy(() =>
+  import('./views/TestsView.tsx').then((module) => ({ default: module.TestsView })),
+)
+const ActivityViewLazy = lazy(() =>
+  import('./views/ActivityView.tsx').then((module) => ({ default: module.ActivityView })),
+)
+const McpViewLazy = lazy(() =>
+  import('./views/McpView.tsx').then((module) => ({ default: module.McpView })),
+)
+const SettingsViewLazy = lazy(() =>
+  import('./views/SettingsView.tsx').then((module) => ({ default: module.SettingsView })),
+)
 
 function App() {
   const [current, setCurrent] = useState<ViewId>('overview')
   const [menuOpen, setMenuOpen] = useState(false)
   const status = useBackendStatus()
+  const { theme, toggleTheme } = useTheme()
 
   function selectView(view: ViewId) {
     setCurrent(view)
@@ -35,24 +70,36 @@ function App() {
       case 'overview':
         return <OverviewView status={status} onOpen={selectView} />
       case 'demo':
-        return <DemoView />
+        return <DemoViewLazy />
       case 'repositories':
-        return <RepositoriesView />
+        return <RepositoriesViewLazy />
       case 'analysis':
-        return <AnalysisView />
+        return <AnalysisViewLazy />
+      case 'graph':
+        return <RepositoryGraphViewLazy />
+      case 'research':
+        return <ResearchDashboardViewLazy />
+      case 'research-validation':
+        return <ResearchValidationViewLazy />
       case 'assistant':
-        return <AssistantView />
+        return <AssistantViewLazy />
       case 'tests':
-        return <TestsView />
+        return <TestsViewLazy />
       case 'activity':
-        return <ActivityView />
+        return <ActivityViewLazy />
+      case 'mcp':
+        return <McpViewLazy />
       case 'settings':
-        return <SettingsView />
+        return <SettingsViewLazy />
     }
   }
 
   return (
-    <div className="app-shell">
+    <>
+      <a className="skip-link" href="#main-content">
+        Skip to content
+      </a>
+      <div className="app-shell">
       <Sidebar
         current={current}
         status={status}
@@ -74,12 +121,17 @@ function App() {
           menuOpen={menuOpen}
           onOpenMenu={() => setMenuOpen(!menuOpen)}
           onSelect={selectView}
+          theme={theme}
+          onToggleTheme={toggleTheme}
         />
-        <main className="workspace-content">
-          {renderView()}
+        <main className="workspace-content" id="main-content" tabIndex={-1}>
+          <Suspense fallback={<ViewFallback label={navItem(current).label} />}>
+            {renderView()}
+          </Suspense>
         </main>
       </div>
     </div>
+    </>
   )
 }
 

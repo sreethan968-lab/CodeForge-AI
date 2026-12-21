@@ -20,6 +20,9 @@ class ProviderStatus(BaseModel):
     llm_num_predict: int
     llm_max_context_chars: int
     llm_temperature: float
+    openai_enabled: bool
+    openai_model: str
+    openai_configured: bool
 
 
 class EmbeddingSummary(BaseModel):
@@ -53,3 +56,15 @@ class RAGResponse(BaseModel):
     retrieval_ms: float = 0
     generation_ms: float = 0
     context_chars: int = 0
+    verification_report: dict[str, object] | None = None
+    retry_count: int = 0
+    sufficient_evidence: bool | None = None
+    abstained: bool = False
+    evidence_status: str | None = None
+    quality: float = 0.0
+    missing_entities: list[dict[str, object]] = []
+    incomplete_entities: list[dict[str, object]] = []
+    supported_entities: list[dict[str, object]] = []
+    blocking_claims: list[dict[str, object]] = []
+    retrieval_trace: list[dict[str, object]] = []
+    evidence_assessment: dict[str, object] | None = None

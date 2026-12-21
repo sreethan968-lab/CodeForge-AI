@@ -1,0 +1,42 @@
+{
+  "/repositories": {
+    "median_ms": 14.8,
+    "samples_ms": [
+      27.07,
+      13.3,
+      16.37,
+      14.8,
+      3.04
+    ]
+  },
+  "/repositories/44fb5f7198a247dc9795d26b993f7765/graph": {
+    "median_ms": 61.46,
+    "samples_ms": [
+      103.99,
+      53.35,
+      52.57,
+      65.14,
+      61.46
+    ]
+  },
+  "/evaluation/dashboard?experiment=phase6.2": {
+    "median_ms": 18666.87,
+    "samples_ms": [
+      18448.94,
+      18666.87,
+      18437.51,
+      18746.17,
+      18903.49
+    ]
+  },
+  "/evaluation/phase63/summary": {
+    "median_ms": 175.91,
+    "samples_ms": [
+      147.87,
+      148.31,
+      201.73,
+      175.91,
+      189.36
+    ]
+  }
+}

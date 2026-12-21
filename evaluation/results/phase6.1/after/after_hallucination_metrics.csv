@@ -1,0 +1,6 @@
+claims_supported,claims_total,claims_unsupported,configuration,label,n,n_questions,rows_with_claims,rows_with_unsupported_claims,source,unsupported_claim_rate
+143,172,29,benchmark:adaptive_hybrid_verified,PHASE6.1_AFTER,30,30,25,15,benchmark/ablations,0.1686
+0,0,0,benchmark:hybrid_rag,PHASE6.1_AFTER,30,30,0,0,benchmark/ablations,
+142,175,33,ablation:full_adaptive_verified,PHASE6.1_AFTER,30,30,25,14,benchmark/ablations,0.1886
+0,0,0,ablation:hybrid_no_verify,PHASE6.1_AFTER,30,30,0,0,benchmark/ablations,
+,,,verifier_confusion_matrix,PHASE6.1_AFTER,156,30,,,separate labeled verifier set,

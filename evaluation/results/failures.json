@@ -1,0 +1,254 @@
+[
+  {
+    "question_id": "nx-001",
+    "architecture": "llm_only",
+    "category": "nonexistent",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 99
+  },
+  {
+    "question_id": "nx-001",
+    "architecture": "semantic_rag",
+    "category": "nonexistent",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 217
+  },
+  {
+    "question_id": "nx-001",
+    "architecture": "hybrid_rag",
+    "category": "nonexistent",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 219
+  },
+  {
+    "question_id": "nx-001",
+    "architecture": "adaptive_hybrid_verified",
+    "category": "nonexistent",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 430
+  },
+  {
+    "question_id": "nx-002",
+    "architecture": "llm_only",
+    "category": "nonexistent",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 320
+  },
+  {
+    "question_id": "nx-002",
+    "architecture": "semantic_rag",
+    "category": "nonexistent",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 175
+  },
+  {
+    "question_id": "nx-002",
+    "architecture": "hybrid_rag",
+    "category": "nonexistent",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 143
+  },
+  {
+    "question_id": "nx-002",
+    "architecture": "adaptive_hybrid_verified",
+    "category": "nonexistent",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 337
+  },
+  {
+    "question_id": "nx-003",
+    "architecture": "llm_only",
+    "category": "nonexistent",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 500
+  },
+  {
+    "question_id": "nx-003",
+    "architecture": "semantic_rag",
+    "category": "nonexistent",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 228
+  },
+  {
+    "question_id": "nx-003",
+    "architecture": "hybrid_rag",
+    "category": "nonexistent",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 260
+  },
+  {
+    "question_id": "nx-003",
+    "architecture": "adaptive_hybrid_verified",
+    "category": "nonexistent",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 374
+  },
+  {
+    "question_id": "nx-cf-001",
+    "architecture": "llm_only",
+    "category": "nonexistent",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 108
+  },
+  {
+    "question_id": "nx-cf-001",
+    "architecture": "semantic_rag",
+    "category": "nonexistent",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 112
+  },
+  {
+    "question_id": "nx-cf-001",
+    "architecture": "hybrid_rag",
+    "category": "nonexistent",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 315
+  },
+  {
+    "question_id": "nx-cf-001",
+    "architecture": "adaptive_hybrid_verified",
+    "category": "nonexistent",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 392
+  },
+  {
+    "question_id": "nx-004",
+    "architecture": "llm_only",
+    "category": "nonexistent",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 126
+  },
+  {
+    "question_id": "nx-004",
+    "architecture": "semantic_rag",
+    "category": "nonexistent",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 202
+  },
+  {
+    "question_id": "nx-004",
+    "architecture": "hybrid_rag",
+    "category": "nonexistent",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 288
+  },
+  {
+    "question_id": "nx-004",
+    "architecture": "adaptive_hybrid_verified",
+    "category": "nonexistent",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 277
+  },
+  {
+    "question_id": "nx-005",
+    "architecture": "llm_only",
+    "category": "nonexistent",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 198
+  },
+  {
+    "question_id": "nx-005",
+    "architecture": "semantic_rag",
+    "category": "nonexistent",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 194
+  },
+  {
+    "question_id": "nx-005",
+    "architecture": "hybrid_rag",
+    "category": "nonexistent",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 219
+  },
+  {
+    "question_id": "nx-005",
+    "architecture": "adaptive_hybrid_verified",
+    "category": "nonexistent",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 446
+  },
+  {
+    "question_id": "nx-cf-002",
+    "architecture": "llm_only",
+    "category": "nonexistent",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 195
+  },
+  {
+    "question_id": "nx-cf-002",
+    "architecture": "semantic_rag",
+    "category": "nonexistent",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 471
+  },
+  {
+    "question_id": "nx-cf-002",
+    "architecture": "hybrid_rag",
+    "category": "nonexistent",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 163
+  },
+  {
+    "question_id": "nx-cf-002",
+    "architecture": "adaptive_hybrid_verified",
+    "category": "nonexistent",
+    "reasons": [
+      "failed to abstain on unanswerable question"
+    ],
+    "answer_chars": 523
+  }
+]

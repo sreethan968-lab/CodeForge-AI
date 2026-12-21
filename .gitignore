@@ -27,12 +27,20 @@ node_modules/
 frontend/dist/
 *.tsbuildinfo
 
+# Test and acceptance artifacts
+playwright-report/
+test-results/
+.playwright/
+
 # OS and editors
 .DS_Store
 Thumbs.db
 
 # Imported repositories
 workspace/
+
+# Generated dashboard warm cache
+evaluation/**/dashboard_cache.json
 
 # Local model weights and caches
 *.gguf

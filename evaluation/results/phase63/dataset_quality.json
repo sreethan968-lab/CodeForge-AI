@@ -1,0 +1,519 @@
+{
+  "generated_at": "2026-12-20T00:00:00Z",
+  "phase": "phase6.3",
+  "source_dataset": "evaluation/dataset.py (100 questions)",
+  "source_results": "evaluation/results/phase6.2 (900 rows)",
+  "questions_total": 100,
+  "rows_total": 900,
+  "corrections": {
+    "count": 1,
+    "ids": [
+      "cu-002"
+    ],
+    "version": "1.0.0",
+    "policy": "Original dataset entries are never mutated. Corrections are applied only when a runner opts in with apply_corrections=True and are recorded by correction_id in experiment manifests and results.",
+    "note": "Original dataset entries are never mutated. cu-002 is corrected only when a runner opts in with apply_corrections=True; historical rows are preserved."
+  },
+  "category_counts": {
+    "ambiguous": 4,
+    "applicable_retrieval": 72,
+    "concise_expected_answer": 50,
+    "empty_reference_files": 22,
+    "incomplete_ground_truth": 14,
+    "missing_pinned_files": 6,
+    "nonexistent_symbol": 14
+  },
+  "categories": {
+    "ambiguous": [
+      "am-001",
+      "am-003",
+      "am-005",
+      "am-007"
+    ],
+    "applicable_retrieval": [
+      "cu-001",
+      "cu-002",
+      "cu-003",
+      "cu-004",
+      "cu-005",
+      "cu-006",
+      "cu-007",
+      "cu-008",
+      "cu-009",
+      "cu-010",
+      "cu-011",
+      "cu-012",
+      "cu-013",
+      "cu-014",
+      "cu-015",
+      "cu-016",
+      "cu-017",
+      "cu-018",
+      "cu-019",
+      "cu-020",
+      "cu-021",
+      "cu-022",
+      "cu-023",
+      "cu-024",
+      "cu-cf-001",
+      "cu-cf-002",
+      "cu-cf-005",
+      "cu-cf-006",
+      "cu-cf-007",
+      "da-001",
+      "da-002",
+      "da-003",
+      "da-004",
+      "da-005",
+      "da-006",
+      "da-007",
+      "da-008",
+      "da-009",
+      "da-010",
+      "da-011",
+      "da-012",
+      "da-013",
+      "da-014",
+      "da-015",
+      "da-016",
+      "da-cf-002",
+      "da-cf-003",
+      "da-cf-004",
+      "db-001",
+      "db-002",
+      "db-003",
+      "db-004",
+      "db-005",
+      "db-006",
+      "db-007",
+      "db-008",
+      "db-009",
+      "mf-001",
+      "mf-002",
+      "mf-003",
+      "mf-004",
+      "mf-005",
+      "mf-006",
+      "mf-007",
+      "mf-008",
+      "mf-009",
+      "mf-010",
+      "mf-011",
+      "mf-012",
+      "mf-013",
+      "mf-014",
+      "mf-cf-002"
+    ],
+    "concise_expected_answer": [
+      "am-004",
+      "am-006",
+      "am-008",
+      "cu-002",
+      "cu-004",
+      "cu-005",
+      "cu-006",
+      "cu-007",
+      "cu-009",
+      "cu-012",
+      "cu-013",
+      "cu-014",
+      "cu-017",
+      "cu-020",
+      "cu-021",
+      "cu-022",
+      "cu-023",
+      "cu-024",
+      "cu-cf-004",
+      "cu-cf-006",
+      "da-001",
+      "da-002",
+      "da-004",
+      "da-006",
+      "da-008",
+      "da-009",
+      "da-012",
+      "da-013",
+      "da-015",
+      "da-016",
+      "da-cf-002",
+      "da-cf-004",
+      "db-001",
+      "db-002",
+      "db-004",
+      "db-005",
+      "db-008",
+      "nx-001",
+      "nx-003",
+      "nx-004",
+      "nx-005",
+      "nx-006",
+      "nx-007",
+      "nx-008",
+      "nx-009",
+      "nx-010",
+      "nx-cf-001",
+      "nx-cf-002",
+      "nx-cf-003",
+      "nx-cf-004"
+    ],
+    "empty_reference_files": [
+      "am-001",
+      "am-002",
+      "am-003",
+      "am-004",
+      "am-005",
+      "am-006",
+      "am-007",
+      "am-008",
+      "nx-001",
+      "nx-002",
+      "nx-003",
+      "nx-004",
+      "nx-005",
+      "nx-006",
+      "nx-007",
+      "nx-008",
+      "nx-009",
+      "nx-010",
+      "nx-cf-001",
+      "nx-cf-002",
+      "nx-cf-003",
+      "nx-cf-004"
+    ],
+    "incomplete_ground_truth": [
+      "am-001",
+      "am-002",
+      "am-003",
+      "am-004",
+      "am-005",
+      "am-006",
+      "am-007",
+      "am-008",
+      "cu-cf-003",
+      "cu-cf-004",
+      "da-cf-001",
+      "mf-cf-001",
+      "mf-cf-003",
+      "mf-cf-004"
+    ],
+    "missing_pinned_files": [
+      "cu-cf-003",
+      "cu-cf-004",
+      "da-cf-001",
+      "mf-cf-001",
+      "mf-cf-003",
+      "mf-cf-004"
+    ],
+    "nonexistent_symbol": [
+      "nx-001",
+      "nx-002",
+      "nx-003",
+      "nx-004",
+      "nx-005",
+      "nx-006",
+      "nx-007",
+      "nx-008",
+      "nx-009",
+      "nx-010",
+      "nx-cf-001",
+      "nx-cf-002",
+      "nx-cf-003",
+      "nx-cf-004"
+    ]
+  },
+  "missing_pinned_file_paths": {
+    "da-cf-001": [
+      "app/services/claim_verification.py"
+    ],
+    "mf-cf-001": [
+      "app/services/claim_verification.py"
+    ],
+    "cu-cf-003": [
+      "app/services/claim_verification.py"
+    ],
+    "cu-cf-004": [
+      "app/services/graph_service.py"
+    ],
+    "mf-cf-003": [
+      "frontend/src/views/RepositoryGraphView.tsx"
+    ],
+    "mf-cf-004": [
+      "frontend/src/views/RepositoryGraphView.tsx",
+      "app/services/claim_verification.py"
+    ]
+  },
+  "pinned_revisions": {
+    "codeforge_ai": {
+      "repository_id": "44fb5f7198a247dc9795d26b993f7765",
+      "head_commit": "6aed227442cafa09c738bbe73d470938f4fef2df",
+      "indexed_files": 132
+    },
+    "fastapi": {
+      "repository_id": "e3cb8f5e78934ac38940244bf0d4020f",
+      "head_commit": "0f7b6fd38a70f53680cc4b78123873c41c6ae04a",
+      "indexed_files": 3291
+    }
+  },
+  "overall": {
+    "applicable_retrieval": {
+      "rows": 648,
+      "questions": 72,
+      "reference_recall_mean": 0.486368,
+      "recall_at_k_mean": 0.480195,
+      "mrr_mean": 0.323023,
+      "citation_precision_mean": 0.777778,
+      "citation_coverage": 0.777778,
+      "abstention_accuracy": 0.984568,
+      "unsupported_claim_rate": 0.031685,
+      "wall_ms_mean": 18977.286923,
+      "retry_count_mean": 0.058642
+    },
+    "quality_flagged": {
+      "rows": 252,
+      "questions": 28,
+      "reference_recall_mean": 0.035053,
+      "recall_at_k_mean": 0.035053,
+      "mrr_mean": 0.037831,
+      "citation_precision_mean": 0.777778,
+      "citation_coverage": 0.777778,
+      "abstention_accuracy": 0.579365,
+      "unsupported_claim_rate": 0.014887,
+      "wall_ms_mean": 13543.634421,
+      "retry_count_mean": 0.198413
+    }
+  },
+  "by_architecture": {
+    "adaptive_hybrid_verified": {
+      "applicable_retrieval": {
+        "rows": 72,
+        "questions": 72,
+        "reference_recall_mean": 0.729167,
+        "recall_at_k_mean": 0.708333,
+        "mrr_mean": 0.491928,
+        "citation_precision_mean": 1.0,
+        "citation_coverage": 1.0,
+        "abstention_accuracy": 0.944444,
+        "unsupported_claim_rate": 0.130003,
+        "wall_ms_mean": 28587.114486,
+        "retry_count_mean": 0.180556
+      },
+      "quality_flagged": {
+        "rows": 28,
+        "questions": 28,
+        "reference_recall_mean": 0.053571,
+        "recall_at_k_mean": 0.053571,
+        "mrr_mean": 0.0625,
+        "citation_precision_mean": 1.0,
+        "citation_coverage": 1.0,
+        "abstention_accuracy": 0.857143,
+        "unsupported_claim_rate": 0.061357,
+        "wall_ms_mean": 20088.335643,
+        "retry_count_mean": 0.928571
+      }
+    },
+    "full_adaptive_verified": {
+      "applicable_retrieval": {
+        "rows": 72,
+        "questions": 72,
+        "reference_recall_mean": 0.743056,
+        "recall_at_k_mean": 0.708333,
+        "mrr_mean": 0.443317,
+        "citation_precision_mean": 1.0,
+        "citation_coverage": 1.0,
+        "abstention_accuracy": 0.916667,
+        "unsupported_claim_rate": 0.15516,
+        "wall_ms_mean": 29651.465819,
+        "retry_count_mean": 0.347222
+      },
+      "quality_flagged": {
+        "rows": 28,
+        "questions": 28,
+        "reference_recall_mean": 0.053571,
+        "recall_at_k_mean": 0.053571,
+        "mrr_mean": 0.0625,
+        "citation_precision_mean": 1.0,
+        "citation_coverage": 1.0,
+        "abstention_accuracy": 0.857143,
+        "unsupported_claim_rate": 0.072625,
+        "wall_ms_mean": 15239.7415,
+        "retry_count_mean": 0.857143
+      }
+    },
+    "hybrid_no_verify": {
+      "applicable_retrieval": {
+        "rows": 72,
+        "questions": 72,
+        "reference_recall_mean": 0.729167,
+        "recall_at_k_mean": 0.729167,
+        "mrr_mean": 0.62814,
+        "citation_precision_mean": 1.0,
+        "citation_coverage": 1.0,
+        "abstention_accuracy": 1.0,
+        "unsupported_claim_rate": 0.0,
+        "wall_ms_mean": 19401.439583,
+        "retry_count_mean": 0.0
+      },
+      "quality_flagged": {
+        "rows": 28,
+        "questions": 28,
+        "reference_recall_mean": 0.053571,
+        "recall_at_k_mean": 0.053571,
+        "mrr_mean": 0.056546,
+        "citation_precision_mean": 1.0,
+        "citation_coverage": 1.0,
+        "abstention_accuracy": 0.5,
+        "unsupported_claim_rate": 0.0,
+        "wall_ms_mean": 13313.506714,
+        "retry_count_mean": 0.0
+      }
+    },
+    "hybrid_rag": {
+      "applicable_retrieval": {
+        "rows": 72,
+        "questions": 72,
+        "reference_recall_mean": 0.729167,
+        "recall_at_k_mean": 0.729167,
+        "mrr_mean": 0.62814,
+        "citation_precision_mean": 1.0,
+        "citation_coverage": 1.0,
+        "abstention_accuracy": 1.0,
+        "unsupported_claim_rate": 0.0,
+        "wall_ms_mean": 24717.795611,
+        "retry_count_mean": 0.0
+      },
+      "quality_flagged": {
+        "rows": 28,
+        "questions": 28,
+        "reference_recall_mean": 0.053571,
+        "recall_at_k_mean": 0.053571,
+        "mrr_mean": 0.056546,
+        "citation_precision_mean": 1.0,
+        "citation_coverage": 1.0,
+        "abstention_accuracy": 0.5,
+        "unsupported_claim_rate": 0.0,
+        "wall_ms_mean": 18871.7265,
+        "retry_count_mean": 0.0
+      }
+    },
+    "lexical_only": {
+      "applicable_retrieval": {
+        "rows": 72,
+        "questions": 72,
+        "reference_recall_mean": 0.511574,
+        "recall_at_k_mean": 0.511574,
+        "mrr_mean": 0.265211,
+        "citation_precision_mean": 1.0,
+        "citation_coverage": 1.0,
+        "abstention_accuracy": 1.0,
+        "unsupported_claim_rate": 0.0,
+        "wall_ms_mean": 8360.783431,
+        "retry_count_mean": 0.0
+      },
+      "quality_flagged": {
+        "rows": 28,
+        "questions": 28,
+        "reference_recall_mean": 0.041668,
+        "recall_at_k_mean": 0.041668,
+        "mrr_mean": 0.013096,
+        "citation_precision_mean": 1.0,
+        "citation_coverage": 1.0,
+        "abstention_accuracy": 0.5,
+        "unsupported_claim_rate": 0.0,
+        "wall_ms_mean": 6277.878857,
+        "retry_count_mean": 0.0
+      }
+    },
+    "llm_only": {
+      "applicable_retrieval": {
+        "rows": 144,
+        "questions": 72,
+        "reference_recall_mean": 0.0,
+        "recall_at_k_mean": 0.0,
+        "mrr_mean": 0.0,
+        "citation_precision_mean": 0.0,
+        "citation_coverage": 0.0,
+        "abstention_accuracy": 1.0,
+        "unsupported_claim_rate": 0.0,
+        "wall_ms_mean": 9955.59025,
+        "retry_count_mean": 0.0
+      },
+      "quality_flagged": {
+        "rows": 56,
+        "questions": 28,
+        "reference_recall_mean": 0.0,
+        "recall_at_k_mean": 0.0,
+        "mrr_mean": 0.0,
+        "citation_precision_mean": 0.0,
+        "citation_coverage": 0.0,
+        "abstention_accuracy": 0.5,
+        "unsupported_claim_rate": 0.0,
+        "wall_ms_mean": 8064.024375,
+        "retry_count_mean": 0.0
+      }
+    },
+    "semantic_only": {
+      "applicable_retrieval": {
+        "rows": 72,
+        "questions": 72,
+        "reference_recall_mean": 0.467592,
+        "recall_at_k_mean": 0.467592,
+        "mrr_mean": 0.225233,
+        "citation_precision_mean": 1.0,
+        "citation_coverage": 1.0,
+        "abstention_accuracy": 1.0,
+        "unsupported_claim_rate": 0.0,
+        "wall_ms_mean": 17170.670194,
+        "retry_count_mean": 0.0
+      },
+      "quality_flagged": {
+        "rows": 28,
+        "questions": 28,
+        "reference_recall_mean": 0.029761,
+        "recall_at_k_mean": 0.029761,
+        "mrr_mean": 0.044643,
+        "citation_precision_mean": 1.0,
+        "citation_coverage": 1.0,
+        "abstention_accuracy": 0.5,
+        "unsupported_claim_rate": 0.0,
+        "wall_ms_mean": 12949.901643,
+        "retry_count_mean": 0.0
+      }
+    },
+    "semantic_rag": {
+      "applicable_retrieval": {
+        "rows": 72,
+        "questions": 72,
+        "reference_recall_mean": 0.467592,
+        "recall_at_k_mean": 0.467592,
+        "mrr_mean": 0.225233,
+        "citation_precision_mean": 1.0,
+        "citation_coverage": 1.0,
+        "abstention_accuracy": 1.0,
+        "unsupported_claim_rate": 0.0,
+        "wall_ms_mean": 22995.132681,
+        "retry_count_mean": 0.0
+      },
+      "quality_flagged": {
+        "rows": 28,
+        "questions": 28,
+        "reference_recall_mean": 0.029761,
+        "recall_at_k_mean": 0.029761,
+        "mrr_mean": 0.044643,
+        "citation_precision_mean": 1.0,
+        "citation_coverage": 1.0,
+        "abstention_accuracy": 0.5,
+        "unsupported_claim_rate": 0.0,
+        "wall_ms_mean": 19023.570179,
+        "retry_count_mean": 0.0
+      }
+    }
+  },
+  "notes": [
+    "applicable_retrieval requires non-empty relevant_files, all referenced paths present in the pinned index, and abstain_expected=False.",
+    "nonexistent_symbol rows have explicit absence ground truth and expected abstention; they are not incomplete answers.",
+    "incomplete_ground_truth includes non-abstention questions with empty reference files/open misleading answers and questions whose referenced paths are absent from the pinned revision.",
+    "missing_pinned_files are paths in the working tree/newer commits but not in the pinned 132-file codeforge_ai index; historical rows are preserved and not treated as applicable retrieval.",
+    "concise_expected_answer is an observation (<120 characters), not automatically an incomplete label.",
+    "Phase 6.2 rows, datasets, splits, frozen indexes, and checkpoints are unchanged."
+  ]
+}

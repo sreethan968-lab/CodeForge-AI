@@ -1,0 +1,67 @@
+{
+  "label": "PHASE6_2_EXPERIMENT",
+  "experiment_version": "phase6.2-pilot-fixed",
+  "suite": "both",
+  "state": "running",
+  "n_questions": 5,
+  "question_ids": [
+    "am-001",
+    "am-003",
+    "mf-002",
+    "cu-005",
+    "cu-002"
+  ],
+  "configs": [
+    "llm_only",
+    "semantic_rag",
+    "hybrid_rag",
+    "adaptive_hybrid_verified",
+    "llm_only",
+    "semantic_only",
+    "lexical_only",
+    "hybrid_no_verify",
+    "full_adaptive_verified"
+  ],
+  "expected_pairs": 45,
+  "completed_pairs": 8,
+  "remaining_pairs": 37,
+  "percent_complete": 0.177778,
+  "elapsed_seconds": 214.1,
+  "rows_per_minute": 2.242,
+  "eta_seconds": 990.3,
+  "current_pair": "am-001/full_adaptive_verified",
+  "new_rows_this_run": 8,
+  "error_rows_this_run": 0,
+  "started_at": "2026-12-19T22:14:28Z",
+  "updated_at": "2026-12-19T22:18:02Z",
+  "dataset_correction_version": "1.0.0",
+  "split_counts": {
+    "development": 5,
+    "held_out": 0
+  },
+  "frozen_index": {
+    "ok": true,
+    "live_sha256": "c5879c2c3b0517a5b64f7cd3974e2fe8ed0818b9b138cff70672d95ac24343a1",
+    "frozen_source_sha256": "c5879c2c3b0517a5b64f7cd3974e2fe8ed0818b9b138cff70672d95ac24343a1",
+    "frozen_copy_sha256": "c5879c2c3b0517a5b64f7cd3974e2fe8ed0818b9b138cff70672d95ac24343a1",
+    "frozen_manifest": "evaluation\\results\\phase6.1\\index_frozen_manifest.json",
+    "allow_drift": false
+  },
+  "lock": "evaluation\\results\\phase6.2\\pilot-fixed\\.run.lock",
+  "pause_file": null,
+  "results": {
+    "benchmark": "evaluation\\results\\phase6.2\\pilot-fixed\\benchmark.jsonl",
+    "ablations": "evaluation\\results\\phase6.2\\pilot-fixed\\ablations.jsonl"
+  },
+  "model": {
+    "provider": "ollama",
+    "model": "qwen2.5-coder:7b",
+    "embedding_provider": "ollama",
+    "embedding_model": "nomic-embed-text"
+  },
+  "index": {
+    "e3cb8f5e78934ac38940244bf0d4020f": 13891,
+    "44fb5f7198a247dc9795d26b993f7765": 548
+  },
+  "git_commit": "51f25e02772a281e906a55455ee66111ed78332f"
+}

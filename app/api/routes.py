@@ -1,6 +1,9 @@
 """Public Day 1 routes: service identity and health."""
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
+
+from app.core.config import settings
+from app.core.database import get_connection
 
 from app.core.config import settings
 from app.models.evaluation import EvaluationSummary
@@ -9,11 +12,24 @@ from app.models.ai import ProviderStatus
 from app.services.ai_provider import (
     embedding_available,
     llm_available,
+    openai_configured,
     qdrant_available,
     safe_service_origin,
 )
 
 router = APIRouter()
+
+REQUIRED_READY_TABLES = frozenset(
+    {
+        "repositories",
+        "repository_files",
+        "repository_file_analysis",
+        "repository_symbols",
+        "repository_search_documents",
+        "repository_workflow_runs",
+        "repository_embeddings",
+    }
+)
 
 
 @router.get("/")
@@ -28,6 +44,27 @@ def root() -> dict[str, str]:
 @router.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@router.get("/ready")
+def ready() -> dict[str, str]:
+    try:
+        with get_connection() as connection:
+            connection.execute("SELECT 1").fetchone()
+            tables = {
+                row["name"]
+                for row in connection.execute(
+                    "SELECT name FROM sqlite_master WHERE type = 'table'"
+                )
+            }
+            if not REQUIRED_READY_TABLES.issubset(tables):
+                raise RuntimeError("database schema is incomplete")
+    except Exception:
+        raise HTTPException(
+            status_code=503,
+            detail={"status": "not_ready", "database": "unavailable"},
+        ) from None
+    return {"status": "ready", "database": "ok"}
 
 
 @router.get("/evaluation/summary", response_model=EvaluationSummary)
@@ -50,4 +87,7 @@ def providers_status() -> ProviderStatus:
         llm_num_predict=settings.llm_num_predict,
         llm_max_context_chars=settings.llm_max_context_chars,
         llm_temperature=settings.llm_temperature,
+        openai_enabled=settings.openai_enabled,
+        openai_model=settings.openai_model,
+        openai_configured=openai_configured(),
     )

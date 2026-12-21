@@ -1,0 +1,10 @@
+citation_precision_mean_all,citation_precision_mean_retrieved,configuration,configuration_type,full_precision_rows,label,mrr_mean,n,n_questions,recall_at_k_mean,reference_recall_mean,rows_with_citations,rows_without_citations,zero_precision_rows
+0.0,0.0,llm_only,benchmark,0,PRELIMINARY,0.0,30,30,0.0,0.0,0,30,30
+1.0,1.0,semantic_rag,benchmark,30,PRELIMINARY,0.0,30,30,0.0,0.0,30,0,0
+1.0,1.0,hybrid_rag,benchmark,30,PRELIMINARY,0.3747,30,30,0.4778,0.4778,30,0,0
+1.0,1.0,adaptive_hybrid_verified,benchmark,30,PRELIMINARY,0.3747,30,30,0.4778,0.4778,30,0,0
+0.0,0.0,llm_only,ablation,0,PRELIMINARY,0.0,30,30,0.0,0.0,0,30,30
+1.0,1.0,semantic_only,ablation,30,PRELIMINARY,0.0,30,30,0.0,0.0,30,0,0
+1.0,1.0,lexical_only,ablation,30,PRELIMINARY,0.1233,30,30,0.2667,0.2667,30,0,0
+1.0,1.0,hybrid_no_verify,ablation,30,PRELIMINARY,0.3747,30,30,0.4778,0.4778,30,0,0
+1.0,1.0,full_adaptive_verified,ablation,30,PRELIMINARY,0.3747,30,30,0.4778,0.4778,30,0,0

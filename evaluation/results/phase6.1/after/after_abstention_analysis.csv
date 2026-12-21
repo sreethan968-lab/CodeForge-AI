@@ -1,0 +1,8 @@
+abstain_expected,abstained,abstention_correct,answer_chars,blocking_unsupported_claims,category,evidence_status,incomplete_entity_count,label,missing_entity_count,n_questions,question_id,repo,scope,sufficient_evidence
+False,True,False,188,0,code_understanding,missing_entity,0,PHASE6.1_AFTER,1,30,cu-002,fastapi,adaptive_hybrid_verified,False
+False,True,False,281,2,ambiguous,missing_entity,0,PHASE6.1_AFTER,2,30,am-001,fastapi,adaptive_hybrid_verified,False
+True,True,True,197,0,nonexistent,missing_entity,0,PHASE6.1_AFTER,1,30,nx-001,fastapi,adaptive_hybrid_verified,False
+True,True,True,168,0,nonexistent,missing_entity,0,PHASE6.1_AFTER,1,30,nx-002,fastapi,adaptive_hybrid_verified,False
+True,True,True,187,0,nonexistent,missing_entity,0,PHASE6.1_AFTER,1,30,nx-003,fastapi,adaptive_hybrid_verified,False
+True,True,True,188,0,nonexistent,missing_entity,0,PHASE6.1_AFTER,1,30,nx-cf-001,codeforge_ai,adaptive_hybrid_verified,False
+False,True,False,177,1,ambiguous,missing_entity,0,PHASE6.1_AFTER,1,30,am-003,fastapi,adaptive_hybrid_verified,False

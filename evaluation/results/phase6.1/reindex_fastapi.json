@@ -1,0 +1,36 @@
+{
+  "repo": "fastapi",
+  "repository_id": "e3cb8f5e78934ac38940244bf0d4020f",
+  "scope": "all",
+  "batch_size": 128,
+  "provider": "ollama",
+  "model": "nomic-embed-text",
+  "dimensions": 768,
+  "started_at": "2026-12-19T18:21:45.337702+00:00",
+  "elapsed_s": 425.3,
+  "batches": 20,
+  "inserted_this_run": 2495,
+  "skipped_existing": 11396,
+  "unreadable": 192,
+  "backup_db": "workspace\\codeforge_pre_reindex_e3cb8f5e7893.db",
+  "backup_sha256": "93864ce423b88e8f60704bd0515392e5be632b0447a3f892aa8f1d95694db90b",
+  "counts_before": {
+    "files": 3291,
+    "search_documents": 3099,
+    "embeddings": 11396,
+    "symbols": 11710
+  },
+  "counts_after": {
+    "files": 3291,
+    "search_documents": 3099,
+    "embeddings": 13891,
+    "symbols": 11710
+  },
+  "embedded_keys": 13891,
+  "seen_keys": 13891,
+  "coverage": 1.0,
+  "norm_samples": 2495,
+  "norm_min": 0.999999,
+  "norm_max": 1.000001,
+  "frozen": false
+}

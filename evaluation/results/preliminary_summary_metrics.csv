@@ -1,0 +1,10 @@
+abstained,abstention_accuracy,citation_precision_mean,claims_supported,claims_total,claims_unsupported,configuration,configuration_type,context_chars_mean,errors,generation_ms_mean,generation_ms_median,generation_ms_p95,label,mrr_mean,n,n_questions,recall_at_k_mean,reference_recall_mean,retrieval_ms_mean,retrieval_ms_median,retrieval_ms_p95,retry_count_mean,unsupported_claim_rate,wall_ms_mean,wall_ms_median,wall_ms_p95
+0,0.8667,0.0,0,0,0,llm_only,benchmark,0.0,0,8046.952,5011.8875,22008.661,PRELIMINARY,0.0,30,30,0.0,0.0,0.0,0.0,0.0,0.0,0.0,8554.647,5464.574,22580.909
+0,0.8667,1.0,0,0,0,semantic_rag,benchmark,0.0,0,6438.143,3814.329,25456.884,PRELIMINARY,0.0,30,30,0.0,0.0,1434.913,1409.1645,2391.643,0.0,0.0,8361.26,5548.185,28681.688
+0,0.8667,1.0,0,0,0,hybrid_rag,benchmark,6116.4,0,7704.615,4564.386,30596.993,PRELIMINARY,0.3747,30,30,0.4778,0.4778,11060.894,12118.5265,16702.601,0.0,0.0,19245.092,17223.478,48013.979
+0,0.8667,1.0,130,130,0,adaptive_hybrid_verified,benchmark,6442.4,0,7473.289,3763.9705,33494.885,PRELIMINARY,0.3747,30,30,0.4778,0.4778,11509.349,13225.1465,17510.98,0.0,0.0,20814.434,18805.247,50969.088
+0,0.8667,0.0,0,0,0,llm_only,ablation,0.0,0,5505.948,3742.1295,19403.104,PRELIMINARY,0.0,30,30,0.0,0.0,0.0,0.0,0.0,0.0,0.0,5961.893,4260.372,19885.506
+0,0.8667,1.0,0,0,0,semantic_only,ablation,0.0,0,5819.749,3312.164,26893.596,PRELIMINARY,0.0,30,30,0.0,0.0,0.0,0.0,0.0,0.0,0.0,8106.988,5447.386,28759.244
+0,0.8667,1.0,0,0,0,lexical_only,ablation,0.0,0,6192.93,3237.2465,23328.767,PRELIMINARY,0.1233,30,30,0.2667,0.2667,0.0,0.0,0.0,0.0,0.0,14958.377,14451.757,35745.549
+0,0.8667,1.0,0,0,0,hybrid_no_verify,ablation,6116.4,0,6205.691,4183.743,16531.157,PRELIMINARY,0.3747,30,30,0.4778,0.4778,0.0,0.0,0.0,0.0,0.0,18170.676,18080.891,33921.998
+0,0.8667,1.0,126,126,0,full_adaptive_verified,ablation,6442.4,0,5666.575,3652.604,16082.891,PRELIMINARY,0.3747,30,30,0.4778,0.4778,11226.064,11990.4205,17336.189,0.0,0.0,18414.151,18099.8175,32824.19

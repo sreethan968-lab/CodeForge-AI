@@ -20,17 +20,22 @@ type OverviewViewProps = {
 export function OverviewView({ status, onOpen }: OverviewViewProps) {
   const areas = [...primaryNav, ...secondaryNav]
   const [evaluation, setEvaluation] = useState<EvaluationSummary | null>(null)
+  const [evaluationError, setEvaluationError] = useState('')
 
-  useEffect(() => {
-    let active = true
+  function loadEvaluation() {
     getEvaluationSummary()
       .then(value => {
-        if (active) setEvaluation(value)
+        setEvaluation(value)
+        setEvaluationError('')
       })
       .catch(() => {
-        if (active) setEvaluation(null)
+        setEvaluation(null)
+        setEvaluationError('Unable to load workspace coverage from the evaluation API.')
       })
-    return () => { active = false }
+  }
+
+  useEffect(() => {
+    loadEvaluation()
   }, [])
 
   return (
@@ -51,6 +56,19 @@ export function OverviewView({ status, onOpen }: OverviewViewProps) {
           ]}
         />
       </section>
+      {evaluationError && (
+        <div className="repo-error" role="alert">
+          {evaluationError}{' '}
+          <button type="button" className="button" onClick={loadEvaluation}>
+            Retry
+          </button>
+        </div>
+      )}
+      {!evaluation && !evaluationError && (
+        <div className="surface">
+          <p className="muted" style={{ padding: 16 }}>Loading workspace coverage…</p>
+        </div>
+      )}
       {evaluation && (
         <section className="block" aria-labelledby="coverage-heading">
           <h2 id="coverage-heading">Workspace Coverage</h2>

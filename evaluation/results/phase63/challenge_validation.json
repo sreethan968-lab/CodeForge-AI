@@ -1,0 +1,12 @@
+{
+  "generated_at": "2026-12-20T00:00:00Z",
+  "dataset_path": "evaluation\\phase63\\challenge_dataset.json",
+  "questions_total": 36,
+  "difficult_count": 24,
+  "nonexistent_count": 12,
+  "isolated": true,
+  "unique_ids": true,
+  "not_in_phase62_ids": true,
+  "failures": [],
+  "passed": true
+}

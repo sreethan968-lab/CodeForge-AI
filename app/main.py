@@ -17,6 +17,9 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from pydantic import BaseModel, Field
 
 from app.api.routes import router
+from app.api.evaluation import router as evaluation_router
+from app.api.phase63 import router as phase63_router
+from app.api.mcp import router as mcp_router
 from app.api.repositories import router as repository_router
 from app.api.repository_files import router as file_router
 from app.core.config import settings
@@ -24,7 +27,7 @@ from app.core.database import initialize_database
 
 
 PRODUCTION = settings.app_env in {"prod", "production"}
-PUBLIC_PATHS = {"/", "/health", "/auth/session"}
+PUBLIC_PATHS = {"/", "/health", "/ready", "/auth/session"}
 AI_PATHS = (
     "/assistant/query",
     "/workflow/draft",
@@ -375,6 +378,9 @@ def create_app() -> FastAPI:
     )
 
     app.include_router(router)
+    app.include_router(evaluation_router)
+    app.include_router(phase63_router)
+    app.include_router(mcp_router)
     app.include_router(repository_router)
     app.include_router(file_router)
 
@@ -429,8 +435,10 @@ def create_app() -> FastAPI:
         allow_headers=["Accept", "Authorization", "Content-Type"],
     )
     app.add_middleware(SecurityHeadersMiddleware)
-    if PRODUCTION:
-        app.add_middleware(ApiPrefixMiddleware)
+    # Accept both the canonical /evaluation routes and the /api/evaluation
+    # routes used by direct API clients. Development relies on this middleware
+    # because the Vite proxy strips /api; production already relies on it too.
+    app.add_middleware(ApiPrefixMiddleware)
     return app
 
 
