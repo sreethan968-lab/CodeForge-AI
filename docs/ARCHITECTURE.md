@@ -82,6 +82,10 @@ Experimentally evaluated:
 Unimplemented:
 - Autonomous tool use, code execution, sandboxing, patch/test execution, background/multi-agent orchestration, a general LLM hallucination scorer, a required external vector database, default cloud OpenAI, public deployment/OAuth/ChatGPT connector, and a broad new evaluation harness beyond the existing Phase 6.2/6.3 scripts.
 
+## Health and readiness
+
+`/health` is liveness only. `/ready` checks SQLite connectivity and required schema tables and returns 503 when unavailable. Render's health check uses `/ready`; the API pins Python 3.13 and explicitly enables the local-embedding lock. Upstream `70431ef`/`31a7ad7` Render hostname fixes were merged locally (`-jqs7`); no deployment was run.
+
 ## MCP server boundary
 
 `mcp_server/` is a separate process, not part of the FastAPI app. It reuses repository metadata,
@@ -89,9 +93,7 @@ indexed symbols/files, the graph builder, hybrid retrieval, Adaptive RAG, and de
 verification, but only exposes read-only tools. Authorization is an explicit repository allowlist;
 secret paths are excluded/redacted; Streamable HTTP requires a bearer token and loopback binding
 unless remote access is explicitly authorized with host/origin settings. The server is disabled by
-default and never exposes Ollama or local databases directly. ChatGPT OAuth 2.1/resource-server
-integration and genuine ChatGPT connector testing are future work; the current static bearer token
-is for authorized local/trusted clients only.
+default and never exposes Ollama or local databases directly. The actual stdio server and its eight read-only tools are covered by regression tests. ChatGPT OAuth 2.1/resource-server integration and genuine connector/tunnel/plugin discovery were not available or verified; the current static bearer token is for authorized local/trusted clients only.
 
 ## Data and indexing
 

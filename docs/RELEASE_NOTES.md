@@ -41,6 +41,15 @@ Included:
 - Preserved all 900 Phase 6.2 experiment rows, all 3,518 verified claims, the 80/20 development/held-out splits, frozen DB/SHA256, original benchmark outputs, and human review records. The expensive benchmark was not rerun.
 - Targeted provider/embedding/API regression tests: 15 passed. Full backend suite: 256 passed. Frontend: 27/27 Vitest, oxlint clean, and a 2914-module production build with `tsc -b` type-checking. No benchmark rerun.
 
+## Post-a41c240 / Phase 9.2 — readiness, runtime, and MCP verification
+
+- Merged `origin/main` (`70431ef`, including `31a7ad7`) locally and reconciled `render.yaml`/`docs/DEPLOYMENT.md` to the upstream `-jqs7` Render hostnames. No push or deploy.
+- Added `/ready` with SQLite/schema readiness, kept `/health` as liveness, added `/ready` to public paths, and changed Render `healthCheckPath` to `/ready`.
+- Pinned Render Python 3.13 and made `EMBEDDING_PROVIDER_LOCKED_TO_OLLAMA=true` explicit. Added tests for `/health`, `/ready` 200/503, missing schema, and Render runtime/privacy defaults.
+- Added a test-only rate-limit isolation fixture so the complete backend suite is deterministic. Final full suite: 260 passed; new health/readiness/config tests: 4. Frontend: 27/27, lint clean, 2914-module build.
+- MCP: the actual stdio MCP server and its eight read-only tools are covered by the MCP regression suite. No ChatGPT plugin manifest, tunnel configuration/credential, tunnel process, or OAuth/resource-server setup was present in the repository or local environment; genuine ChatGPT plugin discovery/queries remain an external blocker. No public tunnel/Ollama exposure was created.
+- Preserved research results, hashes, splits, tags, and privacy controls; benchmark not rerun.
+
 ## Known limitations
 
 - Local candidate only: no public endpoint, OAuth/HTTPS production deployment, cloud persistence, or managed MCP server. MCP is disabled by default and remains read-only; remote HTTP requires explicit opt-in, loopback defaults, and bearer-token configuration.
@@ -50,6 +59,9 @@ Included:
 - Disabled by default: cloud/OpenAI LLM use, remote embeddings under the lock, the separate MCP server, live Qdrant operation, and Docker sandbox execution.
 - Experimental: hybrid/adaptive RAG, embeddings/retrieval, claim verification, workflow drafts, graph metrics, and Phase 6.2/6.3 analyses are local evaluations/comparisons, not production-accuracy claims. Provider/OpenAI HTTP boundaries are mock-tested; live local behavior is integration/evaluation evidence.
 - Unimplemented/default: autonomous tool use, code execution, sandboxing, patch/test execution, background/multi-agent orchestration, a general LLM hallucination scorer, a required external vector database, default cloud OpenAI, public deployment/OAuth/ChatGPT connector, and a broad new evaluation harness beyond the existing Phase 6.2/6.3 scripts.
+- Genuine ChatGPT plugin discovery/OAuth 2.1/resource-server integration and tunnel connectivity were not available or verified. The actual stdio MCP server and eight read-only tools are covered by regression tests, but a ChatGPT connector/tunnel was not connected and no genuine ChatGPT repository query was performed. No public tunnel/Ollama exposure was created.
+- Render live commit, service branch, hostname, and deployment were not verified; the local merge reconciles the upstream `-jqs7` config. `pythonVersion: 3.13` and `/ready` are pinned/configured in the Blueprint, but no deployment was run.
+- `/health` is liveness only; `/ready` checks SQLite/schema readiness, not optional LLM/Qdrant/provider availability. Disabled/optional dependencies may be unavailable while `/ready` remains ready.
 - Sandbox execution and automatic patch/test execution are intentionally absent; human approval changes workflow state only and never executes or applies content.
 - Ollama token usage is not reported (returns zero), so cost/token metrics are unavailable; latency and context size are used instead. Paid OpenAI providers are not configured for the default path.
 - Benchmark n=100 with 80 development / 20 held-out per configuration; no human significance testing or human label validation. Some rows have no extractable claims, ambiguous basename matches, or empty reference metadata; those are documented as limitations, not hidden.

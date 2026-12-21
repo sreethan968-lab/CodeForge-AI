@@ -313,11 +313,17 @@ disclosure/adaptive retry limits, update docs, local checkpoints after each phas
 - Added regression tests for explicit provider selection, default-none overrides, unavailable/invalid providers, partial provider comparison, and locked/unlocked embedding privacy, plus API 422/409 mappings.
 - Preserved all 900 experiment rows, 3,518 claims, splits, frozen DB/SHA256, original benchmark outputs, and review records; the expensive benchmark was not rerun. Full backend suite: 256 passed. New targeted provider/embedding/API tests: 15 passed. Frontend: 27/27 Vitest, clean lint, and a 2914-module `tsc -b` + production build. Frozen/live DB SHA256 remains `c5879c2c3b0517a5b64f7cd3974e2fe8ed0818b9b138cff70672d95ac24343a1` after restoring the live DB from frozen; review DB has 0 smoke rows; research result hashes were unchanged.
 
+### Post-a41c240 / Phase 9.2 — readiness, runtime, and MCP verification
+
+- Merged `origin/main` (`70431ef`, including `31a7ad7`) locally and reconciled `render.yaml`/`docs/DEPLOYMENT.md` to the upstream `-jqs7` Render hostnames. No push/deploy.
+- Added `/ready` SQLite/schema readiness, kept `/health` liveness, added `/ready` to public paths, and set Render `healthCheckPath: /ready`. Pinned Render Python 3.13 and made `EMBEDDING_PROVIDER_LOCKED_TO_OLLAMA=true` explicit. Added health/readiness/config tests and a test-only rate-limit isolation fixture.
+- Full backend suite: 260 passed; new health/readiness/config tests: 4. Frontend: 27/27, clean lint, 2914-module build. Frozen/live DB SHA256 remains `c5879c2c3b0517a5b64f7cd3974e2fe8ed0818b9b138cff70672d95ac24343a1`; review DB 0 rows; queue/dashboard 900/0 and 900/900/0; MCP disabled, port 8765 free.
+- MCP: actual stdio server/eight tools are covered by regression tests. No ChatGPT plugin manifest, tunnel configuration/credential, tunnel process, or OAuth/resource-server setup was present in the repo/local environment; genuine ChatGPT discovery/queries remain an external blocker. No public tunnel/Ollama exposure.
+- Preserved research results/hashes/splits/tags/privacy; benchmark not rerun. No push/deploy/publish.
+
 Constraints: no paid API calls, no large model downloads, Ollama default, no mandatory new DB,
 no cloud transmission of private source, no SprintForge modifications, no push/merge/deployment,
 no fabricated results. Blocked phases are documented and independent tasks proceed.
-
-### Day 19 — deployment and authentication foundation
 
 ### Day 19 — deployment and authentication foundation
 

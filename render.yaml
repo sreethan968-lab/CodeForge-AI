@@ -2,11 +2,12 @@ services:
   - type: web
     name: codeforge-ai-api
     runtime: python
+    pythonVersion: 3.13
     plan: free
     region: oregon
     buildCommand: python -m pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
-    healthCheckPath: /health
+    healthCheckPath: /ready
     envVars:
       - key: APP_ENV
         value: production
@@ -48,6 +49,8 @@ services:
         value: none
       - key: EMBEDDING_PROVIDER
         value: none
+      - key: EMBEDDING_PROVIDER_LOCKED_TO_OLLAMA
+        value: "true"
       - key: QDRANT_URL
         value: ""
 

@@ -27,7 +27,7 @@ from app.core.database import initialize_database
 
 
 PRODUCTION = settings.app_env in {"prod", "production"}
-PUBLIC_PATHS = {"/", "/health", "/auth/session"}
+PUBLIC_PATHS = {"/", "/health", "/ready", "/auth/session"}
 AI_PATHS = (
     "/assistant/query",
     "/workflow/draft",
