@@ -20,8 +20,8 @@ This is not a public repository browser or multi-user product. No imported repos
 3. Review the Blueprint. Both services use Render's free tier; no persistent disk or paid provider is configured. Check Render's current limits before applying.
 4. Apply the Blueprint. Render generates `CODEFORGE_API_TOKEN` as a secret. Do not copy it into source, a Vite variable, an issue, or a public portfolio page.
 5. Confirm the service URLs. The Blueprint expects:
-   - Frontend: `https://codeforge-ai-demo.onrender.com`
-   - API: `https://codeforge-ai-api.onrender.com`
+   - Frontend: `https://codeforge-ai-demo-jqs7.onrender.com`
+   - API: `https://codeforge-ai-api-jqs7.onrender.com`
 
    If Render assigns different hostnames (for example, because a name is unavailable), update **all three** values in the Render Dashboard and redeploy:
    - API `TRUSTED_HOSTS`: the API hostname only, without scheme or path.
