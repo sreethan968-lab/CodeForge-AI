@@ -50,6 +50,15 @@ Included:
 - MCP: the actual stdio MCP server and its eight read-only tools are covered by the MCP regression suite. No ChatGPT plugin manifest, tunnel configuration/credential, tunnel process, or OAuth/resource-server setup was present in the repository or local environment; genuine ChatGPT plugin discovery/queries remain an external blocker. No public tunnel/Ollama exposure was created.
 - Preserved research results, hashes, splits, tags, and privacy controls; benchmark not rerun.
 
+## Final deployment preparation (from 63712ef)
+
+- Replaced unsupported `pythonVersion: 3.13` with Render `PYTHON_VERSION=3.13`; validated `render.yaml` against the official schema `https://render.com/schema/render.yaml.json` with 0 errors.
+- Preserved confirmed `-jqs7` production hostnames and the read-only/AI-disabled/no-public-MCP-or-Ollama configuration. Kept `/health` liveness and `/ready` SQLite/schema readiness; Render uses `/ready`.
+- Added `tests/test_health_readiness.py` render assertions for `PYTHON_VERSION`, no `pythonVersion`, hostnames, AI/lock/MCP/Ollama exclusions, and readiness. Full backend: 260 passed. Frontend: 27/27, lint clean, 2914-module build.
+- Prepared `docs/RELEASE_PR.md` with PR details and the post-deploy verification/rollback checklist. No push, merge, deploy, publish, tag move, benchmark rerun, or paid API call.
+- Production currently remains `70431ef`: `/health` 200, `/ready` 401 (new public route not live), anonymous `/repositories` 401, CORS/trusted-host behavior correct, provider/MCP endpoints 401 anonymous. Recheck `/ready` and provider/MCP exposure after approved deploy.
+- Preserved frozen/live DB SHA256, 900/900 results, 3,518 claim evaluations, review records, and existing tags. Genuine ChatGPT plugin/tunnel/OAuth verification remains blocked by missing external access.
+
 ## Known limitations
 
 - Local candidate only: no public endpoint, OAuth/HTTPS production deployment, cloud persistence, or managed MCP server. MCP is disabled by default and remains read-only; remote HTTP requires explicit opt-in, loopback defaults, and bearer-token configuration.
@@ -60,6 +69,8 @@ Included:
 - Experimental: hybrid/adaptive RAG, embeddings/retrieval, claim verification, workflow drafts, graph metrics, and Phase 6.2/6.3 analyses are local evaluations/comparisons, not production-accuracy claims. Provider/OpenAI HTTP boundaries are mock-tested; live local behavior is integration/evaluation evidence.
 - Unimplemented/default: autonomous tool use, code execution, sandboxing, patch/test execution, background/multi-agent orchestration, a general LLM hallucination scorer, a required external vector database, default cloud OpenAI, public deployment/OAuth/ChatGPT connector, and a broad new evaluation harness beyond the existing Phase 6.2/6.3 scripts.
 - Genuine ChatGPT plugin discovery/OAuth 2.1/resource-server integration and tunnel connectivity were not available or verified. The actual stdio MCP server and eight read-only tools are covered by regression tests, but a ChatGPT connector/tunnel was not connected and no genuine ChatGPT repository query was performed. No public tunnel/Ollama exposure was created.
+- The final checkpoint is local; production remains `70431ef`, and `/ready` returns 401 there until the new public route is deployed. The official schema validation passes with 0 errors, but deployment/auto-deploy has not been run. No new tag was created.
+- Git history scan (79 commits) found 11 redacted matches: 9 historical synthetic/test-fixture and local-path matches (synthetic test key/token fixtures, fake `C:/Users/example/project` test paths, and a historical local-user path in old `PHASE6.2_FINDINGS_SUMMARY.md` commits), plus 2 self-references to the fake example path in this release note. The current tree is redacted; no rewrite/tag move was performed. No `.env`/DB/workspace tracked objects were found.
 - Render live commit, service branch, hostname, and deployment were not verified; the local merge reconciles the upstream `-jqs7` config. `pythonVersion: 3.13` and `/ready` are pinned/configured in the Blueprint, but no deployment was run.
 - `/health` is liveness only; `/ready` checks SQLite/schema readiness, not optional LLM/Qdrant/provider availability. Disabled/optional dependencies may be unavailable while `/ready` remains ready.
 - Sandbox execution and automatic patch/test execution are intentionally absent; human approval changes workflow state only and never executes or applies content.

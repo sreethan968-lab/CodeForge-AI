@@ -49,11 +49,15 @@ def test_ready_returns_503_when_schema_is_incomplete(tmp_path, monkeypatch):
 def test_render_runtime_and_privacy_defaults():
     config = Path("render.yaml").read_text(encoding="utf-8")
 
-    assert "pythonVersion: 3.13" in config
+    assert "PYTHON_VERSION\n        value: \"3.13\"" in config
+    assert "pythonVersion" not in config
     assert "healthCheckPath: /ready" in config
     assert "EMBEDDING_PROVIDER_LOCKED_TO_OLLAMA" in config
     assert 'value: "true"' in config
     assert "LLM_PROVIDER\n        value: none" in config
     assert "EMBEDDING_PROVIDER\n        value: none" in config
+    assert "codeforge-ai-api-jqs7.onrender.com" in config
+    assert "codeforge-ai-demo-jqs7.onrender.com" in config
     assert "CODEFORGE_MCP_ENABLED" not in config
+    assert "OLLAMA_URL" not in config
     assert "OPENAI_API_KEY" not in config

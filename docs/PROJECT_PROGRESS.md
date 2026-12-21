@@ -321,6 +321,13 @@ disclosure/adaptive retry limits, update docs, local checkpoints after each phas
 - MCP: actual stdio server/eight tools are covered by regression tests. No ChatGPT plugin manifest, tunnel configuration/credential, tunnel process, or OAuth/resource-server setup was present in the repo/local environment; genuine ChatGPT discovery/queries remain an external blocker. No public tunnel/Ollama exposure.
 - Preserved research results/hashes/splits/tags/privacy; benchmark not rerun. No push/deploy/publish.
 
+### Final deployment preparation (from 63712ef)
+
+- Replaced unsupported `pythonVersion` with Render `PYTHON_VERSION=3.13`; validated `render.yaml` against the official schema with 0 errors. Preserved `-jqs7` hostnames and read-only/AI-disabled/no-public-MCP-or-Ollama configuration.
+- Kept `/health` liveness and `/ready` SQLite/schema readiness; Render uses `/ready`. Updated tests for `PYTHON_VERSION`, no `pythonVersion`, hostnames, AI/lock/MCP/Ollama exclusions, and readiness.
+- Full backend: 260 passed. Frontend: 27/27, clean lint, 2914-module build. Production old commit 70431ef: `/health` 200, `/ready` 401 (new route not live), `/repositories` 401, CORS/trusted-host behavior correct, provider/MCP endpoints 401 anonymous. No push/merge/deploy/publish/tag move; benchmark not rerun.
+- Prepared `docs/RELEASE_PR.md` with PR details and post-deploy verification/rollback checklist. Preserved frozen/live DB hashes, 900/900 results, 3,518 claims, review records, and tags. Genuine ChatGPT plugin/tunnel/OAuth verification remains blocked by missing external access.
+
 Constraints: no paid API calls, no large model downloads, Ollama default, no mandatory new DB,
 no cloud transmission of private source, no SprintForge modifications, no push/merge/deployment,
 no fabricated results. Blocked phases are documented and independent tasks proceed.
