@@ -97,7 +97,8 @@ export type DashboardPayload = {
     overall: Record<string, any>
     by_suite: Record<string, Record<string, any>>
     by_config: Record<string, Record<string, any>>
-    by_suite_config: Record<string, Record<string, any>>
+    // Nested contract: suite name -> configuration name -> aggregate.
+    by_suite_config: Record<string, Record<string, Record<string, any>>>
     by_category: Record<string, Record<string, any>>
     by_repo: Record<string, Record<string, any>>
     by_split: Record<string, Record<string, any>>

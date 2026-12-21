@@ -2,11 +2,12 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 
 import { RepositoryGraphView } from '../views/RepositoryGraphView'
-import { getRepositoryGraph } from '../services/repositoryApi'
+import { getRepositoryGraph, listRepositories } from '../services/repositoryApi'
 import type { GraphData, GraphEdge } from '../types'
 import { filterGraphData } from '../components/graphFiltering'
 
 vi.mock('../services/repositoryApi', () => ({
+  listRepositories: vi.fn(),
   getRepositoryGraph: vi.fn(),
   queryRepositoryRAG: vi.fn(),
 }))
@@ -57,25 +58,38 @@ const mockGraph: GraphData = {
   },
 }
 
-function mockFetchRepositories(repositories: unknown[]) {
-  globalThis.fetch = vi.fn().mockResolvedValue({
-    ok: true,
-    json: async () => repositories,
-  }) as unknown as typeof fetch
-}
-
 const oneRepo = [
   { id: 'b'.repeat(32), name: 'sample', owner: 'developer', url: 'u', branch: 'main', total_files: 2, languages: {}, status: 'indexed', head_commit: null },
 ]
 
+function mockRepositories(repositories: unknown[]) {
+  vi.mocked(listRepositories).mockResolvedValue(repositories as never)
+}
+
 describe('RepositoryGraphView', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mockRepositories(oneRepo)
+  })
+
+  it('loads repositories through the shared API client instead of raw fetch', async () => {
+    const fetchSpy = vi.fn()
+    const originalFetch = globalThis.fetch
+    globalThis.fetch = fetchSpy as unknown as typeof fetch
+    try {
+      vi.mocked(getRepositoryGraph).mockResolvedValue(mockGraph)
+      render(<RepositoryGraphView />)
+      await waitFor(() => {
+        expect(listRepositories).toHaveBeenCalledTimes(1)
+      })
+      expect(fetchSpy).not.toHaveBeenCalled()
+    } finally {
+      globalThis.fetch = originalFetch
+    }
   })
 
   it('renders the repository selector and graph header', async () => {
     vi.mocked(getRepositoryGraph).mockResolvedValue(mockGraph)
-    mockFetchRepositories(oneRepo)
 
     render(<RepositoryGraphView />)
 
@@ -85,7 +99,6 @@ describe('RepositoryGraphView', () => {
 
   it('loads a complete fixture and asserts exactly 4 nodes and 3 edges', async () => {
     vi.mocked(getRepositoryGraph).mockResolvedValue(mockGraph)
-    mockFetchRepositories(oneRepo)
 
     render(<RepositoryGraphView />)
 
@@ -96,7 +109,7 @@ describe('RepositoryGraphView', () => {
   })
 
   it('shows empty state when no repositories', async () => {
-    mockFetchRepositories([])
+    mockRepositories([])
 
     render(<RepositoryGraphView />)
 
@@ -107,7 +120,6 @@ describe('RepositoryGraphView', () => {
 
   it('shows error when graph loading fails', async () => {
     vi.mocked(getRepositoryGraph).mockRejectedValue(new Error('Graph unavailable'))
-    mockFetchRepositories(oneRepo)
 
     render(<RepositoryGraphView />)
 

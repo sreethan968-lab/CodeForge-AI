@@ -1,4 +1,4 @@
-import { apiFetch as fetch } from './apiClient.ts'
+import { apiFetch as fetch, apiResponseError } from './apiClient.ts'
 import type { RAGCitation, RAGResponse } from '../types.ts'
 
 export type { RAGCitation, RAGResponse }
@@ -19,7 +19,7 @@ export async function listRepositories(): Promise<RepositoryMetadata[]> {
   const response = await fetch('/api/repositories')
 
   if (!response.ok) {
-    throw new Error('Unable to load repositories.')
+    throw await apiResponseError(response, 'Unable to load repositories.')
   }
 
   return response.json()
@@ -178,7 +178,7 @@ export async function listRepositoryFiles(
   )
 
   if (!response.ok) {
-    throw new Error('Unable to load repository files.')
+    throw await apiResponseError(response, 'Unable to load repository files.')
   }
 
   return response.json()
@@ -283,7 +283,7 @@ export async function indexRepositorySearch(
   )
 
   if (!response.ok) {
-    throw new Error('Unable to index repository search.')
+    throw await apiResponseError(response, 'Unable to index repository search.')
   }
 
   return response.json()
@@ -404,7 +404,7 @@ export async function createRepositoryWorkflowPlan(
   )
 
   if (!response.ok) {
-    throw new Error('Unable to create the repository workflow plan.')
+    throw await apiResponseError(response, 'Unable to create the repository workflow plan.')
   }
 
   return response.json()
@@ -440,7 +440,7 @@ export async function createRepositoryWorkflowRun(
       body: JSON.stringify({ kind, summary, details }),
     }
   )
-  if (!response.ok) throw new Error('Unable to create workflow run.')
+  if (!response.ok) throw await apiResponseError(response, 'Unable to create workflow run.')
   return response.json()
 }
 
@@ -450,7 +450,7 @@ export async function listRepositoryWorkflowRuns(
   const response = await fetch(
     `/api/repositories/${encodeURIComponent(repositoryId)}/workflow/runs`
   )
-  if (!response.ok) throw new Error('Unable to load workflow runs.')
+  if (!response.ok) throw await apiResponseError(response, 'Unable to load workflow runs.')
   return response.json()
 }
 
@@ -467,7 +467,7 @@ export async function decideRepositoryWorkflowRun(
       body: JSON.stringify({ decision }),
     }
   )
-  if (!response.ok) throw new Error('Unable to update workflow run.')
+  if (!response.ok) throw await apiResponseError(response, 'Unable to update workflow run.')
   return response.json()
 }
 
@@ -483,7 +483,7 @@ export interface EvaluationSummary {
 
 export async function getEvaluationSummary(): Promise<EvaluationSummary> {
   const response = await fetch('/api/evaluation/summary')
-  if (!response.ok) throw new Error('Unable to load evaluation summary.')
+  if (!response.ok) throw await apiResponseError(response, 'Unable to load evaluation summary.')
   return response.json()
 }
 
@@ -507,7 +507,7 @@ export interface ProviderStatus {
 
 export async function getProviderStatus(): Promise<ProviderStatus> {
   const response = await fetch('/api/providers/status')
-  if (!response.ok) throw new Error('Unable to load AI provider status.')
+  if (!response.ok) throw await apiResponseError(response, 'Unable to load AI provider status.')
   return response.json()
 }
 

@@ -88,10 +88,15 @@ function pickExperiment(
 }
 
 function configEntries(payload: DashboardPayload) {
-  return Object.entries(payload.summary.by_suite_config).map(([key, aggregate]) => {
-    const [suite, config] = key.split(':')
-    return { key, suite, config, aggregate }
-  })
+  const bySuiteConfig = payload.summary.by_suite_config ?? {}
+  return Object.entries(bySuiteConfig).flatMap(([suite, configs]) =>
+    Object.entries(configs ?? {}).map(([config, aggregate]) => ({
+      key: `${suite}:${config}`,
+      suite,
+      config,
+      aggregate,
+    })),
+  )
 }
 
 function suiteConfig(
@@ -99,7 +104,7 @@ function suiteConfig(
   suite: string,
   config: string,
 ) {
-  return payload.summary.by_suite_config[`${suite}:${config}`] ?? null
+  return payload.summary.by_suite_config?.[suite]?.[config] ?? null
 }
 
 function breakdownRows(

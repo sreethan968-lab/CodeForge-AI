@@ -11,7 +11,7 @@ import type { GraphControlsHandle } from '../components/GraphVisualization.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { filterGraphData } from '../components/graphFiltering'
 import { preferredRepository } from '../services/repositorySelection.ts'
-import { getRepositoryGraph, queryRepositoryRAG } from '../services/repositoryApi.ts'
+import { getRepositoryGraph, listRepositories, queryRepositoryRAG } from '../services/repositoryApi.ts'
 import type { GraphData, GraphNode, RepositoryMetadata, RAGResponse } from '../types.ts'
 
 export function RepositoryGraphView() {
@@ -37,11 +37,6 @@ export function RepositoryGraphView() {
 
   useEffect(() => {
     let active = true
-    const listRepositories = async () => {
-      const response = await fetch('/api/repositories')
-      if (!response.ok) throw new Error('Unable to load repositories.')
-      return response.json() as Promise<RepositoryMetadata[]>
-    }
     listRepositories()
       .then((items) => {
         if (!active) return
@@ -135,7 +130,9 @@ export function RepositoryGraphView() {
             className="input"
             value={repositoryId}
             onChange={(event) => {
-              setRepositoryId(event.target.value)
+              const nextId = event.target.value
+              if (nextId === repositoryId) return
+              setRepositoryId(nextId)
               setLoading(true)
               setData(null)
               setInspectedNode(null)

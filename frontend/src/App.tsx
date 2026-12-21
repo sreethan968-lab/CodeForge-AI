@@ -1,7 +1,8 @@
-﻿import { Suspense, lazy, useEffect, useState } from 'react'
+﻿import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { Sidebar } from './components/Sidebar.tsx'
 import { TopBar } from './components/TopBar.tsx'
 import { ViewFallback } from './components/ViewFallback.tsx'
+import { useAuthRequired } from './hooks/useAuthRequired.ts'
 import { useBackendStatus } from './hooks/useBackendStatus.ts'
 import { useTheme } from './theme/useTheme.ts'
 import { navItem } from './navigation.ts'
@@ -50,7 +51,10 @@ function App() {
   const [current, setCurrent] = useState<ViewId>('overview')
   const [menuOpen, setMenuOpen] = useState(false)
   const status = useBackendStatus()
+  const authRequired = useAuthRequired()
   const { theme, toggleTheme } = useTheme()
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
+  const menuWasOpen = useRef(false)
 
   function selectView(view: ViewId) {
     setCurrent(view)
@@ -64,6 +68,17 @@ function App() {
     window.addEventListener('keydown', handleKey)
     return () => window.removeEventListener('keydown', handleKey)
   }, [])
+
+  useEffect(() => {
+    if (menuOpen) {
+      menuWasOpen.current = true
+      return
+    }
+    if (menuWasOpen.current) {
+      menuWasOpen.current = false
+      menuButtonRef.current?.focus()
+    }
+  }, [menuOpen])
 
   function renderView() {
     switch (current) {
@@ -119,12 +134,24 @@ function App() {
           current={current}
           status={status}
           menuOpen={menuOpen}
+          menuButtonRef={menuButtonRef}
           onOpenMenu={() => setMenuOpen(!menuOpen)}
           onSelect={selectView}
           theme={theme}
           onToggleTheme={toggleTheme}
         />
         <main className="workspace-content" id="main-content" tabIndex={-1}>
+          {authRequired && current !== 'settings' && (
+            <div className="auth-banner" role="alert">
+              <span>
+                Authentication required. Add the service owner API token in Settings to load
+                protected repository and research data.
+              </span>
+              <button type="button" className="button" onClick={() => selectView('settings')}>
+                Open Settings
+              </button>
+            </div>
+          )}
           <Suspense fallback={<ViewFallback label={navItem(current).label} />}>
             {renderView()}
           </Suspense>
