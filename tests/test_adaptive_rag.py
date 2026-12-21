@@ -2,6 +2,9 @@
 
 from pathlib import Path
 
+import pytest
+
+from app.core import database
 from app.models.ai import Citation
 from app.models.repository_file import RepositoryFile
 from app.agents import rag_graph
@@ -10,6 +13,14 @@ from app.services.claim_verification import (
     ClaimVerificationReport,
     VerificationResult,
 )
+
+
+@pytest.fixture(autouse=True)
+def isolated_database(tmp_path, monkeypatch):
+    """Give each test an initialized database so refine-time symbol lookups work in CI."""
+
+    monkeypatch.setattr(database, "DATABASE_PATH", tmp_path / "codeforge.db")
+    database.initialize_database()
 
 
 def _generation(content: str = "The function foo is defined in src/example.py.") -> LLMGeneration:
