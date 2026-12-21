@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 
 import { RepositoryGraphView } from '../views/RepositoryGraphView'
 import { getRepositoryGraph, listRepositories } from '../services/repositoryApi'
@@ -108,14 +108,25 @@ describe('RepositoryGraphView', () => {
     expect(screen.getByText(/Build:/)).toBeInTheDocument()
   })
 
-  it('shows empty state when no repositories', async () => {
-    mockRepositories([])
-
+  it('shows loading state while repositories are being retrieved', () => {
     render(<RepositoryGraphView />)
 
+    expect(screen.getByText('Loading repositories')).toBeInTheDocument()
+    expect(screen.queryByText('Building repository graph')).not.toBeInTheDocument()
+  })
+
+  it('shows empty state and navigation action when no repositories', async () => {
+    mockRepositories([])
+    const onOpenRepositories = vi.fn()
+
+    render(<RepositoryGraphView onOpenRepositories={onOpenRepositories} />)
+
     await waitFor(() => {
-      expect(screen.getByText('Repository Intelligence Map')).toBeInTheDocument()
+      expect(screen.getByText('No repositories imported yet')).toBeInTheDocument()
     })
+    expect(screen.queryByText('Building repository graph')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Open Repositories' }))
+    expect(onOpenRepositories).toHaveBeenCalledTimes(1)
   })
 
   it('shows error when graph loading fails', async () => {
@@ -126,6 +137,19 @@ describe('RepositoryGraphView', () => {
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent('Graph unavailable')
     })
+  })
+
+  it('clears loading state when repository retrieval fails', async () => {
+    vi.mocked(listRepositories).mockRejectedValue(new Error('Unable to load repositories.'))
+
+    render(<RepositoryGraphView />)
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent('Unable to load repositories.')
+    })
+    expect(screen.queryByText('Building repository graph')).not.toBeInTheDocument()
+    expect(screen.queryByText('Loading repositories')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('graph-visualization')).not.toBeInTheDocument()
   })
 })
 

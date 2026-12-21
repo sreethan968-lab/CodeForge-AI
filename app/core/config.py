@@ -57,6 +57,9 @@ class Settings:
     max_repository_files: int = int(
         os.getenv("MAX_REPOSITORY_FILES", "10000")
     )
+    # Optional read-only token for public GitHub repository metadata. It is
+    # backend-only: never sent to the browser, logged, or placed in clone URLs.
+    github_token: str = os.getenv("GITHUB_TOKEN", "").strip()
     max_embedding_chunks_per_request: int = int(
         os.getenv("MAX_EMBEDDING_CHUNKS_PER_REQUEST", "5")
     )

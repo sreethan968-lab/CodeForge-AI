@@ -14,10 +14,15 @@ import { preferredRepository } from '../services/repositorySelection.ts'
 import { getRepositoryGraph, listRepositories, queryRepositoryRAG } from '../services/repositoryApi.ts'
 import type { GraphData, GraphNode, RepositoryMetadata, RAGResponse } from '../types.ts'
 
-export function RepositoryGraphView() {
+type RepositoryGraphViewProps = {
+  onOpenRepositories?: () => void
+}
+
+export function RepositoryGraphView({ onOpenRepositories }: RepositoryGraphViewProps = {}) {
   const [repositories, setRepositories] = useState<RepositoryMetadata[]>([])
   const [repositoryId, setRepositoryId] = useState('')
   const [data, setData] = useState<GraphData | null>(null)
+  const [repositoriesLoaded, setRepositoriesLoaded] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
@@ -41,6 +46,7 @@ export function RepositoryGraphView() {
       .then((items) => {
         if (!active) return
         setRepositories(items)
+        setRepositoriesLoaded(true)
         const initial = preferredRepository(items)
         if (initial) {
           setRepositoryId(initial.id)
@@ -50,7 +56,10 @@ export function RepositoryGraphView() {
         }
       })
       .catch((err) => {
-        if (active) setError(err instanceof Error ? err.message : 'Unable to load repositories.')
+        if (!active) return
+        setRepositoriesLoaded(true)
+        setLoading(false)
+        setError(err instanceof Error ? err.message : 'Unable to load repositories.')
       })
     return () => { active = false }
   }, [])
@@ -135,6 +144,7 @@ export function RepositoryGraphView() {
               setRepositoryId(nextId)
               setLoading(true)
               setData(null)
+              setError('')
               setInspectedNode(null)
               setAiAnswer(null)
               setAiError('')
@@ -201,18 +211,37 @@ export function RepositoryGraphView() {
         </button>
       </div>
 
-      {error && <div className="repo-error" role="alert">{error}</div>}
-
-      {loading || !data ? (
+      {error ? (
         <div className="surface">
-          {error ? (
-            <EmptyState title="Unable to load graph" description={error} />
-          ) : (
-            <EmptyState
-              title="Building repository graph"
-              description="Parsing files, symbols, imports, and call relationships…"
-            />
-          )}
+          <div className="repo-error" role="alert">{error}</div>
+        </div>
+      ) : !repositoriesLoaded ? (
+        <div className="surface">
+          <EmptyState
+            title="Loading repositories"
+            description="Checking the workspace for imported repositories…"
+          />
+        </div>
+      ) : repositories.length === 0 ? (
+        <div className="surface">
+          <EmptyState
+            title="No repositories imported yet"
+            description="Import a public GitHub repository to build its intelligence map."
+            action={
+              onOpenRepositories ? (
+                <button className="button" type="button" onClick={onOpenRepositories}>
+                  Open Repositories
+                </button>
+              ) : undefined
+            }
+          />
+        </div>
+      ) : loading || !data ? (
+        <div className="surface">
+          <EmptyState
+            title="Building repository graph"
+            description="Parsing files, symbols, imports, and call relationships…"
+          />
         </div>
       ) : !view ? (
         <div className="surface">

@@ -29,10 +29,12 @@ def validate_repository_url(url: str) -> tuple[str, str]:
     return owner, repository
 
 
+import logging
 import os
 import shutil
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 from uuid import uuid4
 from urllib.parse import quote
@@ -42,7 +44,62 @@ import httpx
 from app.core.config import settings
 
 
+logger = logging.getLogger(__name__)
+
+GITHUB_API_VERSION = "2022-11-28"
+
 WORKSPACE = settings.data_dir / "repositories"
+
+
+def _github_headers() -> dict[str, str]:
+    """Headers for the public GitHub metadata request.
+
+    The optional token is only ever sent from the backend to api.github.com.
+    It is never logged, returned to a client, or included in a clone URL.
+    """
+
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "CodeForge-AI",
+        "X-GitHub-Api-Version": GITHUB_API_VERSION,
+    }
+    if settings.github_token:
+        headers["Authorization"] = f"Bearer {settings.github_token}"
+    return headers
+
+
+def _rate_limit_error(response: httpx.Response) -> str:
+    """Describe a GitHub 403/429 using the available rate-limit headers."""
+
+    remaining = response.headers.get("x-ratelimit-remaining", "")
+    reset = response.headers.get("x-ratelimit-reset", "")
+    retry_after = response.headers.get("retry-after", "")
+
+    logger.warning(
+        "GitHub repository size check refused: status=%s "
+        "x-ratelimit-remaining=%s x-ratelimit-reset=%s retry-after=%s",
+        response.status_code,
+        remaining or "unknown",
+        reset or "unknown",
+        retry_after or "unknown",
+    )
+
+    message = "GitHub temporarily refused the repository size check."
+    if retry_after.isdigit():
+        return f"{message} Try again in {int(retry_after)} seconds."
+    if remaining == "0":
+        if reset.isdigit():
+            wait_seconds = int(reset) - int(time.time())
+            if wait_seconds > 0:
+                return (
+                    f"{message} The GitHub API rate limit is exhausted; "
+                    f"try again in {wait_seconds} seconds."
+                )
+        return (
+            f"{message} The GitHub API rate limit is exhausted; "
+            "try again after it resets."
+        )
+    return message
 
 
 def check_repository_size(owner: str, repository: str) -> None:
@@ -54,22 +111,18 @@ def check_repository_size(owner: str, repository: str) -> None:
     try:
         response = httpx.get(
             url,
-            headers={
-                "Accept": "application/vnd.github+json",
-                "User-Agent": "CodeForge-AI",
-            },
+            headers=_github_headers(),
             timeout=httpx.Timeout(8.0, connect=3.0),
             follow_redirects=False,
         )
         response.raise_for_status()
         data = response.json()
     except httpx.HTTPStatusError as exc:
-        if exc.response.status_code == 404:
+        status = exc.response.status_code
+        if status == 404:
             raise ValueError("The public GitHub repository was not found.") from exc
-        if exc.response.status_code == 403 or exc.response.status_code == 429:
-            raise ValueError(
-                "GitHub temporarily refused the repository size check."
-            ) from exc
+        if status in {403, 429}:
+            raise ValueError(_rate_limit_error(exc.response)) from exc
         raise ValueError("Unable to validate the GitHub repository size.") from exc
     except (httpx.RequestError, ValueError) as exc:
         raise ValueError("Unable to validate the GitHub repository size.") from exc
